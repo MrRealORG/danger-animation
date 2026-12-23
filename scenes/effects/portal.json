@@ -1,0 +1,133 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "rift"
+ },
+ "shader": {
+  "look": "void",
+  "sky": "end",
+  "letterbox": 0,
+  "aberration": 0.2
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 720,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "portal",
+   "range": [
+    0,
+    48
+   ],
+   "orbit": {
+    "center": [
+     0,
+     3,
+     0
+    ],
+    "radius": 7.4,
+    "height": -0.4,
+    "angle": [
+     -22,
+     18
+    ],
+    "fov": 42
+   },
+   "ease": "linear",
+   "handheld": 0
+  }
+ ],
+ "actors": [],
+ "sigils": [
+  {
+   "kind": "portal",
+   "at": [
+    0,
+    3.4,
+    -1
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "radius": 2.2,
+   "aspect": 1.1,
+   "color": [
+    1.6,
+    0.5,
+    1.9
+   ],
+   "color2": [
+    0.45,
+    0.08,
+    1.6
+   ],
+   "power": 0.5,
+   "grow": 1,
+   "reveal": false
+  },
+  {
+   "kind": "heptagram",
+   "at": [
+    0,
+    1.05,
+    -0.4
+   ],
+   "radius": 3.4,
+   "color": [
+    1.0,
+    0.28,
+    1.9
+   ],
+   "color2": [
+    0.4,
+    0.1,
+    1.5
+   ],
+   "spin": 30,
+   "power": 0.42,
+   "reveal": false
+  }
+ ],
+ "particles": [
+  {
+   "preset": "portal",
+   "at": [
+    0,
+    3.3,
+    -1
+   ],
+   "scale": 1.2,
+   "prewarm": true,
+   "amount": 1.2
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    2,
+    4.2,
+    3
+   ],
+   "color": [
+    1.3,
+    1.15,
+    1.1
+   ],
+   "power": 3,
+   "radius": 9
+  }
+ ]
+}

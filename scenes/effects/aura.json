@@ -1,0 +1,160 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "frost"
+ },
+ "shader": {
+  "look": "frostbite",
+  "sky": "aurora",
+  "letterbox": 0,
+  "aberration": 0.2
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 720,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "aura",
+   "range": [
+    0,
+    48
+   ],
+   "orbit": {
+    "center": [
+     0,
+     2.2,
+     0
+    ],
+    "radius": 4.8,
+    "height": -0.2,
+    "angle": [
+     -20,
+     20
+    ],
+    "fov": 42
+   },
+   "ease": "linear",
+   "handheld": 0
+  }
+ ],
+ "actors": [
+  {
+   "name": "Fuxion",
+   "skin": "../../assets/fuxion.png",
+   "arms": "slim",
+   "rig": "pro",
+   "position": [
+    [
+     0,
+     0,
+     1.3,
+     0
+    ]
+   ],
+   "eyes": {
+    "x": 9,
+    "y": 13,
+    "height": 2,
+    "palette": "../../assets/red-eyes.png",
+    "blinks": [],
+    "gaze": [
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "gear": [
+    "energy-wings"
+   ],
+   "clips": [
+    {
+     "clip": "levitate"
+    }
+   ]
+  }
+ ],
+ "particles": [
+  {
+   "preset": "aura-ice",
+   "attach": {
+    "actor": 0,
+    "bone": "root",
+    "offset": [
+     0,
+     -3,
+     0
+    ]
+   },
+   "prewarm": true,
+   "amount": 0.5
+  },
+  {
+   "preset": "enchant",
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "scale": 1.1,
+   "prewarm": true,
+   "amount": 0.7
+  },
+  {
+   "preset": "snow",
+   "at": "camera",
+   "amount": 0.35
+  }
+ ],
+ "sigils": [
+  {
+   "kind": "hexagram",
+   "at": [
+    0,
+    1.04,
+    0
+   ],
+   "radius": 2.4,
+   "color": [
+    0.45,
+    1.15,
+    1.9
+   ],
+   "color2": [
+    0.15,
+    0.5,
+    1.6
+   ],
+   "spin": 36,
+   "power": 0.55,
+   "reveal": false
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    2,
+    4.2,
+    2.4
+   ],
+   "color": [
+    1.3,
+    1.15,
+    1.1
+   ],
+   "power": 3.4,
+   "radius": 9
+  }
+ ]
+}

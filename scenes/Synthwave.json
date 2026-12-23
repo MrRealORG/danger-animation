@@ -1,0 +1,287 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "synth"
+ },
+ "shader": {
+  "look": "neon",
+  "sky": "synthwave",
+  "scanlines": 0.18,
+  "bloom": 0.8
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "run",
+   "range": [
+    0,
+    96
+   ],
+   "from": [
+    2.6,
+    1.7,
+    46.0,
+    0,
+    2.3,
+    40,
+    54
+   ],
+   "to": [
+    -2.4,
+    1.9,
+    45.4,
+    0,
+    2.6,
+    40,
+    52
+   ],
+   "ease": "inOutSine",
+   "follow": {
+    "actor": 0,
+    "bone": "chest",
+    "weight": 0.7,
+    "move": 1
+   }
+  }
+ ],
+ "actors": [
+  {
+   "name": "Fuxion",
+   "skin": "../assets/fuxion.png",
+   "arms": "slim",
+   "rig": "pro",
+   "position": [
+    [
+     0,
+     0,
+     1,
+     40
+    ],
+    [
+     96,
+     0,
+     1,
+     8
+    ]
+   ],
+   "eyes": {
+    "x": 9,
+    "y": 13,
+    "height": 2,
+    "palette": "../assets/red-eyes.png",
+    "blinks": [],
+    "gaze": [
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "bodyYaw": [
+    [
+     0,
+     180
+    ]
+   ],
+   "gear": [
+    {
+     "kind": "visor",
+     "mat": "pink"
+    },
+    {
+     "kind": "energy-sword"
+    },
+    {
+     "kind": "cape",
+     "mat": "cloth-red"
+    }
+   ],
+   "clips": [
+    {
+     "clip": "run",
+     "at": 0
+    },
+    {
+     "clip": "frontflip",
+     "at": 36,
+     "blend": 3
+    },
+    {
+     "clip": "run",
+     "at": 59,
+     "blend": 4
+    }
+   ]
+  }
+ ],
+ "creatures": [
+  {
+   "rig": "wolf",
+   "skin": "shadow",
+   "position": [
+    [
+     0,
+     1.9,
+     1,
+     41
+    ],
+    [
+     96,
+     1.9,
+     1,
+     9
+    ]
+   ],
+   "yaw": [
+    [
+     0,
+     180
+    ]
+   ],
+   "anim": "run"
+  },
+  {
+   "rig": "wolf",
+   "skin": "frost",
+   "position": [
+    [
+     0,
+     -1.9,
+     1,
+     40
+    ],
+    [
+     96,
+     -1.9,
+     1,
+     8
+    ]
+   ],
+   "yaw": [
+    [
+     0,
+     180
+    ]
+   ],
+   "anim": "run",
+   "offset": 0.2
+  }
+ ],
+ "particles": [
+  {
+   "preset": "neon-trail",
+   "attach": {
+    "actor": 0,
+    "bone": "chest",
+    "offset": [
+     0,
+     -10,
+     -10
+    ]
+   },
+   "amount": 0.35,
+   "alpha": 0.5
+  },
+  {
+   "preset": "motes",
+   "at": "camera",
+   "color": [
+    [
+     1.8,
+     0.4,
+     1.4
+    ]
+   ],
+   "amount": 1.4
+  }
+ ],
+ "trails": [
+  {
+   "actor": 0,
+   "bone": "chest",
+   "offset": [
+    -3,
+    2,
+    -3
+   ],
+   "width": 0.05,
+   "color": [
+    1.9,
+    0.25,
+    1.4
+   ],
+   "life": 12,
+   "power": 0.7,
+   "style": "digital"
+  },
+  {
+   "actor": 0,
+   "bone": "chest",
+   "offset": [
+    3,
+    2,
+    -3
+   ],
+   "width": 0.05,
+   "color": [
+    0.25,
+    1.6,
+    1.9
+   ],
+   "life": 12,
+   "power": 0.7,
+   "style": "digital"
+  }
+ ],
+ "lamps": [
+  {
+   "attach": {
+    "actor": 0,
+    "bone": "root",
+    "offset": [
+     22,
+     40,
+     -26
+    ]
+   },
+   "color": [
+    1.6,
+    1.0,
+    1.4
+   ],
+   "power": 1.6,
+   "radius": 7
+  },
+  {
+   "attach": {
+    "actor": 0,
+    "bone": "root",
+    "offset": [
+     -26,
+     34,
+     -22
+    ]
+   },
+   "color": [
+    0.8,
+    1.3,
+    1.6
+   ],
+   "power": 1.4,
+   "radius": 7
+  }
+ ]
+}

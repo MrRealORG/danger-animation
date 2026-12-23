@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/brand/banner.png" alt="Danger Animation" width="100%">
+<img src="docs/brand/banner-03.jpg" alt="Danger Animation" width="100%">
 
 <br>
 
@@ -9,209 +9,168 @@
 ### Code-driven voxel films, rendered on the CPU.
 
 <p>
-  <img alt="Version" src="https://img.shields.io/badge/version-v0.2-e0202b?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-v0.3-e0202b?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="C++ OpenMP" src="https://img.shields.io/badge/C%2B%2B-OpenMP-00599C?style=flat-square&logo=cplusplus&logoColor=white">
   <img alt="FFmpeg" src="https://img.shields.io/badge/FFmpeg-libx264-007808?style=flat-square&logo=ffmpeg&logoColor=white">
-  <img alt="Blender Cycles" src="https://img.shields.io/badge/Blender%20Cycles-optional-E87D0D?style=flat-square&logo=blender&logoColor=white">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-1b1a20?style=flat-square&logo=linux&logoColor=white">
 </p>
-
-<a href="#showcase">Showcase</a> &nbsp;·&nbsp;
-<a href="#features">Features</a> &nbsp;·&nbsp;
-<a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-<a href="#notebooks">Notebooks</a> &nbsp;·&nbsp;
-<a href="#project-structure">Structure</a> &nbsp;·&nbsp;
-<a href="cinematic/README.md">Cinematic build</a>
 
 </div>
 
 ---
 
-# Danger Animation 0.2
+# Danger Animation 0.3
 
-Standalone Linux CPU renderer for agents. Edit JSON, run a command and inspect a PNG or MP4. Open **[Icebreak-HD.mp4](docs/media/Icebreak-HD.mp4)** for the 6.75-second film. **[Fuxion-4K.png](docs/media/Fuxion-4K.png)** is a 3840 × 2160 face study.
+Standalone Linux CPU renderer. Edit JSON, run a command, get a PNG or MP4.
 
-## Showcase
+Version 0.3 keeps every 0.2 scene working and adds a particle engine, jointed rigs, an animation library, creatures, gear, voxel sets, skies and a full post-shader stack.
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <a href="docs/media/Icebreak-HD.mp4"><img src="docs/media/Icebreak-poster.jpg" alt="Icebreak film, click to play"></a>
-      <br><sub><b>Icebreak</b> · 6.75 s film · 1280 × 720 · <a href="docs/media/Icebreak-HD.mp4">play MP4</a></sub>
-    </td>
-    <td width="50%" align="center">
-      <a href="docs/media/Fuxion-4K.png"><img src="docs/media/Fuxion-4K.png" alt="Fuxion 4K face study"></a>
-      <br><sub><b>Fuxion</b> · 3840 × 2160 face study</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <a href="docs/media/Latest-blocks.png"><img src="docs/media/Latest-blocks.png" alt="Latest blocks"></a>
-      <br><sub><b>Latest blocks</b> · 1920 × 1080</sub>
-    </td>
-    <td width="50%" align="center">
-      <a href="docs/media/Fuxion-Cycles.png"><img src="docs/media/Fuxion-Cycles.png" alt="Fuxion rendered with Cycles"></a>
-      <br><sub><b>Cinematic build</b> · Cycles, shallow depth of field</sub>
-    </td>
-  </tr>
-</table>
+## Films in this release
 
-[Latest-blocks.png](docs/media/Latest-blocks.png) shows the new block examples from left to right: snow bricks, polished calcite, polished calcite bricks, packed ice bricks and chiseled packed ice. All five are new to the 26.4 release line.
+| Film | What it shows |
+| --- | --- |
+| [Inferno](docs/media/Inferno.mp4) | Sword combo against a magma golem. Slam impact, rubble, blade trails, speed lines |
+| [Frostbite](docs/media/Frostbite.mp4) | Dragon breath on an ice shield under an aurora |
+| [Neon-Rain](docs/media/Neon-Rain.mp4) | Wet rooftop reflections, drones, glitch, impact frames, lightning |
+| [Rift](docs/media/Rift.mp4) | Magic circles, a portal, eight lightning beams, wings |
+| [Sakura](docs/media/Sakura.mp4) | Petals, dancing, koi and a wolf |
+| [Synthwave](docs/media/Synthwave.mp4) | Neon grid run with a tracking camera |
+| [Icebreak-Remaster](docs/media/Icebreak-Remaster.mp4) | The 0.2 film with the new lighting, rubble and particles |
+| [Icebreak-HD](docs/media/Icebreak-HD.mp4) | The original 0.2 film, unchanged |
 
-## Features
-
-- **JSON-authored shots.** Cameras, actors, limb tracks, face layers, decals, props and particle bursts are all keyframed in plain JSON with smoothstep interpolation.
-- **Native C++ renderer.** `world.cpp` is compiled locally with OpenMP on first run: directional shadows, occluded point lights, contact shading, reflected water, fog, bloom, highlight compression and depth-based defocus.
-- **Film-grade output controls.** 24, 30, 60 or 120 FPS, even resolutions from 64 up to 8192, temporal samples with a shutter angle for motion blur, spatial supersampling and resumable PNG sequences or direct H.264 streaming.
-- **Texture packs.** Load folder or ZIP resource packs, audit PNG coverage against pinned registry data and refuse missing slots in strict mode.
-- **World building and import.** Place, break, fill and clear blocks, drop in houses, import Sponge `.schem` and Litematica `.litematic` maps, and convert Blockbench cuboid models into props.
-- **Cinematic variant.** An optional Blender Cycles backend with a shared studio look (sun, fill, rim, exposure, aperture, glow). See [cinematic/](cinematic/README.md).
-- **Agent-friendly CLI.** Every command reports JSON lines, and every content hash gets its own output directory, so renders are cached and reproducible.
+Every film is a scene file in [scenes/](scenes). [scenes/effects/](scenes/effects) holds twelve two-second scenes that each show one effect. They are the quickest starting point.
 
 ## Quick start
 
-Run from the project folder with Python 3.10+, g++ with OpenMP, FFmpeg with libx264, and ffprobe. The first render compiles world.cpp locally.
+You need Linux, Python 3.10 or later, g++ with OpenMP, and FFmpeg with libx264. The first render compiles the native code for your processor.
 
 ```bash
 python -m pip install -r requirements.txt
-python danger.py check
-python danger.py preview
-python danger.py frame --scene Materials.json --frame 58 --preset fullhd --samples 4
-python danger.py render --preset hd --fps 24 --stream
+python danger.py list
+python danger.py preview --scene scenes/Inferno.json
+python danger.py render --scene scenes/Inferno.json --preset hd --stream
+python danger.py frame --scene scenes/Rift.json --frame 150 --preset 4k
 ```
 
-The CLI reports JSON lines. Use the final movie or file field. Each content hash gets its own output directory. Preview defaults to 640 × 360, one sample and direct streaming. A completed stream render is reused. Use a new --out folder to force a fresh export. Omit --stream to retain PNGs and resume missing frames, then use encode with the same options to assemble a complete sequence. A partial render uses --start inclusive and --end exclusive. Frame numbers are zero-based.
+`list` prints every preset name. `preview` renders at 640 × 360. `render --stream` writes an MP4. Presets are `draft`, `hd`, `fullhd` and `4k`. Output runs at 24, 30, 60 or 120 FPS.
 
-```bash
-python danger.py preview --skin my-skin.png
-python danger.py render --preset fullhd --fps 60 --samples 4 --shutter 180 --stream
-python danger.py render --res 2560x1440 --fps 30 --start 0 --end 30 --stream
-python danger.py render --preset hd --fps 120 --samples 1 --stream
-python danger.py frame --preset 4k --frame 64
-```
+## What is in the box
 
-Output FPS can be 24, 30, 60 or 120. Changing FPS preserves scene time to the nearest output frame. Use even resolutions from 64 to 8192 on either axis. --samples controls temporal samples, --shutter controls the interval in degrees and --spatial accepts 1, 2 or 4. Motion blur requires multiple samples and positive shutter. Samples stay inside the shot. 4K, high FPS and extra samples increase cost. --threads sets OpenMP workers.
+| | Count | Names |
+| --- | --- | --- |
+| Particle presets | 68 | fire in six colours, explosions, slams, auras, weather, magic, portal, tornado, confetti |
+| Animation clips | 63 | run, sprint, slash, spin-slash, slam, backflip, roundhouse, cast, levitate, groove, floss |
+| Easings | 30 | sine to quint, expo, circ, back, elastic, bounce |
+| Gear | 25 | swords, scythe, staff, hammer, four kinds of wings, cape, halo, visor, jetpack |
+| Creatures | 9 | dragon, golem, spider, wolf, wisp, slime, drone, bat, koi |
+| Looks | 21 | cinema, inferno, frostbite, neon, void, noir, vhs, crt, comic, toon, retro |
+| Skies | 14 | day, sunset, night, aurora, nether, end, synthwave, storm, blood-moon, space |
+| Stages | 9 | inferno, frost, neon, rift, sakura, crystal, synth, islands, studio |
 
-Run the test suite with:
+## Write a 0.3 scene
 
-```bash
-python -m unittest -q
-```
-
-## Notebooks
-
-| Notebook | What it does |
-| --- | --- |
-| [notebooks/Danger-Render.ipynb](notebooks/Danger-Render.ipynb) | Self-contained Colab or Linux notebook that renders the Icebreak film. It embeds the film sources and art, installs g++ and FFmpeg if missing, renders with the chosen `preset` and `fps`, verifies the result with ffprobe and offers the MP4 for download. **Keep this notebook private.** |
-| [notebooks/Frame-check.ipynb](notebooks/Frame-check.ipynb) | Compares a reference PNG with the same shot rendered in Danger Animation and writes a JSON report of changed pixels and bounds. Use lossless 8-bit sRGB PNGs with identical resolution. |
-
-To use the render notebook in Colab, upload `notebooks/Danger-Render.ipynb`, run the cells in order, and change `preset` (`draft`, `hd`, `fullhd`, `4k`) and `fps` (`24`, `30`, `60`, `120`) in the third cell. The notebook carries its own copy of the v0.2 engine, so it does not need the rest of this repository. For the Frame-check notebook, upload the reference and candidate PNGs when prompted, or put `reference.png` and `render.png` next to it when running locally.
-
-## Which textures are these?
-
-The example uses **[Pixel Perfection Fidelity vR2.1-104](https://modrinth.com/resourcepack/pixel-perfection-fidelity/version/PKfbrv5x)**, an independently drawn resource pack by SourAlien and XSSheep for Java 26.4.1, format 104. [Credits and license](ATTRIBUTION.md). **The artwork differs from Mojang vanilla.** The user archive included Fuxion, face art, props and effects. It contained no complete vanilla block texture pack.
-
-* [Inventory.json](Inventory.json) records the 467 files in stuff.zip. [assets/source.json](assets/source.json) lists the selected originals. Embedded archives are listed as individual files.
-* [Catalog.json](Catalog.json) lists direct filename matches against 1,311 current block IDs. The pack contains 1,692 square or vertically stacked PNGs. 583 filenames match block IDs directly. Other filenames include individual faces and variants. The counts describe files, not the number of supported shapes.
-* [Texture-report.json](Texture-report.json) gives dimensions and SHA-256 digests for all 25 texture slots loaded for Icebreak. Zero required slots were missing. This includes the base terrain palette whether a given tile is visible or not.
-* [Research.md](Research.md) links release metadata, BBS, Mine-imator and import references. [index.json](index.json) holds pinned registry data and [Atlas.html](Atlas.html) is an optional offline reference.
-
-## Use an uploaded texture pack
-
-```bash
-python catalog.py my-pack.zip --require-current --out my-catalog.json
-python danger.py check --pack my-pack.zip --strict --audit my-textures.json
-python danger.py preview --pack my-pack.zip --strict
-```
-
-The first command checks the declared format against the pinned release. The next checks PNG coverage. Version metadata cannot verify the artwork. Folders and ZIPs work. Use standard assets/minecraft/textures/block paths or a flat PNG folder. To override names, add danger-pack.json at the root using the tiles dictionary in the included pack as a template. Strict mode refuses missing required slots. Grass side overlay is optional. The default scene demands complete coverage from its bundled pack. With an explicit --pack, pass --strict to prevent procedural fallbacks. The engine samples nearest texels, applies tint, light, fog and alpha tests, and plays vertical strips at 10 frames per second. It does not resolve arbitrary model JSON, pack shaders, mipmaps, biome tables or .mcmeta animation sequences.
-
-## Write a shot
-
-Use scene.json as the full example. Key arrays begin with the time in authored frames, followed by scalar or vector values. Interpolation is smoothstep. Shots are consecutive half-open ranges. Camera vectors are [x,y,z,targetX,targetY,targetZ,verticalFovDegrees]. Positive Y points up. Front-facing actors look toward positive Z. Set defocus in 720p pixel units for a depth-based blur and optionally specify focus distance. The lighting model uses directional shadows, occluded point lights, local contact shading, reflected water, fog, bloom and highlight compression. It is a direct-light renderer with a depth blur approximation. It does not perform path-traced global illumination.
-
-* Copy an actor, change its name, position and scale to add another character. Use classic or slim arms. Skins can be 64 × 64 or legacy 64 × 32. --skin replaces actor zero and clears Fuxion-specific face settings. Set limb tracks under bones with angles in degrees. See the leftArm wind-up near frame 105.
-* The face uses an 8 × 8 front-face coordinate system, scaled internally to 128 × 128. The supplied red eye sheet provides palette colors. Gaze runs from −1 to +1. Blinks give their start frames. The supplied smile has explicit opacity keys. No speech is generated. Add a decal with texture, optional crop, rect [x,y,width,height] and opacity keys. For example, use the following object in the actor's decals array for a temporary crack.
+A scene uses the new path when it has a `shader` block. Everything else is optional.
 
 ```json
-{"texture":"assets/crack.png","rect":[1,2,5,5],"opacity":[[109,0],[112,0.7],[137,0]]}
+{
+ "format": "danger.scene.1", "fps": 24, "pack": "../packs/Fidelity-104.zip",
+ "world": {"seed": 416, "dimension": "void", "stage": "inferno"},
+ "shader": {"look": "inferno", "sky": "nether", "aberration": [[0, 0.3], [40, 2.2], [48, 0.3]]},
+ "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+ "shots": [{"range": [0, 72], "orbit": {"center": [0, 2.2, 0], "radius": [6, 4], "height": 0.4, "angle": [-30, 20], "fov": 46},
+            "aperture": 1.4, "focus": {"actor": 0, "bone": "chest"}}],
+ "actors": [{"name": "Fuxion", "skin": "../assets/fuxion.png", "arms": "slim", "rig": "pro",
+             "position": [[0, 0, 1, 0]], "gear": ["frost-blade", "cape"],
+             "clips": [{"clip": "ready", "at": 0}, {"clip": "slam", "at": 20, "blend": 4}]}],
+ "impacts": [{"frame": 35, "at": [0, 1, 1.6], "kind": "fire", "power": 1.2}],
+ "particles": [{"preset": "embers", "at": [0, 0.6, 0]},
+               {"preset": "soul-fire", "attach": {"actor": 0, "gear": "frost-blade"}, "scale": 0.3}],
+ "trails": [{"actor": 0, "gear": "frost-blade", "color": [0.3, 1.1, 1.9], "style": "fire"}]
+}
 ```
 
-* props supports flat BBS groups of textured cuboids with per-face UVs, pivots and animated group rotations. See the supplied door. Desk.json demonstrates the converted Blockbench monitor. bursts projects flipbook sprites in world space, with depth occlusion. The example uses the uploaded electric and dust definitions, with scene-authored motion, color, count and timing. Molang, replay files, mesh skinning and full BBS simulation are outside this version.
+### Actors
 
-## Build and import
+Set `"rig":"pro"` for elbows, knees, a bending torso and automatic foot planting. `clips` crossfade in order. Add `"layer":"upper"`, `"arms"`, `"head"`, `"legs"`, `"left"` or `"right"` to play a clip on part of the body. The 0.2 tracks `bodyYaw`, `headYaw`, `headPitch`, `bones`, `eyes` and `decals` still work and add to the clip. Actors without `rig` use the 0.2 skeleton.
+
+### Creatures
+
+`{"rig":"dragon","skin":"red","position":[...],"yaw":[...],"anim":"fly","roar":[[0,0],[20,1]]}`. `anim` can be a list of `[frame, name]` pairs. Golems have `walk`, `slam`, `roar`, `stagger` and `collapse`. Wolves have `walk`, `run`, `sit` and `howl`.
+
+### Effects
+
+| Key | Purpose |
+| --- | --- |
+| `particles` | Presets or custom emitters. Use `at`, a `position` track, `attach` to a bone, gear or creature, or `"at":"camera"` for weather |
+| `impacts` | One line for burst, rubble, shock ring, ground cracks, screen wave and camera shake |
+| `debris` | Block-textured rubble that bounces off the world |
+| `trails` | Ribbons behind gear or bones, `solid`, `fire` or `digital` |
+| `beams` | Lightning with branches, or `"style":"laser"` |
+| `sigils` | Magic circles, portals, shock rings, cracks, holograms and hex shields |
+| `lamps` | Film lights at a point or attached to an actor |
+
+Sparks, rain splashes and rubble test the voxel grid, so they bounce off real blocks. Every effect depends only on scene time. Frames can be rendered in any order and resumed.
+
+### Camera
+
+Shots accept `from`/`to`, an `orbit`, or a `path` of `[frame,x,y,z,tx,ty,tz,fov]` keys. Add `follow`, `handheld`, `shake`, `roll`, `ease`, `aperture` and `focus`.
+
+### Shader settings
+
+Start from a `look` and a `sky`, then override any value. Any number can be a key track, and a shot can carry its own `shader` block. Useful ones are `exposure`, `bloom`, `streak`, `rays`, `aberration`, `heat`, `glitch`, `pixelate`, `outline`, `halftone`, `speedlines`, `flash`, `impact`, `letterbox`, `grain`, `wet`, `aurora`, `low` (ground fog) and `storm`. The full lists are at the top of [shaders.py](shaders.py).
+
+## Speed
+
+Measured on the same 2-thread machine at 1280 × 720, one sample.
+
+| Scene | 0.2 | 0.3 | |
+| --- | --- | --- | --- |
+| Icebreak, six frames, average | 354 ms | 164 ms | 2.2× |
+| 24 actors on screen | 2147 ms | 201 ms | 10.7× |
+
+Rays skip empty air through a grid of 4 × 4 × 4 bricks. Actors, props and creatures sit in a bounding volume hierarchy, so crowds gain the most. Bloom, defocus and grading moved from Pillow to C++. The 0.2 scenes match the old output to within 0.4 of 255 levels on average.
+
+Run `python danger.py bench --scene scenes/Inferno.json --preset hd` for your own numbers.
+
+## Building and importing
+
+`build.py`, `schematic.py`, `blockbench.py` and `catalog.py` work as before.
 
 ```bash
 python build.py place --at -2 1 3 --block snow_bricks --frame 75 --out built.json
-python build.py break --scene built.json --at -2 1 3 --frame 110 --out broken.json
-python build.py house --at -19 0 -12 --out village.json
 python schematic.py Pine-Stop.schem --origin -18 0 -14 --out station.json
-python danger.py preview --scene station.json
 python blockbench.py model.bbmodel --out assets/new-prop
+python danger.py check --pack my-pack.zip --strict
 python -m unittest -q
 ```
 
-build.py writes a new file and accepts place, break, fill, clear and house. Use --to for the second inclusive corner. A missing frame applies edits before playback. Extra material names use the PNG stem as a full cube on all sides. The four terrain presets are valley, flat, void and cavern. The grid spans X and Z −112 through 111 and Y −16 through 55. This is a finite set for filming. Imported edits apply before scene operations, so overlapping operations take precedence. Use separate processes for concurrent scenes because the native grid is shared inside each process.
+The [Cinematic build](cinematic/README.md) still renders 0.2 scenes through Blender Cycles. It does not read the 0.3 keys.
 
-schematic.py reads gzip Sponge v2/v3 and multi-region Litematica .litematic files. It imports static blocks, reports mapped states and ignored entity counts, and can reject approximations with --strict. Use --air to include air cells. Non-cube shapes and arbitrary block states need custom modeling. blockbench.py imports visible cuboids with one embedded PNG and unrotated face UVs. It flattens unrotated groups, skips animation clips and rejects unsupported meshes. Use the resulting model.bbs.json and texture.png as a prop like the one in Desk.json.
+## Notebook
 
-## Cinematic build
+[notebooks/Danger-Render-03.ipynb](notebooks/Danger-Render-03.ipynb) renders a film from the release ZIP in Colab or on Linux. It has not been run on hosted Colab yet.
 
-[cinematic/](cinematic/README.md) is a separate v0.2 build that renders through Blender 4.3 Cycles with one studio look across every shot. It shares all scenes, assets and packs with the main engine, so the folder holds only the files that differ. Assemble a runnable copy with:
+## Limits
 
-```bash
-python cinematic/assemble.py
-cd build/cinematic
-python danger.py frame --frame 65 --res 960x540 --samples 1 --cycles-samples 10
-```
+* Direct light, sky light and one reflection bounce. There is no path-traced global illumination.
+* Set size is 224 × 72 × 224 blocks. Non-cube block shapes are not supported.
+* The native build targets Linux. It compiles for the processor it runs on, and compiles again by itself when the folder moves to a different one.
 
-<p align="center">
-  <img src="docs/media/Materials-Cycles.png" alt="Materials rendered with Cycles" width="70%">
-  <br><sub>Five newer block types with sun and fill lighting, rendered by the Cinematic build.</sub>
-</p>
-
-## Project structure
+## Files
 
 ```
-danger-animation/
-├── danger.py              CLI: check, preview, frame, render, encode
-├── world.cpp              native voxel renderer (compiled on first run)
-├── materials.py           texture pack loading and coverage audit
-├── performance.py         sampling and threading helpers
-├── build.py               place, break, fill, clear, house
-├── schematic.py           Sponge .schem and Litematica import
-├── blockbench.py          Blockbench cuboid model import
-├── catalog.py             texture pack catalog against pinned block IDs
-├── test_engine.py         engine tests
-├── test_assets.py         asset and pack tests
-├── scene.json             the Icebreak film
-├── Materials.json         block material showcase scene
-├── Desk.json              Blockbench monitor prop scene
-├── Pine-Stop.schem        sample schematic
-├── assets/                skin, face layers, decals, props, particles
-├── packs/                 bundled Fidelity-104 texture pack
-├── cinematic/             Blender Cycles variant (overlay + assemble.py)
-├── notebooks/             Danger-Render and Frame-check notebooks
-├── docs/
-│   ├── media/             sample renders and the Icebreak film
-│   └── brand/             logo and banner
-├── index.json             pinned registry data
-├── Catalog.json           pack-to-block filename matches
-├── Inventory.json         source archive inventory
-├── Texture-report.json    texture slot dimensions and digests
-├── Research.md            references
-├── Atlas.html             optional offline reference
-└── ATTRIBUTION.md         credits and licenses for bundled art
+danger.py        command line        particles.py   particle presets
+director.py      0.3 frame loop      shaders.py     looks and skies
+rigs.py          actors, creatures   stages.py      voxel sets
+clips.py         animation library   world.cpp      voxel tracer
+materials.py     texture packs       fx.cpp         particles, beams, post shaders
+performance.py   0.2 props, faces    scenes/        films and effect examples
 ```
-
-## Verification
-
-The 162-frame HD demo at 24 FPS took about 100 seconds on this shared CPU during concurrent tests. The 640 × 360 notebook run took 12.7 seconds locally. FFprobe confirmed the full clip and four one-second 384 × 216 exports at 24, 30, 60 and 120 FPS. A single 4K frame was rendered. Hosted Colab and a full 4K 120 FPS movie were not benchmarked. The test suite includes layer and blink behavior, backwards seeking, map decoding, particle depth, texture hashes and strict loading.
 
 ## Credits
 
-Block art is [Pixel Perfection Fidelity](https://modrinth.com/resourcepack/pixel-perfection-fidelity/version/PKfbrv5x) by SourAlien, based on XSSheep's Pixel Perfection, under CC BY-SA 4.0. The Fuxion skin and other supplied art remain with their creators. See [ATTRIBUTION.md](ATTRIBUTION.md) for full credits.
+Block art is [Pixel Perfection Fidelity](https://modrinth.com/resourcepack/pixel-perfection-fidelity/version/PKfbrv5x) by SourAlien, based on XSSheep's Pixel Perfection, under CC BY-SA 4.0. The Fuxion skin and other supplied art remain with their creators. The 0.3 creatures, gear, particle sprites and stages are generated by code in this repository. See [ATTRIBUTION.md](ATTRIBUTION.md).
 
 <div align="center">
 <br>

@@ -1,0 +1,194 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "sakura"
+ },
+ "shader": {
+  "look": "cinema",
+  "sky": "night",
+  "letterbox": 0,
+  "aberration": 0.2
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 720,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "fireworks",
+   "range": [
+    0,
+    48
+   ],
+   "orbit": {
+    "center": [
+     0,
+     6.8,
+     0
+    ],
+    "radius": 11,
+    "height": -4.4,
+    "angle": [
+     -8,
+     8
+    ],
+    "fov": 54
+   },
+   "ease": "linear",
+   "handheld": 0
+  }
+ ],
+ "actors": [],
+ "particles": [
+  {
+   "preset": "fireworks",
+   "at": [
+    -3.4,
+    8,
+    -3
+   ],
+   "color": [
+    [
+     1.9,
+     1.7,
+     1.4
+    ],
+    [
+     1.9,
+     0.4,
+     0.5
+    ],
+    [
+     0.7,
+     0.1,
+     0.5
+    ]
+   ],
+   "scale": 1.15,
+   "seed": 5,
+   "from": 2
+  },
+  {
+   "preset": "fireworks",
+   "at": [
+    3.2,
+    9.4,
+    -4
+   ],
+   "color": [
+    [
+     1.5,
+     1.9,
+     1.9
+    ],
+    [
+     0.3,
+     1.1,
+     1.9
+    ],
+    [
+     0.1,
+     0.3,
+     1.4
+    ]
+   ],
+   "scale": 1.15,
+   "seed": 8,
+   "from": 9
+  },
+  {
+   "preset": "fireworks",
+   "at": [
+    0,
+    7.4,
+    -2
+   ],
+   "color": [
+    [
+     1.9,
+     1.8,
+     1.1
+    ],
+    [
+     1.9,
+     1.1,
+     0.2
+    ],
+    [
+     1.0,
+     0.3,
+     0.05
+    ]
+   ],
+   "scale": 1.15,
+   "seed": 11,
+   "from": 17
+  },
+  {
+   "preset": "fireworks",
+   "at": [
+    -4.2,
+    9.8,
+    -5
+   ],
+   "color": [
+    [
+     1.9,
+     1.4,
+     1.9
+    ],
+    [
+     1.4,
+     0.35,
+     1.9
+    ],
+    [
+     0.4,
+     0.1,
+     1.3
+    ]
+   ],
+   "scale": 1.15,
+   "seed": 14,
+   "from": 25
+  },
+  {
+   "preset": "fireworks",
+   "at": [
+    4,
+    7.6,
+    -3
+   ],
+   "color": [
+    [
+     1.7,
+     1.9,
+     1.5
+    ],
+    [
+     0.5,
+     1.9,
+     0.5
+    ],
+    [
+     0.1,
+     0.8,
+     0.3
+    ]
+   ],
+   "scale": 1.15,
+   "seed": 17,
+   "from": 31
+  }
+ ]
+}

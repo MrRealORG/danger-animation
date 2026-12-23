@@ -1,0 +1,109 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "studio"
+ },
+ "shader": {
+  "look": "cinema",
+  "sky": "sunset",
+  "letterbox": 0,
+  "aberration": 0.2
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 720,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "explosion",
+   "range": [
+    0,
+    48
+   ],
+   "orbit": {
+    "center": [
+     0,
+     2.4,
+     0
+    ],
+    "radius": 7.6,
+    "height": 0.5,
+    "angle": [
+     -14,
+     14
+    ],
+    "fov": 42
+   },
+   "ease": "linear",
+   "handheld": 0
+  }
+ ],
+ "actors": [],
+ "particles": [
+  {
+   "preset": "embers",
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "amount": 0.6
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    4,
+    4.2,
+    5
+   ],
+   "color": [
+    1.3,
+    1.15,
+    1.1
+   ],
+   "power": 12,
+   "radius": 9
+  }
+ ],
+ "impacts": [
+  {
+   "frame": 6,
+   "at": [
+    0,
+    1.4,
+    0
+   ],
+   "kind": "explosion",
+   "power": 1.2,
+   "block": "magma"
+  }
+ ],
+ "debris": [
+  {
+   "frame": 6,
+   "at": [
+    0,
+    1.6,
+    0
+   ],
+   "block": "obsidian",
+   "count": 120,
+   "speed": 4.2,
+   "up": 6,
+   "spread": 2.6,
+   "size": 0.14,
+   "life": 2.6
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "studio"
+ },
+ "shader": {
+  "look": "void",
+  "sky": "space",
+  "letterbox": 0,
+  "aberration": 0.2
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 720,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "black-hole",
+   "range": [
+    0,
+    48
+   ],
+   "orbit": {
+    "center": [
+     0,
+     2.4,
+     0
+    ],
+    "radius": 6.4,
+    "height": 1.9,
+    "angle": [
+     -20,
+     20
+    ],
+    "fov": 42
+   },
+   "ease": "linear",
+   "handheld": 0
+  }
+ ],
+ "actors": [],
+ "sigils": [
+  {
+   "kind": "portal",
+   "at": [
+    0,
+    2.1,
+    0
+   ],
+   "rot": [
+    74,
+    0,
+    0
+   ],
+   "radius": 0.95,
+   "color": [
+    1.9,
+    1.1,
+    0.4
+   ],
+   "color2": [
+    0.1,
+    0.02,
+    0.3
+   ],
+   "power": 0.4,
+   "reveal": false
+  },
+  {
+   "kind": "octagram",
+   "at": [
+    0,
+    2.1,
+    0
+   ],
+   "radius": 2.1,
+   "color": [
+    1.9,
+    1.0,
+    0.5
+   ],
+   "color2": [
+    1.0,
+    0.28,
+    1.9
+   ],
+   "spin": 60,
+   "power": 0.32,
+   "reveal": false
+  }
+ ],
+ "particles": [
+  {
+   "preset": "black-hole",
+   "at": [
+    0,
+    2.1,
+    0
+   ],
+   "scale": 1.1,
+   "prewarm": true,
+   "amount": 1.6
+  }
+ ]
+}

@@ -1,11 +1,14 @@
-"""Danger Animation | standalone command-line voxel cinematography."""
-import argparse, bisect, ctypes as C, hashlib, json, math, os, subprocess, sys, time
+"""Danger Animation 0.3 | standalone command-line voxel cinematography."""
+import argparse, bisect, ctypes as C, hashlib, json, math, os, platform, queue, subprocess, sys, threading, time
 from pathlib import Path
 import numpy as np
-import materials,performance
-from PIL import Image, ImageFilter
+import clips,director,materials,particles,performance,rigs,shaders,stages
+from PIL import Image
 from math import sin,cos,radians,pi
 ROOT=Path(__file__).resolve().parent
+VERSION='0.3'
+NATIVE=('world.cpp','fx.cpp')
+MODULES=('danger.py','director.py','clips.py','rigs.py','particles.py','shaders.py','stages.py','materials.py','performance.py')
 MATERIALS=materials.BASE
 def check(ok,msg):
     if not ok:raise ValueError(msg)
@@ -59,6 +62,9 @@ def relocate(p,old,new):
         for key in ['texture','definition','model']:rebase(obj,key)
 def palette(p):
     names=list(MATERIALS)
+    stage=p['world'].get('stage')
+    if stage:names+=[k for k in stages.build(stage,p['world']['seed'])[0] if k not in names]
+    names+=[k for k in dict.fromkeys(director.names(p)) if k not in names]
     for entry in p['world'].get('edits',[])+[op for op in p['world'].get('operations',[]) if op.get('op') in ['place','fill']]:
         mat=entry['block'] if isinstance(entry,dict) else entry[3]
         if mat not in names:names.append(mat)
@@ -67,10 +73,14 @@ def palette(p):
     return names
 def readscene(path,override=None):
     p=json.loads(path.read_text());check(p.get('format')=='danger.scene.1','Wrong project format')
-    check(1<=p['fps']<=120 and 1<=len(p['actors'])<=64,'Invalid frame rate or actor count')
+    p.setdefault('actors',[])
+    modern=p.get('shader') is not None
+    if modern:p.setdefault('light',{});p.setdefault('render',{});p['render']={**dict(width=1280,height=720,samples=2,shutter=180,spatial=1),**p['render']};p.setdefault('world',{});p['world'].setdefault('seed',1)
+    check(1<=p['fps']<=120 and len(p['actors'])<=64 and (p['actors'] or p.get('creatures') or modern),'Invalid frame rate or actor count')
     end=0
     for shot in p['shots']:
         lo,hi=shot['range'];check(lo==end and isinstance(hi,int) and hi>lo,'Shots must cover consecutive frames');end=hi
+        if modern and ('orbit' in shot or 'path' in shot):continue
         for key in ['from','to']:
             v=shot[key];check(len(v)==7 and 5<=v[-1]<=140 and (v[0]!=v[3] or v[2]!=v[5]),'Invalid camera')
     check(end>0,'Empty timeline')
@@ -88,31 +98,48 @@ def readscene(path,override=None):
         for key in ['position','walk','bodyYaw','headYaw','headPitch','wave']:
             if key not in a:continue
             keys=a[key];check(len(keys)>0 and all(len(v)==(4 if key=='position' else 2) for v in keys) and all(x[0]<y[0] for x,y in zip(keys,keys[1:])),f'Bad track {key}')
+        for c in a.get('clips',[]):check(c.get('clip') in clips.NAMES,'Unknown clip '+str(c.get('clip')))
+        for g in a.get('gear',[]):check((g if isinstance(g,str) else g.get('kind')) in rigs.GEAR,'Unknown gear '+str(g))
         eye=a.get('eyes',{})
         check(eye.get('height',0) in [0,1,2,3] and 8<=eye.get('y',12)<=15 and 8<=eye.get('x',9)<=10,'Eye region invalid')
+    for c in p.get('creatures',[]):check(c.get('rig') in rigs.CREATURES,'Unknown creature '+str(c.get('rig')))
+    for fx in p.get('particles',[]):check(not fx.get('preset') or fx['preset'] in particles.PRESETS,'Unknown particle preset '+str(fx.get('preset')))
     palette(p)
     if p.get('pack'):p['_packpath']=str(path.parent/p['pack'])
     p['_media']=performance.prepare(p,path.parent)
-    return p,np.ascontiguousarray(pixels),end
-def engine(p):
-    src=ROOT/'world.cpp';lib=ROOT/('world-'+hashlib.sha256(src.read_bytes()).hexdigest()[:12]+'.so')
+    return p,np.ascontiguousarray(pixels) if pixels else np.zeros((1,64,64,4),np.uint8),end
+def build_native():
+    # -march=native ties the library to this processor, so the name includes its feature set.
+    cpu=platform.machine()
+    try:cpu+=next(l for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith(('flags','Features')))
+    except (OSError,StopIteration):pass
+    lib=ROOT/('world-'+hashlib.sha256(b''.join((ROOT/f).read_bytes() for f in NATIVE)+cpu.encode()).hexdigest()[:12]+'.so')
     if not lib.exists():
-        temp=lib.with_suffix(f'.{os.getpid()}.tmp')
-        subprocess.run(['g++','-std=c++17','-fopenmp','-O3','-ffast-math','-shared','-fPIC',str(src),'-o',str(temp)],check=True)
+        temp=lib.with_suffix(f'.{os.getpid()}.tmp');base=['g++','-std=c++17','-fopenmp','-O3','-ffast-math','-shared','-fPIC',*[str(ROOT/f) for f in NATIVE],'-o',str(temp)]
+        if subprocess.run(base+['-march=native'],stderr=subprocess.DEVNULL).returncode:subprocess.run(base,check=True)
         temp.replace(lib)
+    return lib
+def engine(p):
+    lib=build_native()
     if '_tiles' not in p and p.get('pack'):
         p['_tiles'],_=materials.load_pack(p['_packpath'],p['_names'],True)
     e=C.CDLL(str(lib))
     e.generate.argtypes=[C.c_uint];e.generate.restype=None
     e.patch.argtypes=[C.c_void_p,C.c_int];e.patch.restype=None
     e.paint.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_void_p,C.c_int,C.c_int,C.c_int,C.c_void_p,C.c_void_p];e.paint.restype=None
-    performance.bind(e)
+    performance.bind(e);director.bind(e)
     e.reset_grid.argtypes=[C.c_int];e.reset_grid.restype=None
     e.query.argtypes=[C.c_int]*3;e.query.restype=C.c_int
     e.generate(p['world']['seed'])
     materials.bind(e,p)
+    if p.get('shader') is not None:
+        glow={**stages.GLOW,**p['world'].get('glow',{})};gloss={**stages.GLOSS,**p['world'].get('gloss',{})}
+        if p['world'].get('stage'):glow={**glow,**stages.build(p['world']['stage'],p['world']['seed'])[2],**p['world'].get('glow',{})}
+        for i,name in enumerate(p['_names']):e.material(i,glow.get(name,0),gloss.get(name,0))
     e.reset_grid({'valley':0,'flat':1,'void':2,'cavern':3}[p['world'].get('dimension','valley')])
     base,events=timeline(p)
+    if p['world'].get('stage'):
+        local,cells,_=stages.build(p['world']['stage'],p['world']['seed']);cells=cells.copy();cells[:,3]=np.array([p['_names'].index(k) for k in local])[cells[:,3]];apply(e,cells)
     apply(e,base)
     e.queue=events
     e.cursor=0
@@ -156,13 +183,15 @@ def seek_world(e,f):
     while e.cursor<len(e.queue) and e.queue[e.cursor][0]<=f:
         apply(e,e.queue[e.cursor][1]);e.cursor+=1
 def evaluate(p,pixels,e,frame):
+    if p.get('shader') is not None:return director.evaluate(p,pixels,e,frame,seek_world,pose,track,rotation)
+    e.environment(None,0)
     r=p['render'];W,H,N=r['width'],r['height'],r['samples']
     output_fps=r.get('fps',p['fps'])
     ratio=p['fps']/output_fps
     center=(frame+.5)*ratio
     shot=next((s for s in p['shots'] if s['range'][0]<=center<s['range'][1]),p['shots'][-1])
-    l=p['light'];out=np.zeros((H,W,3),np.float32)
-    depth=np.empty((H,W),np.float32) if p.get('bursts') or shot.get('defocus') else None
+    l=p['light'];out=director.scratch(e,'out',(H,W,3));out[:]=0
+    depth=director.scratch(e,'depth',(H,W)) if p.get('bursts') or shot.get('defocus') else None
     for i in range(N):
         t0,t1=shot['range']
         f=max(t0,min(t1-1e-6,center+((i+.5)/N-.5)*r['shutter']/360*ratio))
@@ -172,26 +201,17 @@ def evaluate(p,pixels,e,frame):
         u=(i+.5)/N;v=((i*max(1,N-1))%N+.5)/N
         if N==3:v=[.5,.833333,.166667][i]
         sun=np.array(l['sun'])+l.get('softness',0)*np.array([u-.5,0,v-.5])
-        data=np.array([*cam,*sun,l['exposure'],l['warmth'],l['intensity'],l['fog'],f/p['fps'],u,v],np.float32)
+        data=np.array([*cam,*sun,l['exposure'],l['warmth'],l['intensity'],l['fog'],f/p['fps'],u,v,0],np.float32)
         props=performance.animate(p,pixels,f,e,track,rotation)
-        rig=np.asarray([v for j,a in enumerate(p['actors']) for v in pose(a,j,f)]+props,np.float32)
-        check(rig.shape[1]==30 and len(data)==17 and np.isfinite(rig).all() and np.isfinite(data).all(),'Invalid geometry or camera')
+        rig=np.asarray(director.pad([v for j,a in enumerate(p['actors']) for v in pose(a,j,f)]+props),np.float32)
+        check(rig.shape[1]==rigs.ROW and len(data)==18 and np.isfinite(rig).all() and np.isfinite(data).all(),'Invalid geometry or camera')
         buffer=np.zeros_like(out) if p.get('bursts') and N>1 else out
         e.paint(rig.ctypes.data,len(rig),pixels.ctypes.data,data.ctypes.data,W,H,r['spatial'],buffer.ctypes.data,depth.ctypes.data if depth is not None else None)
         if p.get('bursts'):
             performance.effects(p,f,cam,buffer,depth)
             if buffer is not out:out+=buffer
-    out*=1/N;np.sqrt(out,out=out)
-    if shot.get('defocus'):
-        focus=shot.get('focus',np.linalg.norm(np.subtract(cam[:3],cam[3:6])))
-        amount=np.clip((np.abs(1-focus/np.maximum(depth,.01))-.12)*1.6,0,1)[:,:,None]
-        width=shot['defocus']*H/720
-        blurred=Image.fromarray(np.clip(out,0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(width))
-        out+=amount*(np.asarray(blurred)-out)
-    if l.get('bloom',0):
-        glow=Image.fromarray(np.clip((out-191)*2,0,255).astype(np.uint8))
-        glow=glow.resize((W//4,H//4)).filter(ImageFilter.GaussianBlur(max(1,W/290))).resize((W,H))
-        out+=l['bloom']*np.asarray(glow,dtype=np.float32)
+    focus=shot.get('focus',float(np.linalg.norm(np.subtract(cam[:3],cam[3:6]))))
+    e.fx_classic(out.ctypes.data,depth.ctypes.data if depth is not None else None,W,H,1/N,shot.get('defocus',0)*H/720,focus,l.get('bloom',0),max(1,W/290))
     # Small drifting shafts of pollen. Particles stay fixed in world space.
     fx=p.get('pollen')
     if fx:
@@ -210,7 +230,8 @@ def evaluate(p,pixels,e,frame):
             k=max(1,min(3,int(focal*.007/z)))
             out[y-k:y+k,x-k:x+k]+=np.array([142,110,51],np.float32)*a
             out[y-4:y+4,x-4:x+4]+=np.array([34,25,14],np.float32)*a
-    return Image.fromarray(np.clip(out+.5,0,255).astype('uint8'))
+    img=np.empty((H,W,3),np.uint8);e.fx_bytes(out.ctypes.data,out.size,img.ctypes.data)
+    return Image.fromarray(img)
 PRESETS={'draft':(640,360,1,0,1),'hd':(1280,720,2,160,1),'fullhd':(1920,1080,3,180,1),'4k':(3840,2160,3,180,1)}
 KEYS=('width','height','samples','shutter','spatial')
 def setup(args):
@@ -240,22 +261,31 @@ def setup(args):
     for name in names[len(MATERIALS):]:
         check(name in tiles,'Missing cube texture '+name)
     timeline(p)
-    signature=hashlib.sha256(json.dumps({k:v for k,v in p.items() if k not in ('_media','_packpath')},sort_keys=True).encode()+pixels.tobytes())
+    signature=hashlib.sha256(json.dumps({k:v for k,v in p.items() if not k.startswith('_')},sort_keys=True).encode()+pixels.tobytes())
     for k,v in p['_media'].items():
         signature.update(k.encode())
         signature.update(v.tobytes()+str(v.shape).encode() if isinstance(v,np.ndarray) else json.dumps(v).encode())
     for key,(_,digest) in tiles.items():signature.update((key+digest).encode())
     p['_tiles']=tiles
-    for file in ['danger.py','world.cpp','materials.py','performance.py']:
+    for file in [*MODULES,*NATIVE]:
         if (ROOT/file).exists():signature.update((ROOT/file).read_bytes())
     dst=args.out/signature.hexdigest()[:16]
     return p,pixels,n,dst
 def encoder(r,dst,stream,n):
     input_options=['-f','rawvideo','-pix_fmt','rgb24','-s',f"{r['width']}x{r['height']}"] if stream else []
     return ['ffmpeg','-loglevel','error','-y',*input_options,'-framerate',str(r['fps']),'-i','pipe:0' if stream else str(dst/'%05d.png'),'-frames:v',str(n),'-c:v','libx264','-threads','3','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart']
+def catalogue():
+    print('\n'.join(f'{k} ({len(v)}): '+', '.join(v) for k,v in {'particle presets':sorted(particles.PRESETS),'animation clips':clips.NAMES,'easings':list(clips.EASE),'creatures':list(rigs.CREATURES),'gear':rigs.GEAR,
+      'looks':list(shaders.LOOKS),'skies':list(shaders.SKIES),'stages':list(stages.STAGES),'sigils':list(director.SIGILS),'impacts':list(director.IMPACTS)}.items()))
+def bench(p,pixels,n):
+    r=p['render'];e=engine(p);times=[]
+    for f in np.linspace(0,n-1,min(n,12)).astype(int):
+        evaluate(p,pixels,e,int(f)) if not times else None
+        start=time.perf_counter();evaluate(p,pixels,e,int(f));times.append(time.perf_counter()-start)
+    emit(benchmark=f"{r['width']}x{r['height']}",samples=r['samples'],threads=int(os.environ['OMP_NUM_THREADS']),median_ms=round(float(np.median(times))*1000,1),fps=round(1/float(np.median(times)),2))
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('command',choices=['check','frame','render','encode','preview'])
+    ap.add_argument('command',choices=['check','frame','render','encode','preview','list','bench'])
     ap.add_argument('--scene',type=Path,default=ROOT/'scene.json');ap.add_argument('--skin',type=Path)
     ap.add_argument('--out',type=Path,default=Path('output'));ap.add_argument('--frame',type=int,default=0)
     ap.add_argument('--preset',choices=PRESETS);ap.add_argument('--res',help='WIDTHxHEIGHT e.g. 3840x2160')
@@ -267,6 +297,7 @@ def main():
     ap.add_argument('--threads',type=int,default=min(8,len(os.sched_getaffinity(0))))
     for k in [*KEYS,'start','end']:ap.add_argument('--'+k,type=int)
     args=ap.parse_args()
+    if args.command=='list':return catalogue()
     if args.command=='preview':
         args.preset=args.preset or 'draft';args.stream=True
     check(1<=args.threads<=128,'Invalid thread count')
@@ -274,6 +305,7 @@ def main():
     p,pixels,n,dst=setup(args);r=p['render']
     emit(project=dst.name,frames=n,seconds=n/r['fps'],settings=r,actors=[a['name'] for a in p['actors']],folder=str(dst))
     if args.command=='check':return
+    if args.command=='bench':return bench(p,pixels,n)
     dst.mkdir(exist_ok=True,parents=True)
     lo=0 if args.start==None else args.start;hi=n if args.end==None else args.end
     if args.command=='frame':lo=args.frame;hi=lo+1;args.stream=False
@@ -286,18 +318,27 @@ def main():
     if args.command!='encode':
         e=engine(p)
         proc=None
-        if args.stream:proc=subprocess.Popen(encoder(r,dst,True,hi-lo)+[str(tmp)],stdin=subprocess.PIPE)
+        if args.stream:
+            # Encoding runs beside rendering. A short queue keeps memory bounded.
+            proc=subprocess.Popen(encoder(r,dst,True,hi-lo)+[str(tmp)],stdin=subprocess.PIPE);line=queue.Queue(4);broken=[]
+            def feed():
+                for data in iter(line.get,None):
+                    try:proc.stdin.write(data)
+                    except OSError as ex:broken.append(ex)
+            writer=threading.Thread(target=feed,daemon=True);writer.start()
         try:
             for f in range(lo,hi):
                 file=dst/f'{f:05}.png'
                 if not proc and file.exists():continue
                 im=evaluate(p,pixels,e,f)
-                if proc:proc.stdin.write(im.tobytes())
+                if proc:
+                    check(not broken,'FFmpeg stopped reading frames');line.put(im.tobytes())
                 else:
                     temp=file.with_suffix(f'.{os.getpid()}.tmp');im.save(temp,format='PNG',compress_level=1);temp.replace(file)
                 if f==lo or (f+1)%r['fps']==0 or f==hi-1:emit(frame=f,seconds=round(time.monotonic()-start,3),file=str(file) if not proc else None)
         finally:
             if proc:
+                line.put(None);writer.join()
                 try:proc.stdin.close()
                 finally:proc.wait()
         if proc:check(proc.returncode==0,'FFmpeg stream encoding failed')

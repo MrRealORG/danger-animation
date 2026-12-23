@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SKIP_ROOT = {".git", "build", "output", "cinematic", "docs", "notebooks", "__pycache__", "README.md"}
+SKIP_ROOT = {".git", "build", "output", "cinematic", "docs", "notebooks", "__pycache__", "README.md", "scenes", "test_effects.py"}
 SKIP_HERE = {"assemble.py", "__pycache__"}
 
 
