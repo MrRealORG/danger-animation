@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: GPU renderer
+
+- `--gpu` (or `DANGER_GPU=1`) renders 1.0 HDR scenes with CUDA through `native/gpu.cu`, built on first use with `nvcc`.
+- On the GPU: primary rays and shading, light volume bake, particle blending, bloom and grade. Bokeh and the Python side stay on the CPU.
+- Falls back to the CPU renderer when there is no `nvcc`, no device or a device error. `--cpu` or `DANGER_GPU=0` forces the CPU.
+- Frames match the CPU output (no pixel off by more than 16 levels in 72 test frames). On a free Colab T4, 48 to 71 times faster per frame at 720 × 720 and 720 × 1280.
+- `bench` reports the device it ran on.
+
 ## 1.0 Dimensions
 
 **Worlds**

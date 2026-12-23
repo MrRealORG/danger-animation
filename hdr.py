@@ -45,7 +45,33 @@ def pack(fields,data,f):
 
 # ------------------------------------------------------------------ native library
 def sources():return [ROOT/'native'/'world02.cpp',ROOT/'native'/'dimensions.cpp']
+def gpu_wanted():return os.environ.get('DANGER_GPU','').strip().lower() in ('1','true','yes','on')
+def gpu_library():
+    """CUDA build of the same library (native/gpu.cu). None when there is no nvcc or no usable GPU."""
+    import shutil,sys
+    nvcc=shutil.which('nvcc') or next((p for p in ('/usr/local/cuda/bin/nvcc','/usr/bin/nvcc') if os.path.exists(p)),None)
+    if not nvcc:print('[gpu] nvcc not found, using the CPU renderer',file=sys.stderr);return None
+    src=ROOT/'native'/'gpu.cu';ver=subprocess.run([nvcc,'--version'],capture_output=True,text=True).stdout
+    key=hashlib.sha256(b''.join(s.read_bytes() for s in sources()+[src])+(platform.machine()+ver).encode()).hexdigest()[:12];lib=ROOT/f'dimensions-gpu-{key}.so'
+    if not lib.exists():
+        temp=lib.with_suffix(f'.{os.getpid()}.tmp')
+        base=[nvcc,'-O3','-std=c++17','-use_fast_math','--expt-relaxed-constexpr','-w','-shared','-Xcompiler','-fPIC,-fopenmp,-O3,-ffast-math',str(src),'-o',str(temp),'-lgomp']
+        for arch in (['-arch=native'],['-arch=sm_75'],[]):
+            r=subprocess.run(base[:1]+arch+base[1:],capture_output=True,text=True)
+            if not r.returncode:break
+        else:print('[gpu] CUDA build failed, using the CPU renderer\n'+r.stderr[-3000:],file=sys.stderr);return None
+        temp.replace(lib)
+    try:e=C.CDLL(str(lib))
+    except OSError as ex:print(f'[gpu] could not load {lib.name}: {ex}',file=sys.stderr);return None
+    e.gpu_name.restype=C.c_char_p
+    if not e.gpu_ok():print('[gpu] no CUDA device, using the CPU renderer',file=sys.stderr);return None
+    flag=lambda k:os.environ.get(k,'1').strip().lower() not in ('0','false','no','off')
+    e.gpu_options.argtypes=[C.c_int,C.c_int];e.gpu_options.restype=None;e.gpu_options(int(flag('DANGER_GPU_BAKE')),int(flag('DANGER_GPU_POST')))
+    P,I=C.c_void_p,C.c_int;e.render_hdr_gpu.argtypes=[P,I,P,I,P,I,P,I,I,I,I,P,P];e.render_hdr_gpu.restype=I
+    print(f'[gpu] rendering on {e.gpu_name().decode()}',file=sys.stderr);return e
 def library():
+    e=gpu_library() if gpu_wanted() else None
+    if e is not None:return bind(e,True)
     cpu='';info=Path('/proc/cpuinfo')
     if info.exists():cpu=next((l for l in info.read_text().splitlines() if l.startswith(('flags','Features'))),'')
     key=hashlib.sha256(b''.join(s.read_bytes() for s in sources())+(platform.machine()+cpu).encode()).hexdigest()[:12];lib=ROOT/f'dimensions-{key}.so'
@@ -53,13 +79,15 @@ def library():
         temp=lib.with_suffix(f'.{os.getpid()}.tmp');base=['g++','-std=c++17','-fopenmp','-O3','-ffast-math','-shared','-fPIC',str(sources()[1]),'-o',str(temp)]
         if subprocess.run(base[:4]+['-march=native']+base[4:],stderr=subprocess.DEVNULL).returncode:subprocess.run(base,check=True)
         temp.replace(lib)
-    e=C.CDLL(str(lib));P,I,F=C.c_void_p,C.c_int,C.c_float
+    return bind(C.CDLL(str(lib)),False)
+def bind(e,gpu):
+    P,I,F=C.c_void_p,C.c_int,C.c_float
     for name,args in dict(set_env=[P,I],material=[I,P],emission=[I,I,I,I,P],load_grid=[P],read_grid=[P],edit=[P,I],bake=[I,I],generate=[C.c_uint],reset_grid=[I],put_tile=[I,I,I,I,P],surface=[I,I,I,P,P],lights=[I,P],
         render_hdr=[P,I,P,P,P,I,I,I,I,P,P],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
         fn=getattr(e,name);fn.argtypes=args;fn.restype=None
     e.query.argtypes=[I]*3;e.query.restype=I
     if e.env_size()!=sum(n for _,n in FIELDS) or e.post_size()!=sum(n for _,n in POST):raise RuntimeError('Environment layout mismatch between hdr.py and native/dimensions.cpp')
-    return e
+    e.gpu=gpu;return e
 
 class Handle:
     """Loaded world plus the native library. Mirrors the attributes danger.seek_world expects."""
@@ -133,6 +161,13 @@ def transition(shot,f,post):
         elif name=='rift':post['swirl']+=w*1.1;post['whiteout']+=1.9*w**3;post['whiteoutColor']=[1.0,.42,1.5];post['zoom']+=w*.8
         elif name=='glitch':post['glitch']+=w
         elif name=='zoom':post['zoom']+=w*2.2;post['whiteout']+=.5*w**3
+def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z):
+    """Primary image. The GPU path traces the same rays; on a device error it carries on on the CPU."""
+    g=glow.ctypes.data if glow is not None else None
+    if getattr(e,'gpu',False):
+        if e.render_hdr_gpu(rig.ctypes.data,len(rig),pixels.ctypes.data,pixels.nbytes,g,glow.nbytes if glow is not None else 0,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data):return
+        import sys;print('[gpu] device error, continuing on the CPU',file=sys.stderr);e.gpu=False
+    e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data)
 def evaluate(p,pixels,h,frame,extra=None):
     """Render one graded frame. Sub-frames add motion blur, particles use analytic streaks."""
     import animations,creatures,particles,performance
@@ -145,7 +180,7 @@ def evaluate(p,pixels,h,frame,extra=None):
         rows,lamps=animations.stage(p,pixels,f,e);rows+=creatures.stage(p,f,len(rows));lamps=np.array(lamps+ctx.lamps,np.float32).reshape(-1,7);e.lights(len(lamps),lamps.ctypes.data)
         rig=np.array(rows,np.float32).reshape(-1,36);focus=shot.get('focus');focus=float(np.linalg.norm(cam[3:6]-cam[:3])) if focus is None else value(focus,f)
         view=np.array([*cam,roll,0,focus,(i+.5)/N,((i*7+3)%N+.5)/N],np.float32);glow=p.get('_glow');z=depth if not n else np.empty((H,W),np.float32)
-        e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,glow.ctypes.data if glow is not None else None,view.ctypes.data,W,H,r['spatial'],i*r['spatial'],hdr.ctypes.data,z.ctypes.data)
+        trace(e,rig,pixels,glow,view,W,H,r['spatial'],i*r['spatial'],hdr,z)
         if not n:keep=(f,cam,view,focus)
     hdr/=N;f,cam,view,focus=keep;blur=value(shot.get('blur',0),f)
     if blur:e.bokeh(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022)

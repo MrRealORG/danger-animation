@@ -330,7 +330,8 @@ def bench(p,pixels,n):
     for f in np.linspace(0,n-1,min(n,12)).astype(int):
         evaluate(p,pixels,e,int(f)) if not times else None
         start=time.perf_counter();evaluate(p,pixels,e,int(f));times.append(time.perf_counter()-start)
-    emit(benchmark=f"{r['width']}x{r['height']}",samples=r['samples'],threads=int(os.environ['OMP_NUM_THREADS']),median_ms=round(float(np.median(times))*1000,1),fps=round(1/float(np.median(times)),2))
+    lib=getattr(e,'lib',None);device=lib.gpu_name().decode() if getattr(lib,'gpu',False) else 'cpu'
+    emit(benchmark=f"{r['width']}x{r['height']}",device=device,samples=r['samples'],threads=int(os.environ['OMP_NUM_THREADS']),median_ms=round(float(np.median(times))*1000,1),fps=round(1/float(np.median(times)),2))
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('command',choices=['check','frame','render','encode','preview','list','bench','reel','dimensions','particles','clips','creatures'])
@@ -342,6 +343,8 @@ def main():
     ap.add_argument('--audit',type=Path,help='Write a report of PNG hashes for the selected pack')
     ap.add_argument('--strict',action='store_true',help='Reject missing texture slots')
     ap.add_argument('--stream',action='store_true',help='Pipe RGB frames into FFmpeg and skip PNG writing')
+    ap.add_argument('--gpu',action='store_true',help='Trace on a CUDA GPU (same as DANGER_GPU=1); falls back to the CPU when none is found')
+    ap.add_argument('--cpu',action='store_true',help='Force the CPU renderer even when DANGER_GPU is set')
     ap.add_argument('--threads',type=int,default=min(16,len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else os.cpu_count() or 4))
     for k in [*KEYS,'start','end']:ap.add_argument('--'+k,type=int)
     args=ap.parse_args()
@@ -353,6 +356,8 @@ def main():
         args.preset=args.preset or 'draft';args.stream=True
     check(1<=args.threads<=128,'Invalid thread count')
     os.environ['OMP_NUM_THREADS']=str(args.threads)
+    if args.gpu:os.environ['DANGER_GPU']='1'
+    if args.cpu:os.environ['DANGER_GPU']='0'
     p,pixels,n,dst=setup(args);r=p['render']
     emit(project=dst.name,frames=n,seconds=n/r['fps'],settings=r,actors=[a['name'] for a in p['actors']],folder=str(dst))
     if args.command=='check':return

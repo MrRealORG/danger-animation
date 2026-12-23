@@ -50,6 +50,7 @@ python danger.py render  --scene scenes/Inferno.json --preset hd --stream
 python danger.py frame   --scene scenes/Rift.json --frame 150 --preset 4k
 python danger.py reel    --preset hd                                     # all dimensions, with sound
 python danger.py bench   --scene scenes/Inferno.json --preset hd         # speed on your machine
+python danger.py render  --gpu --scene scenes/storm.json --preset hd --stream   # 1.0 scenes on an NVIDIA GPU
 ```
 
 Every command prints JSON lines. Use the last `file` or `movie` field. `preview` renders at 640 × 360. `render --stream` encodes the MP4 while it renders. Presets are `draft`, `hd`, `fullhd` and `4k`. Output runs at 24, 30, 60 or 120 FPS.
@@ -256,6 +257,53 @@ Measured on the same 2-thread machine at 1280 × 720, one sample.
 Rays skip empty air through a grid of 4 × 4 × 4 bricks. Actors, props and creatures sit in a bounding volume hierarchy, so crowds gain the most. Bloom, defocus and grading moved from Pillow to C++. The 0.2 scenes match the old output to within 0.4 of 255 levels on average.
 
 The 0.2 and 0.3 scenes use this tracer. Run `python danger.py bench --scene scenes/Inferno.json --preset hd` for your own numbers.
+
+## GPU rendering (CUDA)
+
+Scenes on the 1.0 HDR path (a `dimension` or a `look` block) can trace on an NVIDIA GPU. Add `--gpu`, or set `DANGER_GPU=1`:
+
+```bash
+python danger.py render --gpu --scene scenes/storm.json --preset hd --stream
+python danger.py frame  --gpu --scene scenes/frost.json --frame 22 --preset fullhd
+python danger.py bench  --gpu --scene scenes/storm.json --preset hd        # prints "device"
+```
+
+The first GPU run compiles `native/gpu.cu` with `nvcc` (about 15 seconds) and caches it as `dimensions-gpu-<hash>.so`. With no `nvcc`, no CUDA device or a device error, the same command renders on the CPU and says so on stderr. `--cpu` or `DANGER_GPU=0` forces the CPU.
+
+What runs where:
+
+| Stage | GPU path |
+| --- | --- |
+| Primary rays, water, reflections, sun and lamp shadows, sky, fog (`render_hdr`) | GPU |
+| Light volume bake (`bake`) | GPU, result copied back for particle lighting |
+| Particles (`splat`) | sprite setup on the CPU, blending on the GPU in 16 × 16 tiles |
+| Bloom, streaks, lens warps and grade (`finish`) | GPU |
+| Bokeh (`bokeh`), world building, animation, Python side | CPU |
+
+`DANGER_GPU_BAKE=0` keeps the bake on the CPU and `DANGER_GPU_POST=0` keeps particles and the grade on the CPU, for debugging. The GPU code is a line by line port of `native/dimensions.cpp`, so frames match the CPU: across 72 test frames on this engine (nether, skylands, storm and a custom bedroom scene at 720 × 720 and 720 × 1280), plus 104 more before the 0.3 merge, no pixel differed by more than 16 of 255 levels and the worst frame was 60.9 dB PSNR. The 0.3 director (`shader` scenes) and the original `world.cpp` renderer still run on the CPU only.
+
+Median time per frame on a free Colab T4 with its 2-vCPU host, 2 samples, 9 frames per run after the first:
+
+| Scene | 720 × 720 CPU | 720 × 720 GPU | 720 × 1280 CPU | 720 × 1280 GPU |
+| --- | --- | --- | --- | --- |
+| nether | 2.39 s | 0.050 s | 4.76 s | 0.075 s |
+| skylands | 1.84 s | 0.039 s | 3.28 s | 0.050 s |
+| storm (rain) | 3.40 s | 0.049 s | 5.26 s | 0.092 s |
+| bedroom (custom dimension) | 1.12 s | 0.019 s | 2.06 s | 0.029 s |
+
+That is 48 to 71 times faster per frame. `python danger.py bench --scene scenes/storm.json --preset hd` on the same machine: 3278 ms per frame on the CPU, 58 ms with `--gpu`. The first frame of a shot, which bakes the light volume, drops from 2.5 to 9.6 s to 0.2 to 0.5 s. PNG writing and world building are not included; `--stream` keeps PNG writing out of the loop.
+
+On Colab, pick Runtime > Change runtime type > T4 GPU, then:
+
+```python
+!nvidia-smi -L && nvcc --version | tail -1
+!git clone https://github.com/MrRealORG/danger-animation /content/danger-animation   # private: use a token or upload the folder
+%cd /content/danger-animation
+!pip -q install -r requirements.txt
+!python danger.py render --gpu --scene scenes/storm.json --preset hd --stream
+```
+
+A side module that registers its own dimensions works the same way, for example `DANGER_ROOT=/content/danger-animation python myfilm.py render --gpu --scene room.json --res 720x1280 --stream`.
 
 ## How it works
 
