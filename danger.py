@@ -1,8 +1,12 @@
-"""Danger Animation | standalone command-line voxel cinematography."""
-import argparse, bisect, ctypes as C, hashlib, json, math, os, subprocess, sys, time
+"""Danger Animation | standalone command-line voxel cinematography.
+
+The original renderer drives scenes without a `look` block or a named dimension.
+hdr.py takes over for everything else: dimensions, clips, creatures and particles.
+"""
+import argparse, bisect, ctypes as C, hashlib, json, math, os, shutil, subprocess, sys, time
 from pathlib import Path
 import numpy as np
-import materials,performance
+import materials,performance,hdr,dimensions
 from PIL import Image, ImageFilter
 from math import sin,cos,radians,pi
 ROOT=Path(__file__).resolve().parent
@@ -58,20 +62,33 @@ def relocate(p,old,new):
     for obj in p.get('props',[])+p.get('bursts',[]):
         for key in ['texture','definition','model']:rebase(obj,key)
 def palette(p):
-    names=list(MATERIALS)
+    names=list(MATERIALS)+[n for n in hdr.names(p) if n not in MATERIALS]
     for entry in p['world'].get('edits',[])+[op for op in p['world'].get('operations',[]) if op.get('op') in ['place','fill']]:
         mat=entry['block'] if isinstance(entry,dict) else entry[3]
         if mat not in names:names.append(mat)
     check(len(names)<=2048,'Too many materials')
     p['_names']=names
     return names
+def glow_layer(actors,pixels):
+    """Skin texels close to `glow.match` become light sources in the HDR renderer."""
+    out=np.zeros((len(pixels),64,64,4),np.uint8)
+    for a,tex,g in zip(actors,pixels,out):
+        spec=a.get('glow')
+        if not spec:continue
+        near=np.abs(tex[:,:,:3].astype(int)-np.array(spec['match'])).max(2)<=spec.get('tolerance',40)
+        g[near&(tex[:,:,3]>99)]=[*[int(v) for v in spec.get('color',spec['match'])],int(min(1,spec.get('strength',.4)/6)*255)]
+    return np.ascontiguousarray(out)
 def readscene(path,override=None):
     p=json.loads(path.read_text());check(p.get('format')=='danger.scene.1','Wrong project format')
+    film=hdr.wants(p)
+    if film:
+        p.setdefault('light',{'sun':[.4,.8,.4]});p.setdefault('pack',os.path.relpath(ROOT/'packs'/'Fidelity-104.zip',path.resolve().parent))
+        p.setdefault('render',{'width':1280,'height':720,'samples':2,'shutter':180,'spatial':1})
     check(1<=p['fps']<=120 and 1<=len(p['actors'])<=64,'Invalid frame rate or actor count')
     end=0
     for shot in p['shots']:
         lo,hi=shot['range'];check(lo==end and isinstance(hi,int) and hi>lo,'Shots must cover consecutive frames');end=hi
-        for key in ['from','to']:
+        for key in ([] if film and ('path' in shot or 'orbit' in shot) else ['from','to']):
             v=shot[key];check(len(v)==7 and 5<=v[-1]<=140 and (v[0]!=v[3] or v[2]!=v[5]),'Invalid camera')
     check(end>0,'Empty timeline')
     pixels=[]
@@ -82,7 +99,7 @@ def readscene(path,override=None):
         if override and i==0:
             a['arms']='slim' if im.height==64 and im.getpixel((54,20))[3]==0 and im.getpixel((55,31))[3]==0 else 'classic'
             a.pop('eyes',None);a.pop('mouth',None);a.pop('decals',None)
-        check(a['arms'] in ['classic','slim'] and 0<a.get('scale',1)<=10,'Check arm type or scale')
+        a.setdefault('arms','classic');check(a['arms'] in ['classic','slim'] and 0<a.get('scale',1)<=10,'Check arm type or scale')
         if a['_legacy']:a['arms']='classic'
         tex=np.zeros((64,64,4),np.uint8);tex[:im.height]=np.asarray(im);pixels.append(tex)
         for key in ['position','walk','bodyYaw','headYaw','headPitch','wave']:
@@ -91,10 +108,14 @@ def readscene(path,override=None):
         eye=a.get('eyes',{})
         check(eye.get('height',0) in [0,1,2,3] and 8<=eye.get('y',12)<=15 and 8<=eye.get('x',9)<=10,'Eye region invalid')
     palette(p)
+    if film:p['_glow']=glow_layer(p['actors'],pixels)
     if p.get('pack'):p['_packpath']=str(path.parent/p['pack'])
     p['_media']=performance.prepare(p,path.parent)
     return p,np.ascontiguousarray(pixels),end
 def engine(p):
+    if hdr.wants(p):
+        if '_tiles' not in p:p['_tiles'],_=materials.load_pack(p['_packpath'],p['_names'],True)
+        return hdr.Handle(p,*timeline(p))
     src=ROOT/'world.cpp';lib=ROOT/('world-'+hashlib.sha256(src.read_bytes()).hexdigest()[:12]+'.so')
     if not lib.exists():
         temp=lib.with_suffix(f'.{os.getpid()}.tmp')
@@ -128,7 +149,7 @@ def apply(e,entries):
 def timeline(p):
     from itertools import product
     world=p['world']
-    check(world.get('dimension','valley') in ('valley','flat','void','cavern'),'Unknown dimension')
+    check(world.get('dimension','valley') in ('valley','flat','void','cavern',*dimensions.REGISTRY),'Unknown dimension')
     base=[];events=[];names=p.get('_names') or palette(p)
     def expand(xyz,end,mat):
         check(mat in names,'Unknown material '+str(mat))
@@ -150,12 +171,14 @@ def timeline(p):
 
 def seek_world(e,f):
     # Rebuild only the cells touched by animation when seeking backwards.
+    if isinstance(e,hdr.Handle):return e.seek(f)
     if e.cursor and e.queue[e.cursor-1][0]>f:
         apply(e,[(*pos,k) for pos,k in e.restore.items()])
         e.cursor=0
     while e.cursor<len(e.queue) and e.queue[e.cursor][0]<=f:
         apply(e,e.queue[e.cursor][1]);e.cursor+=1
 def evaluate(p,pixels,e,frame):
+    if isinstance(e,hdr.Handle):return hdr.evaluate(p,pixels,e,frame)
     r=p['render'];W,H,N=r['width'],r['height'],r['samples']
     output_fps=r.get('fps',p['fps'])
     ratio=p['fps']/output_fps
@@ -238,24 +261,43 @@ def setup(args):
                   tiles={key:dict(sha256=digest,width=im.shape[1],height=im.shape[0]) for key,(im,digest) in tiles.items()}),audit,indent=2)
     elif args.strict:raise ValueError('Supply --pack with --strict')
     for name in names[len(MATERIALS):]:
-        check(name in tiles,'Missing cube texture '+name)
+        check(all(k in tiles for k in materials.faces(name)),'Missing cube texture '+name)
     timeline(p)
-    signature=hashlib.sha256(json.dumps({k:v for k,v in p.items() if k not in ('_media','_packpath')},sort_keys=True).encode()+pixels.tobytes())
+    signature=hashlib.sha256(json.dumps({k:v for k,v in p.items() if k not in ('_media','_packpath','_glow')},sort_keys=True).encode()+pixels.tobytes())
     for k,v in p['_media'].items():
         signature.update(k.encode())
         signature.update(v.tobytes()+str(v.shape).encode() if isinstance(v,np.ndarray) else json.dumps(v).encode())
     for key,(_,digest) in tiles.items():signature.update((key+digest).encode())
     p['_tiles']=tiles
-    for file in ['danger.py','world.cpp','materials.py','performance.py']:
+    for file in ['danger.py','world.cpp','materials.py','performance.py']+(['hdr.py','blocks.py','dimensions.py','animations.py','creatures.py','particles.py','native/dimensions.cpp'] if hdr.wants(p) else []):
         if (ROOT/file).exists():signature.update((ROOT/file).read_bytes())
     dst=args.out/signature.hexdigest()[:16]
     return p,pixels,n,dst
+def ffmpeg():
+    """FFmpeg from PATH, or the static build that ships with the imageio-ffmpeg package."""
+    found=os.environ.get('DANGER_FFMPEG') or shutil.which('ffmpeg')
+    if found:return found
+    try:
+        import imageio_ffmpeg;return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:raise ValueError('FFmpeg not found. Install it or run: python -m pip install imageio-ffmpeg')
 def encoder(r,dst,stream,n):
     input_options=['-f','rawvideo','-pix_fmt','rgb24','-s',f"{r['width']}x{r['height']}"] if stream else []
-    return ['ffmpeg','-loglevel','error','-y',*input_options,'-framerate',str(r['fps']),'-i','pipe:0' if stream else str(dst/'%05d.png'),'-frames:v',str(n),'-c:v','libx264','-threads','3','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart']
+    return [ffmpeg(),'-loglevel','error','-y',*input_options,'-framerate',str(r['fps']),'-i','pipe:0' if stream else str(dst/'%05d.png'),'-frames:v',str(n),'-c:v','libx264','-threads','3','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart']
+def listing(kind):
+    """Print the built-in libraries as JSON lines."""
+    import animations,creatures,particles
+    if kind=='dimensions':
+        for k,d in dimensions.REGISTRY.items():emit(dimension=k,title=d['title'],about=d['about'],ambience=d['ambience'],view=d['view'])
+    if kind=='particles':
+        for k,d in particles.PRESETS.items():emit(preset=k,kind=d.get('kind','burst'),about=d['about'])
+    if kind=='clips':
+        for k,c in animations.CLIPS.items():emit(clip=k,frames=c.frames,loop=c.loop,tags=c.tags.split(),about=c.about)
+        emit(items=list(animations.ITEMS),easings=list(animations.EASE))
+    if kind=='creatures':
+        for k,c in creatures.KINDS.items():emit(creature=k,about=(c.__doc__ or k).strip())
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('command',choices=['check','frame','render','encode','preview'])
+    ap.add_argument('command',choices=['check','frame','render','encode','preview','reel','dimensions','particles','clips','creatures'])
     ap.add_argument('--scene',type=Path,default=ROOT/'scene.json');ap.add_argument('--skin',type=Path)
     ap.add_argument('--out',type=Path,default=Path('output'));ap.add_argument('--frame',type=int,default=0)
     ap.add_argument('--preset',choices=PRESETS);ap.add_argument('--res',help='WIDTHxHEIGHT e.g. 3840x2160')
@@ -264,9 +306,12 @@ def main():
     ap.add_argument('--audit',type=Path,help='Write a report of PNG hashes for the selected pack')
     ap.add_argument('--strict',action='store_true',help='Reject missing texture slots')
     ap.add_argument('--stream',action='store_true',help='Pipe RGB frames into FFmpeg and skip PNG writing')
-    ap.add_argument('--threads',type=int,default=min(8,len(os.sched_getaffinity(0))))
+    ap.add_argument('--threads',type=int,default=min(16,len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else os.cpu_count() or 4))
     for k in [*KEYS,'start','end']:ap.add_argument('--'+k,type=int)
     args=ap.parse_args()
+    if args.command in ('dimensions','particles','clips','creatures'):return listing(args.command)
+    if args.command=='reel':
+        import reel;return reel.main(args)
     if args.command=='preview':
         args.preset=args.preset or 'draft';args.stream=True
     check(1<=args.threads<=128,'Invalid thread count')

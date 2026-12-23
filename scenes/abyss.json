@@ -1,0 +1,22 @@
+{
+  "format": "danger.scene.1",
+  "title": "Sunken Hall",
+  "fps": 24,
+  "world": {"seed": 7, "dimension": "abyss"},
+  "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+  "actors": [
+    {"name": "Fuxion", "skin": "../assets/fuxion.png", "arms": "slim", "eyes": {"x": 9, "y": 13, "height": 2, "palette": "../assets/red-eyes.png", "blinks": [18, 61, 97]}, "glow": {"match": [255, 0, 0], "tolerance": 60, "strength": 0.45}, "position": [[0, -9, 3.2, -7], [60, -1.2, 2.6, -1.6], [90, 2.4, 2.8, 1.0], [122, 5.0, 3.4, 2.6]], "bodyYaw": [[0, 58], [60, 54], [122, 58]], "plant": false, "hold": {"right": "trident"}, "wrist": 176, "clips": [{"clip": "swim", "at": -60, "hold": true, "blend": 1}]}
+  ],
+  "creatures": [
+    {"kind": "jelly", "path": [[0, 6, 6, -10], [122, 4, 7.5, -8]], "scale": 1.2, "color": [1.0, 0.35, 0.8]},
+    {"kind": "jelly", "path": [[0, -8, 9, -14], [122, -6, 10.5, -12]], "scale": 1.7, "phase": 2},
+    {"kind": "jelly", "path": [[0, 12, 12, -20], [122, 11, 10, -18]], "scale": 2.0, "color": [0.4, 0.6, 1.4], "phase": 4},
+    {"kind": "whale", "path": [[0, 46, 25, -44], [122, 4, 24, -52]], "scale": 1.0, "color": [0.02, 0.06, 0.09]}
+  ],
+  "emitters": [
+    {"preset": "bubbles", "actor": "Fuxion", "bone": "head", "shape": "sphere", "radius": 0.15, "count": 120, "life": [1.2, 2.6], "size": [0.03, 0.1]}
+  ],
+  "shots": [
+    {"id": "glide", "range": [0, 122], "path": [[3.4, 1.8, 7.6, -3.2, 3.8, -7, 58], [2.4, 1.9, 7.0, -0.6, 3.6, -5, 56], [2.0, 2.1, 8.0, 1.6, 3.8, -3, 58]], "handheld": 0.06, "in": ["fade", 10], "out": ["fade", 10]}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format": "danger.scene.1",
+  "title": "Night Run",
+  "fps": 24,
+  "world": {"seed": 7, "dimension": "neon"},
+  "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+  "actors": [
+    {"name": "Volt", "skin": "../assets/skins/volt.png", "arms": "slim", "glow": {"match": [40, 240, 255], "tolerance": 30, "strength": 1.5}, "position": [[0, -0.6, 1, -44], [84, 0.2, 1, -3.4], [92, 0.2, 1, -1.2], [122, 0.2, 1, -0.8]], "hold": {"right": "pulse_blaster"}, "clips": [{"clip": "sprint", "at": 0, "length": 64, "blend": 1}, {"clip": "frontflip", "at": 62, "blend": 2, "speed": 1.15}, {"clip": "land", "at": 87, "length": 16, "blend": 1}, {"clip": "beckon", "at": 104, "blend": 5}]}
+  ],
+  "creatures": [
+    {"kind": "car", "path": [[0, 3.6, 6.5, -70], [90, 3.6, 6.0, 26]], "scale": 1.0},
+    {"kind": "car", "path": [[0, -3.4, 9, 30], [110, -3.4, 9.5, -90]], "scale": 1.0, "neon": [1, 0.1, 0.6]},
+    {"kind": "car", "path": [[30, 1.5, 13, -90], [122, 1.0, 12, 20]], "scale": 1.1, "neon": [0.4, 0.1, 1.2]}
+  ],
+  "emitters": [
+    {"preset": "body_trail", "actor": "Volt", "bone": "torso", "colors": [[0.05, 0.85, 1.1]], "power": 3.2, "length": 14},
+    {"preset": "water_splash", "frame": 88, "at": [0.2, 1.05, -2.0], "count": 360},
+    {"preset": "electric_burst", "frame": 88, "at": [0.2, 1.4, -1.8]},
+    {"preset": "shockwave", "frame": 88, "at": [0.2, 1.05, -2], "colors": [[0.3, 1.0, 1.4]], "power": 3}
+  ],
+  "shots": [
+    {"id": "chase", "range": [0, 62], "follow": "Volt", "path": [[1.9, 1.6, -40.2, -0.5, 2.35, -45, 56], [0.3, 1.45, -39.6, -0.5, 2.4, -45, 56], [-2.4, 1.55, -40.3, -0.5, 2.35, -45, 56]], "handheld": 0.09, "in": ["glitch", 10]},
+    {"id": "flip", "range": [62, 122], "path": [[2.0, 1.2, 2.9, -0.1, 2.7, -4, 58], [1.5, 1.35, 2.5, 0.05, 2.35, -3, 50]], "shake": [{"frame": 88, "strength": 0.22}], "handheld": 0.05, "out": ["glitch", 10]}
+  ]
+}

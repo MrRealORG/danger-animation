@@ -1,0 +1,25 @@
+{
+  "format": "danger.scene.1",
+  "title": "Leap",
+  "fps": 24,
+  "world": {"seed": 7, "dimension": "skylands"},
+  "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+  "actors": [
+    {"name": "Fuxion", "skin": "../assets/fuxion.png", "arms": "slim", "eyes": {"x": 9, "y": 13, "height": 2, "palette": "../assets/red-eyes.png", "blinks": [18, 61, 97]}, "glow": {"match": [255, 0, 0], "tolerance": 60, "strength": 0.45}, "position": [[0, -2.4, 1, -9], [40, 0, 1, 1.6], [44, 0.2, 1, 2.4], [72, 1.2, 1, 7.2], [124, 1.3, 1, 7.4]], "bodyYaw": [[0, 12], [70, 8], [90, -8]], "cape": {"color": [0.022, 0.018, 0.024], "trim": [1, 0.05, 0.06], "wind": 0.7}, "clips": [{"clip": "sprint", "at": 0, "length": 42, "blend": 2}, {"clip": "frontflip", "at": 42, "blend": 2}, {"clip": "land", "at": 70, "blend": 1}, {"clip": "victory", "at": 86, "blend": 6}]}
+  ],
+  "creatures": [
+    {"kind": "whale", "path": [[0, -26, 22, -46], [40, 1, 25, -38], [62, 17, 25, -32], [124, 52, 27, -10]], "scale": 1.1}
+  ],
+  "emitters": [
+    {"preset": "body_trail", "actor": "Fuxion", "bone": "torso", "power": 1.0},
+    {"preset": "footsteps", "actor": "Fuxion", "bone": "feet", "until": 42},
+    {"preset": "dust_ring", "frame": 72, "at": [1.2, 1.05, 7.2], "scale": 0.7},
+    {"preset": "leaf_burst", "frame": 42, "at": [0.2, 1.4, 2.2]},
+    {"preset": "petal_burst", "frame": 92, "at": [1.3, 2.2, 7.2], "colors": [[1, 0.78, 0.3], [1, 0.55, 0.66]]}
+  ],
+  "shots": [
+    {"id": "run", "range": [0, 42], "path": [[3.4, 2.6, 6.4, -1.6, 2.4, -7, 56], [3.8, 2.2, 7.6, -0.6, 2.3, -2, 54], [4.2, 1.9, 9.2, 0.2, 2.4, 2, 52]], "handheld": 0.08, "in": ["flash", 8]},
+    {"id": "flip", "range": [42, 78], "path": [[-3.0, 1.35, 7.2, 1.3, 3.9, 0, 62], [-2.4, 1.35, 10.6, 1.9, 3.6, 4.4, 58]], "handheld": 0.05, "shake": [{"frame": 72, "strength": 0.14}]},
+    {"id": "view", "range": [78, 124], "path": [[-2.2, 1.4, 11.6, 2.0, 3.2, 5, 54], [-3.4, 1.6, 13.2, 2.8, 4.2, 3, 58]], "handheld": 0.03, "out": ["flash", 7]}
+  ]
+}

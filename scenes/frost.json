@@ -1,0 +1,25 @@
+{
+  "format": "danger.scene.1",
+  "title": "Duel on the Mirror",
+  "fps": 24,
+  "world": {"seed": 7, "dimension": "frost"},
+  "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+  "actors": [
+    {"name": "Fuxion", "skin": "../assets/fuxion.png", "arms": "slim", "eyes": {"x": 9, "y": 13, "height": 2, "palette": "../assets/red-eyes.png", "blinks": [18, 61, 97]}, "glow": {"match": [255, 0, 0], "tolerance": 60, "strength": 0.45}, "position": [[0, -3.0, 1, -1], [36, -2.6, 1, -1], [40, -2.6, 1, -1], [62, -4.8, 1, -1], [76, -4.8, 1, -1], [88, -1.35, 1, -1], [122, -1.3, 1, -1]], "bodyYaw": [[0, 90]], "hold": {"right": "rift_blade"}, "cape": {"color": [0.02, 0.016, 0.022], "trim": [1, 0.04, 0.05], "wind": 0.5}, "clips": [{"clip": "guard", "at": 0, "hold": true, "blend": 1}, {"clip": "backflip", "at": 38, "blend": 2}, {"clip": "guard", "at": 66, "length": 10, "hold": false}, {"clip": "sprint", "at": 75, "length": 9, "blend": 2}, {"clip": "slash", "at": 84, "length": 26, "blend": 2}]},
+    {"name": "Rime", "skin": "../assets/skins/rime.png", "arms": "classic", "glow": {"match": [120, 236, 255], "tolerance": 30, "strength": 0.9}, "position": [[0, 3.0, 1, -1], [30, 2.8, 1, -1], [52, -0.6, 1, -1], [80, -0.4, 1, -1], [96, 0.95, 1, -1], [122, 1.0, 1, -1]], "bodyYaw": [[0, -90]], "hold": {"right": "frostfang"}, "cape": {"color": [0.4, 0.55, 0.75], "trim": [0.15, 0.9, 1.3], "wind": 0.45}, "clips": [{"clip": "guard", "at": 0, "hold": true, "blend": 1}, {"clip": "overhead_slam", "at": 30, "blend": 3}, {"clip": "block", "at": 86, "length": 26, "blend": 3}]}
+  ],
+  "emitters": [
+    {"preset": "blade_trail", "actor": "Fuxion", "bone": "tip"},
+    {"preset": "blade_trail", "actor": "Rime", "bone": "tip", "colors": [[0.45, 1.1, 1.6], [0.1, 0.6, 1.3]]},
+    {"preset": "ice_burst", "frame": 52, "at": [-1.7, 1.1, -1]},
+    {"preset": "impact", "frame": 95, "at": [-0.2, 2.25, -0.6]},
+    {"preset": "blast_sparks", "frame": 95, "at": [-0.2, 2.25, -0.6], "scale": 0.5},
+    {"preset": "smoke", "at": [-26.5, 16, -4.5], "size": [0.6, 1.1]},
+    {"preset": "bonfire", "at": [-6.5, 1.4, -3.5], "count": 90, "radius": 0.3}
+  ],
+  "shots": [
+    {"id": "stance", "range": [0, 34], "path": [[1.6, 1.32, 7.4, 0, 3.3, -3, 60], [0.6, 1.32, 6.6, 0, 3.1, -3, 58]], "handheld": 0.03, "in": ["flash", 8]},
+    {"id": "slam", "range": [34, 72], "path": [[-3.6, 1.35, 4.6, -1.4, 2.3, -1.4, 54], [-2.6, 1.4, 5.2, -2.0, 2.2, -1.4, 54]], "shake": [{"frame": 52, "strength": 0.36}], "handheld": 0.06},
+    {"id": "clash", "range": [72, 122], "orbit": {"center": [-0.4, 2.15, -1], "radius": [5.6, 4.4], "height": [-0.75, -0.35], "angle": [24, -20], "fov": 50}, "shake": [{"frame": 95, "strength": 0.24}], "handheld": 0.05, "out": ["flash", 7]}
+  ]
+}

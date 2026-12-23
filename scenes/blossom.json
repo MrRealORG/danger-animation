@@ -1,0 +1,21 @@
+{
+  "format": "danger.scene.1",
+  "title": "One Cut",
+  "fps": 24,
+  "world": {"seed": 7, "dimension": "blossom"},
+  "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+  "actors": [
+    {"name": "Kori", "skin": "../assets/skins/kori.png", "arms": "slim", "position": [[0, 0, 1, -2.4], [40, 0, 1, -1.0], [52, 0, 1, -0.4], [120, 0, 1, -0.2]], "hold": {"right": "katana"}, "clips": [{"clip": "walk", "at": 0, "length": 34, "weight": 0.8}, {"clip": "slash", "at": 46, "length": 26}, {"clip": "rising_slash", "at": 76, "length": 22}, {"clip": "guard", "at": 98, "hold": true, "weight": 0.8}]}
+  ],
+  "emitters": [
+    {"preset": "blade_trail", "actor": "Kori", "bone": "tip", "colors": [[1.4, 0.75, 0.95], [1.2, 0.3, 0.55]], "power": 4},
+    {"preset": "petal_burst", "frame": 56, "at": [0.2, 1.9, 0.7]},
+    {"preset": "petal_burst", "frame": 87, "at": [-0.2, 2.2, 0.6], "count": 460},
+    {"preset": "shockwave", "frame": 87, "at": [0, 1.1, 0.4], "colors": [[1.3, 0.6, 0.8]], "power": 2.4},
+    {"preset": "sparkle_field", "count": 60}
+  ],
+  "shots": [
+    {"id": "gate", "range": [0, 44], "path": [[1.8, 1.45, 6.6, -0.3, 3.7, -8, 52], [1.3, 1.5, 5.6, -0.2, 3.3, -8, 50]], "handheld": 0.03, "in": ["fade", 10]},
+    {"id": "cut", "range": [44, 120], "orbit": {"center": [0, 2.2, -0.5], "radius": [4.6, 4.0], "height": [-0.55, -0.1], "angle": [30, -24], "fov": 50}, "handheld": 0.03, "shake": [{"frame": 87, "strength": 0.1}], "blur": 0.006, "out": ["flash", 7]}
+  ]
+}

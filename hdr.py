@@ -1,0 +1,161 @@
+"""HDR film pipeline: dimensions, light volume, creatures, particles, lens and grade.
+
+A scene uses this renderer when `world.dimension` names an entry in
+dimensions.REGISTRY, or when it carries a `look` block. Everything else keeps
+using the original renderer in world.cpp, unchanged.
+"""
+import ctypes as C,hashlib,math,os,platform,subprocess
+from pathlib import Path
+import numpy as np
+from PIL import Image
+import materials,blocks,dimensions
+ROOT=Path(__file__).resolve().parent
+# Order and widths mirror struct Env in native/dimensions.cpp.
+FIELDS=[('zenith',3),('horizon',3),('nadir',3),('fog',3),('density',1),('base',1),('falloff',1),('fogSun',1),('ambient',3),('skylight',3),('sunDir',3),('sunColor',3),('sunSize',1),('sunGlow',1),('glow',1),('shafts',1),
+ ('stars',1),('nebula',1),('nebA',3),('nebB',3),('aurora',1),('auA',3),('auB',3),('clouds',1),('cloudY',1),('cloudColor',3),('moon',1),('moonDir',3),('moonSize',1),('planet',1),('planetDir',3),('planetSize',1),('planetA',3),('planetB',3),
+ ('hole',1),('holeDir',3),('holeSize',1),('holeColor',3),('sea',1),('seaTint',3),('seaClarity',1),('submerged',1),('caustics',1),('keyDir',3),('keyColor',3),('rimDir',3),('rimColor',3),('bounce',1),('reach',1),('flash',1),('flashColor',3),('time',1),('steps',1),('gi',1)]
+POST=[('exposure',1),('bloom',1),('knee',1),('vignette',1),('aberration',1),('grain',1),('saturation',1),('contrast',1),('lift',3),('gamma',3),('gain',3),('whiteout',1),('whiteoutColor',3),('fade',1),('swirl',1),('glitch',1),('shimmer',1),('waveX',1),('waveY',1),('waveR',1),('waveW',1),('waveS',1),('streak',1),('bars',1),('clock',1),('zoom',1)]
+UNIT=('sunDir','moonDir','planetDir','holeDir','keyDir','rimDir')
+DEFAULT=dict(zenith=[.10,.24,.66],horizon=[.62,.78,.98],nadir=[.3,.36,.42],fog=[.58,.74,.95],density=.0035,base=0,falloff=24,ambient=[.15,.18,.23],skylight=[.40,.52,.70],sunDir=[.49,.72,.57],sunColor=[3.3,2.8,2.1],sunSize=.03,sunGlow=1,clouds=0,cloudY=70,cloudColor=[1.1,1.12,1.18],
+ moonDir=[0,1,0],moonSize=.04,planetDir=[0,1,0],planetSize=.1,holeDir=[0,1,0],holeSize=.1,sea=1,seaTint=[.05,.25,.32],seaClarity=.2,keyDir=[-.4,.5,.8],rimDir=[.4,.3,-.8],bounce=.1,reach=5,steps=14,gi=1,
+ exposure=1,bloom=.12,knee=1,vignette=.42,aberration=.0010,grain=.010,saturation=1.05,contrast=.15,gamma=[1,1,1],gain=[1,1,1],whiteoutColor=[1,1,1],waveW=.1,flashColor=[1,1,1])
+
+def wants(p):return p['world'].get('dimension') in dimensions.REGISTRY or 'look' in p
+def names(p):
+    d=dimensions.REGISTRY.get(p['world'].get('dimension'));return d['blocks'] if d else []
+def look(p):
+    d=dimensions.REGISTRY.get(p['world'].get('dimension'));out=dict(DEFAULT)
+    for k,_ in FIELDS+POST:out.setdefault(k,0)
+    out.update(d['env'] if d else {});out.update(p.get('look') or {});return out
+def smooth(x):x=min(1.,max(0.,x));return x*x*(3-2*x)
+def value(v,f):
+    """Plain values pass through. A list of [frame, ...] rows is a smoothstep track."""
+    if not (isinstance(v,(list,tuple)) and v and isinstance(v[0],(list,tuple))):return v
+    for a,b in zip(v,v[1:]):
+        if f<b[0]:
+            w=smooth((f-a[0])/(b[0]-a[0]));r=[x+(y-x)*w for x,y in zip(a[1:],b[1:])];return r if len(r)>1 else r[0]
+    return v[-1][1:] if len(v[-1])>2 else v[-1][1]
+def pack(fields,data,f):
+    out=[]
+    for k,n in fields:
+        v=value(data.get(k,0),f);v=list(v) if n==3 and not np.isscalar(v) else [float(v)]*n
+        if k in UNIT:q=math.sqrt(sum(a*a for a in v)) or 1;v=[a/q for a in v]
+        out+=v
+    return np.array(out,np.float32)
+
+# ------------------------------------------------------------------ native library
+def sources():return [ROOT/'world.cpp',ROOT/'native'/'dimensions.cpp']
+def library():
+    cpu='';info=Path('/proc/cpuinfo')
+    if info.exists():cpu=next((l for l in info.read_text().splitlines() if l.startswith(('flags','Features'))),'')
+    key=hashlib.sha256(b''.join(s.read_bytes() for s in sources())+(platform.machine()+cpu).encode()).hexdigest()[:12];lib=ROOT/f'dimensions-{key}.so'
+    if not lib.exists():
+        temp=lib.with_suffix(f'.{os.getpid()}.tmp');base=['g++','-std=c++17','-fopenmp','-O3','-ffast-math','-shared','-fPIC',str(sources()[1]),'-o',str(temp)]
+        if subprocess.run(base[:4]+['-march=native']+base[4:],stderr=subprocess.DEVNULL).returncode:subprocess.run(base,check=True)
+        temp.replace(lib)
+    e=C.CDLL(str(lib));P,I,F=C.c_void_p,C.c_int,C.c_float
+    for name,args in dict(set_env=[P,I],material=[I,P],emission=[I,I,I,I,P],load_grid=[P],read_grid=[P],edit=[P,I],bake=[I,I],generate=[C.c_uint],reset_grid=[I],put_tile=[I,I,I,I,P],surface=[I,I,I,P,P],lights=[I,P],
+        render_hdr=[P,I,P,P,P,I,I,I,I,P,P],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
+        fn=getattr(e,name);fn.argtypes=args;fn.restype=None
+    e.query.argtypes=[I]*3;e.query.restype=I
+    if e.env_size()!=sum(n for _,n in FIELDS) or e.post_size()!=sum(n for _,n in POST):raise RuntimeError('Environment layout mismatch between hdr.py and native/dimensions.cpp')
+    return e
+
+class Handle:
+    """Loaded world plus the native library. Mirrors the attributes danger.seek_world expects."""
+    def __init__(h,p,base,events,sweeps=26):
+        h.lib=library();h.p=p;h.look=look(p);h.fresh=False;h.sun=None;h.sweeps=sweeps;w=p['world'];dim=w.get('dimension','valley');h.names=p['_names'];tiles=p.get('_tiles') or {}
+        spec=dimensions.REGISTRY[dim]['spec'] if dim in dimensions.REGISTRY else {}
+        if dim in dimensions.REGISTRY:
+            b=dimensions.World(w.get('seed',7),h.names);dimensions.REGISTRY[dim]['build'](b);h.grid=np.ascontiguousarray(b.g);h.lib.load_grid(h.grid.ctypes.data)
+        else:h.lib.generate(w.get('seed',7));h.lib.reset_grid({'valley':0,'flat':1,'void':2,'cavern':3}[dim]);h.grid=None
+        h._tiles(tiles);over=blocks.emissive(p['_packpath'],h.names) if p.get('_packpath') else {};blocks.bind(h.lib,h.names,tiles,over,spec|{k:v for k,v in (w.get('materials') or {}).items()})
+        if len(base):h.apply(base)
+        if h.grid is None:
+            g=np.empty((224,224,72),np.uint16);h.lib.read_grid(g.ctypes.data);h.lib.load_grid(g.ctypes.data)
+        h.queue=events;h.cursor=0;h.restore={pos:h.lib.query(*pos) for _,ch in events for *xyz,k in ch for pos in [tuple(xyz)]}
+    def _tiles(h,tiles):
+        h.tiles=tiles
+        for i,n in enumerate(h.names):
+            for j,key in enumerate(materials.faces(n)):
+                if key in tiles:im=tiles[key][0];h.lib.put_tile(i,j,im.shape[1],im.shape[0]//im.shape[1],im.ctypes.data)
+        if 'grass_block_side_overlay' in tiles:im=tiles['grass_block_side_overlay'][0];h.lib.put_tile(1,3,im.shape[1],1,im.ctypes.data)
+    def apply(h,entries):
+        if len(entries):d=np.ascontiguousarray(entries,np.int32);h.lib.edit(d.ctypes.data,len(d));h.fresh=False
+    def query(h,x,y,z):return h.lib.query(x,y,z)
+    def seek(h,f):
+        if h.cursor and h.queue[h.cursor-1][0]>f:h.apply([(*pos,k) for pos,k in h.restore.items()]);h.cursor=0
+        while h.cursor<len(h.queue) and h.queue[h.cursor][0]<=f:h.apply(h.queue[h.cursor][1]);h.cursor+=1
+    def light(h,env,sun):
+        """Rebake the light volume after edits or when the sun has moved noticeably."""
+        h.lib.set_env(env.ctypes.data,len(env));moved=h.sun is None or np.abs(sun-h.sun).max()>.012
+        if not h.fresh or moved:h.lib.bake(h.sweeps if h.sun is None else 8,h.sun is not None);h.fresh=True;h.sun=sun
+
+# ------------------------------------------------------------------ camera
+def noise1(t,seed):
+    i=math.floor(t);k=t-i;k=k*k*(3-2*k);r=lambda n:math.sin(n*127.1+seed*311.7)*43758.5453%1*2-1;return r(i)*(1-k)+r(i+1)*k
+def camera(p,shot,f):
+    """from/to, a Catmull-Rom `path`, or an `orbit`. Adds follow, handheld drift, shake hits and roll."""
+    import animations
+    a,b=shot['range'];u=(f-a)/max(b-a,1e-6);u=animations.EASE[shot.get('ease','smooth')](u);roll=0.
+    if 'orbit' in shot:
+        o=shot['orbit'];c=o['center'];at=lambda k,d:(lambda v:v if np.isscalar(v) else v[0]+(v[1]-v[0])*u)(o.get(k,d));t=math.radians(at('angle',[0,40]));r=at('radius',8);cam=[c[0]+r*math.sin(t),c[1]+at('height',2),c[2]+r*math.cos(t),*c,at('fov',50)]
+    elif 'path' in shot:
+        k=np.array([list(v)+[0]*(8-len(v)) for v in shot['path']],float);n=len(k)-1;x=min(u*n,n-1e-6);i=int(x);t=x-i;q=[k[max(0,min(n,j))] for j in (i-1,i,i+1,i+2)]
+        cam=.5*((2*q[1])+(-q[0]+q[2])*t+(2*q[0]-5*q[1]+4*q[2]-q[3])*t*t+(-q[0]+3*q[1]-3*q[2]+q[3])*t**3);roll=cam[7];cam=list(cam[:7])
+    else:cam=[x+(y-x)*u for x,y in zip(shot['from'],shot['to'])]
+    cam=np.array(cam,float);roll+=value(shot.get('roll',0),f)
+    if shot.get('follow'):
+        actor=next(v for v in p['actors'] if v['name']==shot['follow']);cam[:3]+=(d:=animations.where(actor,f));cam[3:6]+=d
+    t=f/p['fps'];h=shot.get('handheld',.0)
+    if h:cam[3:6]+=[noise1(t*1.1,1)*h,noise1(t*1.3,2)*h*.7,noise1(t*.9,3)*h];cam[:3]+=[noise1(t*.8,4)*h*.6,noise1(t*.7,5)*h*.4,noise1(t*.9,6)*h*.5];roll+=noise1(t*.7,7)*h*6
+    for hit in shot.get('shake',[]):
+        d=(f-hit['frame'])/p['fps']
+        if d>=0:
+            s=hit.get('strength',.3)*math.exp(-d*hit.get('decay',4))
+            if s>.002:cam[3:6]+=[noise1(d*19,11)*s,noise1(d*23,12)*s,noise1(d*17,13)*s];roll+=noise1(d*15,14)*s*14;cam[6]+=noise1(d*13,15)*s*5
+    return cam,roll
+
+# ------------------------------------------------------------------ frame
+def screen(cam,W,H,at):
+    f=cam[3:6]-cam[:3];f=f/np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);d=np.asarray(at,float)-cam[:3];z=d@f
+    if z<.2:return None
+    k=H/(2*math.tan(math.radians(cam[6])/2))/z;return d@r*k/W,-(d@u)*k/H,z
+def transition(shot,f,post):
+    a,b=shot['range']
+    for side,name in (('in',shot.get('in')),('out',shot.get('out'))):
+        if not name:continue
+        name,n=(name,6) if isinstance(name,str) else (name[0],name[1]);w=1-(f-a)/n if side=='in' else 1-(b-f)/n
+        if w<=0:continue
+        w=w*w*(3-2*w)
+        if name=='fade':post['fade']=max(post['fade'],w)
+        elif name=='flash':post['whiteout']+=2.6*w*w;post['zoom']+=w*.5
+        elif name=='rift':post['swirl']+=w*1.1;post['whiteout']+=1.9*w**3;post['whiteoutColor']=[1.0,.42,1.5];post['zoom']+=w*.8
+        elif name=='glitch':post['glitch']+=w
+        elif name=='zoom':post['zoom']+=w*2.2;post['whiteout']+=.5*w**3
+def evaluate(p,pixels,h,frame,extra=None):
+    """Render one graded frame. Sub-frames add motion blur, particles use analytic streaks."""
+    import animations,creatures,particles,performance
+    r=p['render'];W,H,N=r['width'],r['height'],r['samples'];ratio=p['fps']/r.get('fps',p['fps']);center=(frame+.5)*ratio;e=h.lib
+    shot=next((s for s in p['shots'] if s['range'][0]<=center<s['range'][1]),p['shots'][-1]);t0,t1=shot['range'];data=dict(h.look);data.update(shot.get('look') or {})
+    hdr=np.zeros((H,W,3),np.float32);depth=np.empty((H,W),np.float32);order=sorted(range(N),key=lambda i:abs((i+.5)/N-.5));keep=None
+    for n,i in enumerate(order):
+        f=max(t0,min(t1-1e-6,center+((i+.5)/N-.5)*r['shutter']/360*ratio));h.seek(f);cam,roll=camera(p,shot,f);ctx=particles.Context(p,h,f,cam)
+        env=pack(FIELDS,data|dict(time=f/p['fps'],flash=value(data['flash'],f)+ctx.flash),f);sun=pack([('sunDir',3),('sunColor',3)],data,f);h.light(env,sun)
+        rows,lamps=animations.stage(p,pixels,f,e);rows+=creatures.stage(p,f,len(rows));lamps=np.array(lamps+ctx.lamps,np.float32).reshape(-1,7);e.lights(len(lamps),lamps.ctypes.data)
+        rig=np.array(rows,np.float32).reshape(-1,36);focus=shot.get('focus');focus=float(np.linalg.norm(cam[3:6]-cam[:3])) if focus is None else value(focus,f)
+        view=np.array([*cam,roll,0,focus,(i+.5)/N,((i*7+3)%N+.5)/N],np.float32);glow=p.get('_glow');z=depth if not n else np.empty((H,W),np.float32)
+        e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,glow.ctypes.data if glow is not None else None,view.ctypes.data,W,H,r['spatial'],i*r['spatial'],hdr.ctypes.data,z.ctypes.data)
+        if not n:keep=(f,cam,view,focus)
+    hdr/=N;f,cam,view,focus=keep;blur=value(shot.get('blur',0),f)
+    if blur:e.bokeh(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022)
+    sprites=particles.collect(p,h,f,cam,shot,r['shutter']/360*ratio/p['fps'])
+    if p.get('titles'):import titles
+    if len(sprites):a,s=particles.atlas();e.splat(sprites.ctypes.data,len(sprites),a.ctypes.data,s.ctypes.data,view.ctypes.data,W,H,hdr.ctypes.data,depth.ctypes.data,focus,blur*.8)
+    post={k:value(data.get(k,0),f) for k,_ in POST};post['clock']=f/p['fps'];transition(p.get('_cut') or shot,f,post)
+    for t in p.get('titles',[]):titles.draw(hdr,t,f,post)
+    for w in p.get('warps',[])+particles.warps(p,f):
+        d=(f-w['frame'])/p['fps'];life=w.get('life',.7);q=screen(cam,W,H,w['at'])
+        if 0<=d<life and q:post.update(waveX=q[0],waveY=q[1],waveR=w.get('speed',6)*d*(H/(2*math.tan(math.radians(cam[6])/2)))/q[2]/H,waveW=.05+.10*d/life,waveS=w.get('strength',.05)*(1-d/life)**1.5)
+    if extra:post.update(extra)
+    out=np.empty((H,W,3),np.uint8);q=pack(POST,post,f);e.finish(hdr.ctypes.data,depth.ctypes.data,W,H,q.ctypes.data,out.ctypes.data);return Image.fromarray(out)

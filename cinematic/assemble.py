@@ -15,7 +15,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SKIP_ROOT = {".git", "build", "output", "cinematic", "docs", "notebooks", "__pycache__", "README.md"}
+SKIP_ROOT = {".git", "build", "output", "cinematic", "docs", "notebooks", "__pycache__", "README.md", "CHANGELOG.md",
+             # 1.0 HDR pipeline. The Cycles build does not use it.
+             "native", "scenes", "reels", "hdr.py", "blocks.py", "dimensions.py", "animations.py", "creatures.py",
+             "particles.py", "titles.py", "soundtrack.py", "reel.py", "skins.py", "test_dimensions.py"}
 SKIP_HERE = {"assemble.py", "__pycache__"}
 
 

@@ -1,0 +1,22 @@
+{
+  "format": "danger.reel.1",
+  "title": "Rift Run",
+  "fps": 24,
+  "score": {"bpm": 120, "intro": 4, "outro": 2},
+  "clips": [
+    {"scene": "../scenes/deepdark.json", "range": [6, 54], "in": ["fade", 14], "titles": [{"text": "DANGER ANIMATION", "at": [0.5, 0.80], "size": 0.075, "color": [1, 0.10, 0.12], "power": 2.6, "frame": 8, "until": 44}, {"text": "12 NEW DIMENSIONS", "at": [0.5, 0.89], "size": 0.032, "color": [0.8, 1, 1], "power": 1.3, "frame": 14, "until": 44}]},
+    {"scene": "../scenes/deepdark.json", "range": [56, 104], "out": ["glitch", 8], "titles": [{"text": "DEEP DARK", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/nether.json", "range": [62, 110], "in": ["rift", 8], "out": ["flash", 5], "titles": [{"text": "NETHER RIFT", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/wyrm.json", "range": [10, 58], "in": ["rift", 8], "titles": [{"text": "THE END", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/skylands.json", "range": [36, 84], "in": ["flash", 6], "titles": [{"text": "SKYLANDS", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/frost.json", "range": [40, 112], "in": ["zoom", 6], "titles": [{"text": "FROSTFALL", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/blossom.json", "range": [40, 112], "in": ["flash", 6], "titles": [{"text": "BLOSSOM SHRINE", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/geode.json", "range": [48, 96], "in": ["rift", 8], "titles": [{"text": "CRYSTAL HOLLOW", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/neon.json", "range": [16, 112], "in": ["glitch", 9], "out": ["glitch", 7], "titles": [{"text": "NEON SPRAWL", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/storm.json", "range": [28, 124], "in": ["flash", 6], "out": ["flash", 5], "titles": [{"text": "STORMWRACK", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/sporewild.json", "range": [50, 98], "in": ["zoom", 6], "titles": [{"text": "GLOWSHROOM VALE", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/expanse.json", "range": [30, 102], "in": ["flash", 6], "out": ["flash", 6], "titles": [{"text": "RED EXPANSE", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/abyss.json", "range": [40, 88], "in": ["fade", 8], "titles": [{"text": "THE ABYSS", "at": [0.05, 0.9], "align": "left", "size": 0.05}]},
+    {"scene": "../scenes/end.json", "range": [70, 118], "in": ["rift", 8], "out": ["fade", 12], "titles": [{"text": "DIMENSIONS UPDATE", "at": [0.5, 0.82], "size": 0.075, "color": [1, 0.10, 0.12], "power": 2.6, "frame": 6, "until": 44}, {"text": "WRITE JSON - RENDER WORLDS", "at": [0.5, 0.91], "size": 0.032, "color": [1, 0.8, 1], "power": 1.3, "frame": 12, "until": 44}]}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "format": "danger.scene.1",
+  "title": "Do Not Shout",
+  "fps": 24,
+  "world": {"seed": 7, "dimension": "deepdark"},
+  "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+  "actors": [
+    {"name": "Fuxion", "skin": "../assets/fuxion.png", "arms": "slim", "eyes": {"x": 9, "y": 13, "height": 2, "palette": "../assets/red-eyes.png", "blinks": [18, 61, 97]}, "glow": {"match": [255, 0, 0], "tolerance": 60, "strength": 0.45}, "position": [[0, 0, 1, 5.4], [60, 0, 1, -1.0], [70, 0, 1, -1.4], [122, 0, 1, -1.4]], "bodyYaw": [[0, 180]], "hold": {"left": "lantern"}, "wrist": 0, "cape": {"color": [0.02, 0.016, 0.022], "trim": [1, 0.04, 0.05], "wind": 0.2}, "clips": [{"clip": "sneak", "at": 0, "length": 60, "speed": 0.8}, {"clip": "knockdown", "at": 78, "length": 26, "hold": false, "blend": 1}]}
+  ],
+  "light": {"sun": [0, 1, 0], "points": [{"position": [[0, -0.5, 1.9, 5.0], [60, -0.5, 1.9, -1.4]], "color": [1, 0.52, 0.18], "power": [[0, 2.6], [76, 2.6], [80, 0.4]], "radius": 9}]},
+  "emitters": [
+    {"preset": "gate_swirl", "at": [-0.5, 12, -43.2], "radius": 8.5, "count": 700, "colors": [[0.08, 0.9, 1.0], [0.3, 1.3, 1.4]], "size": [0.1, 0.22]},
+    {"preset": "sonic_boom", "frame": 74, "at": [-0.5, 11, -42], "to": [0, 2, 1.5]},
+    {"preset": "electric_burst", "frame": 79, "at": [0, 2.2, -1.4], "color": [0.2, 1.1, 1.3]},
+    {"preset": "dust_ring", "frame": 80, "at": [0, 1.1, -1.6]},
+    {"preset": "rune_circle", "frame": 52, "at": [-0.5, 3.1, -40], "life": 3, "radius": 7, "colors": [[0.1, 1.1, 1.2]]}
+  ],
+  "shots": [
+    {"id": "approach", "range": [0, 68], "path": [[1.8, 1.7, 10.4, -0.4, 5.4, -16, 56], [1.2, 1.8, 8.0, -0.4, 5.4, -16, 54], [0.9, 1.8, 5.4, -0.4, 5.6, -16, 54]], "handheld": 0.05, "in": ["fade", 10]},
+    {"id": "boom", "range": [68, 122], "path": [[-3.4, 1.4, 3.6, 0.2, 3.0, -6, 58], [-4.0, 1.5, 4.2, 0.2, 3.0, -6, 60]], "shake": [{"frame": 79, "strength": 0.6, "decay": 2.8}], "handheld": 0.06, "out": ["glitch", 10]}
+  ]
+}

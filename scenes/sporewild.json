@@ -1,0 +1,33 @@
+{
+  "format": "danger.scene.1",
+  "title": "Bonfire Set",
+  "fps": 24,
+  "world": {"seed": 7, "dimension": "sporewild"},
+  "render": {"width": 1280, "height": 720, "samples": 2, "shutter": 180, "spatial": 1},
+  "actors": [
+    {"name": "Fuxion", "skin": "../assets/fuxion.png", "arms": "slim", "eyes": {"x": 9, "y": 13, "height": 2, "palette": "../assets/red-eyes.png", "blinks": [18, 61, 97]}, "glow": {"match": [255, 0, 0], "tolerance": 60, "strength": 0.45}, "position": [[0, 0, 1, -0.9]], "clips": [{"clip": "groove", "at": -48, "length": 106, "blend": 1}, {"clip": "dab", "at": 60, "blend": 3}, {"clip": "cheer", "at": 84, "blend": 4}]},
+    {"name": "Vex", "skin": "../assets/skins/vex.png", "arms": "slim", "glow": {"match": [255, 60, 230], "tolerance": 30, "strength": 1.3}, "position": [[0, -2.3, 1, -2.5]], "bodyYaw": [[0, 16]], "clips": [{"clip": "wobble", "at": -48}], "phase": 0.3},
+    {"name": "Volt", "skin": "../assets/skins/volt.png", "arms": "slim", "glow": {"match": [40, 240, 255], "tolerance": 30, "strength": 1.5}, "position": [[0, 2.3, 1, -2.5]], "bodyYaw": [[0, -16]], "clips": [{"clip": "floss", "at": -48}]},
+    {"name": "Rime", "skin": "../assets/skins/rime.png", "arms": "classic", "glow": {"match": [120, 236, 255], "tolerance": 30, "strength": 0.9}, "position": [[0, -4.4, 1, -1.2]], "bodyYaw": [[0, 34]], "clips": [{"clip": "headbang", "at": -40}]},
+    {"name": "Kori", "skin": "../assets/skins/kori.png", "arms": "slim", "position": [[0, 4.4, 1, -1.2]], "bodyYaw": [[0, -34]], "clips": [{"clip": "disco", "at": -48}]}
+  ],
+  "creatures": [
+    {"kind": "jelly", "path": [[0, -9, 8, -12], [120, -6, 9, -9]], "scale": 1.5, "color": [0.15, 0.95, 0.9]},
+    {"kind": "jelly", "path": [[0, 8, 10, -15], [120, 10, 8.5, -11]], "scale": 1.9, "color": [0.95, 0.3, 1.2], "phase": 2},
+    {"kind": "jelly", "path": [[0, 2, 13, -22], [120, -1, 12, -20]], "scale": 2.4, "color": [0.3, 0.55, 1.4], "phase": 4}
+  ],
+  "emitters": [
+    {"preset": "bonfire", "at": [0, 1, -5.0], "radius": 0.95, "count": 420, "up": 4.4, "size": [0.2, 0.52], "light": {"color": [1, 0.5, 0.18], "power": 30, "radius": 22, "flicker": 0.2, "offset": [0, 2.2, 0.8]}},
+    {"preset": "sparks", "at": [0, 1.9, -5], "count": 110, "speed": [1, 2.6], "gravity": 1, "up": 2.4},
+    {"preset": "smoke", "at": [0, 4, -5.2], "count": 60, "alpha": 0.25},
+    {"preset": "notes_field", "count": 90},
+    {"preset": "confetti", "frame": 70, "at": [-5.2, 1.2, -3.5]},
+    {"preset": "confetti", "frame": 70, "at": [5.2, 1.2, -3.5]},
+    {"preset": "firework", "frame": 50, "at": [-13, 1, -22], "height": 19},
+    {"preset": "firework", "frame": 66, "at": [12, 1, -24], "height": 22, "colors": [[0.3, 1.2, 1.0], [0.9, 0.4, 1.4]]},
+    {"preset": "firework", "frame": 82, "at": [-2, 1, -26], "height": 25, "colors": [[1.4, 0.5, 0.9], [1.3, 1.1, 0.4]]}
+  ],
+  "shots": [
+    {"id": "circle", "range": [0, 120], "path": [[-3.6, 1.55, 5.6, 0.2, 2.75, -3, 58], [-0.8, 1.6, 6.2, 0, 2.9, -3, 58], [2.4, 1.8, 6.8, -0.2, 3.5, -4, 62]], "handheld": 0.05, "in": ["flash", 8], "out": ["flash", 7]}
+  ]
+}
