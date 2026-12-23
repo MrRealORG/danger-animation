@@ -1,7 +1,7 @@
 // Danger Animation 1.0 | HDR renderer for dimensions, particles and post effects.
-// world.cpp is included unchanged. Both renderers share one grid layout, so the
-// original films keep rendering exactly as before through the original library.
-#include "../world.cpp"
+// It includes native/world02.cpp, the 0.2 world.cpp, unchanged: this renderer reads its dense grid
+// layout directly. The 0.2 and 0.3 films render through the faster world.cpp in the project root.
+#include "world02.cpp"
 #include <omp.h>
 #include <numeric>
 namespace hd{

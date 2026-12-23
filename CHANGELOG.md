@@ -26,9 +26,24 @@
 **Films**
 - 13 scenes, a multi-dimension reel, pixel titles, and a synthesised score with effects placed from particle events.
 
-**Unchanged**
-- `world.cpp` is byte-identical to 0.2. `scene.json`, `Materials.json` and `Desk.json` use it exactly as before.
+**Includes 0.3**
+- 1.0 is built on 0.3: the faster `world.cpp`, the `fx.cpp` effects unit, `director.py` and every 0.3 command and film are part of this release.
+- Scenes with a `shader` block run through the 0.3 director. Scenes with a `look` block or a 1.0 dimension run through the HDR path. Everything else, including `scene.json`, `Materials.json` and `Desk.json`, runs through `world.cpp`.
+- The HDR library includes its own copy of the 0.2 grid code, `native/world02.cpp`, so `native/dimensions.cpp` builds unchanged beside the new sparse grid.
+- The 0.3 particle presets moved from `particles.py` to `effects.py`. `particles.py` is the 1.0 particle engine.
 
 **Fixed**
 - FFmpeg is found through the `imageio-ffmpeg` package when it is not on PATH.
 - Thread detection no longer assumes Linux.
+
+## 0.3
+
+* New native effects unit, `fx.cpp`: particles, lightning, trails, magic circles, portals, shields, rubble and the post-shader stack.
+* New modules: `director.py`, `rigs.py`, `clips.py`, `particles.py` (now `effects.py`), `shaders.py`, `stages.py`.
+* Seven films in `scenes/` and twelve short effect scenes in `scenes/effects/`.
+* `world.cpp` uses a sparse brick grid and a bounding volume hierarchy. The original film renders 2.2 times faster and a 24-actor scene 10.7 times faster on the test machine.
+* New commands: `list` and `bench`.
+* MP4 encoding runs beside rendering.
+* The native library name now includes the processor features, so a copied folder rebuilds itself on a different machine.
+
+Scenes from 0.2 render without changes.

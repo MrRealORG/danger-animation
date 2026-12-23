@@ -1,8 +1,8 @@
 """HDR film pipeline: dimensions, light volume, creatures, particles, lens and grade.
 
 A scene uses this renderer when `world.dimension` names an entry in
-dimensions.REGISTRY, or when it carries a `look` block. Everything else keeps
-using the original renderer in world.cpp, unchanged.
+dimensions.REGISTRY, or when it carries a `look` block, and has no 0.3 `shader`
+block. Everything else uses world.cpp (0.2 scenes) or director.py (0.3 films).
 """
 import ctypes as C,hashlib,math,os,platform,subprocess
 from pathlib import Path
@@ -20,7 +20,7 @@ DEFAULT=dict(zenith=[.10,.24,.66],horizon=[.62,.78,.98],nadir=[.3,.36,.42],fog=[
  moonDir=[0,1,0],moonSize=.04,planetDir=[0,1,0],planetSize=.1,holeDir=[0,1,0],holeSize=.1,sea=1,seaTint=[.05,.25,.32],seaClarity=.2,keyDir=[-.4,.5,.8],rimDir=[.4,.3,-.8],bounce=.1,reach=5,steps=14,gi=1,
  exposure=1,bloom=.12,knee=1,vignette=.42,aberration=.0010,grain=.010,saturation=1.05,contrast=.15,gamma=[1,1,1],gain=[1,1,1],whiteoutColor=[1,1,1],waveW=.1,flashColor=[1,1,1])
 
-def wants(p):return p['world'].get('dimension') in dimensions.REGISTRY or 'look' in p
+def wants(p):return p.get('shader') is None and (p['world'].get('dimension') in dimensions.REGISTRY or 'look' in p)
 def names(p):
     d=dimensions.REGISTRY.get(p['world'].get('dimension'));return d['blocks'] if d else []
 def look(p):
@@ -44,7 +44,7 @@ def pack(fields,data,f):
     return np.array(out,np.float32)
 
 # ------------------------------------------------------------------ native library
-def sources():return [ROOT/'world.cpp',ROOT/'native'/'dimensions.cpp']
+def sources():return [ROOT/'native'/'world02.cpp',ROOT/'native'/'dimensions.cpp']
 def library():
     cpu='';info=Path('/proc/cpuinfo')
     if info.exists():cpu=next((l for l in info.read_text().splitlines() if l.startswith(('flags','Features'))),'')

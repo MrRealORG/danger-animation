@@ -54,9 +54,11 @@ class Particles(unittest.TestCase):
             out=np.zeros((90,160,3),np.float32);z=np.full((90,160),depth,np.float32);row=np.ascontiguousarray(row,np.float32);self.h.lib.splat(row.ctypes.data,1,at.ctypes.data,st.ctypes.data,cam.ctypes.data,160,90,out.ctypes.data,z.ctypes.data,6.,0.);self.assertEqual(bool(out.any()),seen)
 class Films(unittest.TestCase):
     def test_scenes_load(self):
-        self.assertGreaterEqual(len(SCENES),12)
+        films=0
         for f in SCENES:
-            with self.subTest(f.stem):p,px,n=da.readscene(f);self.assertTrue(hdr.wants(p));da.timeline(p)
+            # 0.3 films carry a `shader` block and stay on the 0.3 director.
+            with self.subTest(f.stem):p,px,n=da.readscene(f);director=p.get('shader') is not None;self.assertEqual(hdr.wants(p),not director);films+=not director;da.timeline(p)
+        self.assertGreaterEqual(films,12)
     def test_timed_edits_relight_and_rewind(self):
         p,px,_=small('expanse');h=da.engine(p);da.evaluate(p,px,h,40);before=h.query(-22,9,-20);da.evaluate(p,px,h,60);self.assertEqual(h.query(-22,9,-20),0);self.assertTrue(before);da.evaluate(p,px,h,40);self.assertEqual(h.query(-22,9,-20),before)
     def test_original_scenes_keep_the_original_renderer(self):

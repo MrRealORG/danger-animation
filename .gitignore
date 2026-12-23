@@ -5,7 +5,7 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 
-# Compiled native renderer (built from world.cpp on first run)
+# Compiled native libraries (built from world.cpp, fx.cpp and native/ on first run)
 *.so
 *.o
 

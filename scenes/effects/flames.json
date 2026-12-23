@@ -1,0 +1,104 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "studio"
+ },
+ "shader": {
+  "look": "clean",
+  "sky": "night",
+  "letterbox": 0,
+  "aberration": 0.2
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 720,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "flames",
+   "range": [
+    0,
+    48
+   ],
+   "orbit": {
+    "center": [
+     0,
+     1.9,
+     0
+    ],
+    "radius": 7.0,
+    "height": 0.8,
+    "angle": [
+     -16,
+     16
+    ],
+    "fov": 42
+   },
+   "ease": "linear",
+   "handheld": 0
+  }
+ ],
+ "actors": [],
+ "particles": [
+  {
+   "preset": "fire",
+   "at": [
+    -1.8,
+    1,
+    0
+   ],
+   "scale": 0.95,
+   "prewarm": true
+  },
+  {
+   "preset": "soul-fire",
+   "at": [
+    -0.9,
+    1,
+    -0.9
+   ],
+   "scale": 0.95,
+   "prewarm": true
+  },
+  {
+   "preset": "void-fire",
+   "at": [
+    0,
+    1,
+    0.5
+   ],
+   "scale": 0.95,
+   "prewarm": true
+  },
+  {
+   "preset": "toxic-fire",
+   "at": [
+    0.9,
+    1,
+    -0.9
+   ],
+   "scale": 0.95,
+   "prewarm": true
+  },
+  {
+   "preset": "red-fire",
+   "at": [
+    1.8,
+    1,
+    0
+   ],
+   "scale": 0.95,
+   "prewarm": true
+  }
+ ]
+}

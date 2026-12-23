@@ -1,0 +1,104 @@
+{
+ "format": "danger.scene.1",
+ "fps": 24,
+ "pack": "../../packs/Fidelity-104.zip",
+ "world": {
+  "seed": 416,
+  "dimension": "void",
+  "stage": "studio"
+ },
+ "shader": {
+  "look": "cinema",
+  "sky": "storm",
+  "letterbox": 0,
+  "aberration": 0.2
+ },
+ "light": {
+  "softness": 0.03
+ },
+ "render": {
+  "width": 720,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "shots": [
+  {
+   "id": "tornado",
+   "range": [
+    0,
+    48
+   ],
+   "orbit": {
+    "center": [
+     0,
+     2.8,
+     0
+    ],
+    "radius": 7.2,
+    "height": -0.2,
+    "angle": [
+     -14,
+     14
+    ],
+    "fov": 42
+   },
+   "ease": "linear",
+   "handheld": 0
+  }
+ ],
+ "actors": [],
+ "particles": [
+  {
+   "preset": "tornado",
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "scale": 1.35,
+   "prewarm": true,
+   "amount": 1.5
+  },
+  {
+   "preset": "rain",
+   "at": "camera",
+   "amount": 0.6
+  },
+  {
+   "preset": "leaves",
+   "at": "camera"
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    3,
+    4.2,
+    3
+   ],
+   "color": [
+    1.3,
+    1.15,
+    1.1
+   ],
+   "power": 11,
+   "radius": 9
+  },
+  {
+   "at": [
+    -3,
+    3,
+    -3
+   ],
+   "color": [
+    0.8,
+    1.0,
+    1.4
+   ],
+   "power": 8,
+   "radius": 10
+  }
+ ]
+}
