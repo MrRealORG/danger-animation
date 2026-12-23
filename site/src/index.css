@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "@fontsource-variable/jost/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+@theme {
+  --font-sans: "Jost Variable", "Century Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-ground: #0d090b;
+  --color-crust: #3a272b;
+  --color-paper: #f7efef;
+  --color-mute: #ab9a9d;
+  --color-danger: #ff2f3a;
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* A block seen slightly from above. Pressing it sinks it into the ground. */
+.voxel {
+  --rise: 9px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 68px;
+  padding: 12px 26px;
+  color: #fff;
+  text-decoration: none;
+  background-color: var(--face);
+  background-image: url("./media/grain.png");
+  background-size: 192px 48px;
+  image-rendering: pixelated;
+  box-shadow: 0 8px 0 var(--under);
+  transform: translateY(-4px);
+  transition: transform 90ms steps(3), box-shadow 90ms steps(3), background-color 120ms;
+  user-select: none;
+}
+.voxel::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--rise) * -1) 0 100%;
+  background-color: var(--top);
+}
+.voxel:hover {
+  background-color: var(--lit);
+}
+.voxel:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--under);
+}
+.voxel:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 12px;
+}
+.voxel-red {
+  --face: #d3131f;
+  --lit: #e2202c;
+  --top: #ff5d62;
+  --under: #6d0710;
+}
+.voxel-dark {
+  --face: #33262a;
+  --lit: #403035;
+  --top: #57454a;
+  --under: #1a1214;
+  padding-inline: 18px;
+}
+
+/* Hotbar */
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #1c1417;
+  outline: 2px solid var(--color-crust);
+  outline-offset: -2px;
+  cursor: pointer;
+}
+.slot img {
+  opacity: 0.72;
+  transition: opacity 120ms;
+}
+.slot:hover img,
+.slot-on img {
+  opacity: 1;
+}
+.slot-on {
+  z-index: 1;
+  overflow: visible;
+  outline: 4px solid #fff;
+  outline-offset: -1px;
+}
+.slot:focus-visible {
+  z-index: 2;
+  box-shadow: 0 0 0 7px var(--color-danger);
+}
+
+/* The wordmark lands the way the film title does. */
+.drop {
+  animation: drop 620ms both;
+}
+@keyframes drop {
+  0% { transform: translateY(-34px); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6); }
+  50% { transform: translateY(0); animation-timing-function: cubic-bezier(0.1, 0.5, 0.4, 1); }
+  70% { transform: translateY(-1.6px); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop { animation: none; }
+  .voxel, .slot img { transition: none; }
+}
