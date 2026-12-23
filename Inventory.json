@@ -1,0 +1,4426 @@
+{
+ "archive": "stuff.zip",
+ "count": 467,
+ "categories": {
+  ".png": 294,
+  ".dat": 6,
+  ".bbs.json": 46,
+  ".zip": 17,
+  ".bbmodel": 15,
+  ".rar": 8,
+  ".json": 16,
+  ".json~1": 2,
+  ".obj": 4,
+  ".bobj": 3,
+  ".animation.json": 16,
+  ".geo.json": 15,
+  ".txt": 2,
+  ".bin": 2,
+  ".jpeg": 2,
+  ".mtl": 2,
+  "particle JSON": 16,
+  ".jpg": 1
+ },
+ "files": [
+  {
+   "name": "entity/creeper/creeper.png",
+   "type": ".png",
+   "size": 2958,
+   "sha256": "e869c98f85917aa3443fdd4c021ee6bd899cafbac43cdd17025bb398827029c5",
+   "dimensions": [
+    64,
+    32
+   ]
+  },
+  {
+   "name": "entity/creeper/creeper.png.dat",
+   "type": ".dat",
+   "size": 2944,
+   "sha256": "c20863e18272e5c563102cf9c2d1075f8f0647cc272cd22637bb5aebdcf79499"
+  },
+  {
+   "name": "model.bbs.json",
+   "type": ".bbs.json",
+   "size": 5699695,
+   "sha256": "f562f382a6337169cf3a470558b3761e93daf1edbda5dd3a438ce2f69f887984",
+   "cubes": 0,
+   "meshes": 5,
+   "clips": [
+    "idle"
+   ]
+  },
+  {
+   "name": "models/1/bored.png",
+   "type": ".png",
+   "size": 10018,
+   "sha256": "e0326ef44780be03db152a58e081d00a076a6a2bc40b5bf16df3265b0534480e",
+   "dimensions": [
+    960,
+    960
+   ]
+  },
+  {
+   "name": "models/1/bored_2.png",
+   "type": ".png",
+   "size": 10018,
+   "sha256": "e0326ef44780be03db152a58e081d00a076a6a2bc40b5bf16df3265b0534480e",
+   "dimensions": [
+    960,
+    960
+   ]
+  },
+  {
+   "name": "models/1/idle.png",
+   "type": ".png",
+   "size": 26569,
+   "sha256": "614bb74eba46ad0918290fb076809b77068d2224dbaaafd5de744b47633ae050",
+   "dimensions": [
+    960,
+    960
+   ]
+  },
+  {
+   "name": "models/1/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 842732,
+   "sha256": "6f8f44da9ac9bf23ca5ab541f660ba048c334b9018c3cb3805394224f4550b43",
+   "cubes": 2305,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/1/speaking.png",
+   "type": ".png",
+   "size": 13541,
+   "sha256": "543d05c87239bb3a5611bdfc4a7df9aea6444701de7b2966ffbbae5f6a4c667f",
+   "dimensions": [
+    960,
+    960
+   ]
+  },
+  {
+   "name": "models/1/suspecious.png",
+   "type": ".png",
+   "size": 24594,
+   "sha256": "70ddfad9f23b8a2887afaa8a73122db31d44f726bfca461fa6a3e7c229935fcb",
+   "dimensions": [
+    960,
+    960
+   ]
+  },
+  {
+   "name": "models/1/suspecious_talking.png",
+   "type": ".png",
+   "size": 21192,
+   "sha256": "6441e77edc0e0ef3b706b88a5910edc527b931159801109043bf08dc03ac2c1d",
+   "dimensions": [
+    960,
+    960
+   ]
+  },
+  {
+   "name": "models/2/cardboardboxtexture.png",
+   "type": ".png",
+   "size": 3727,
+   "sha256": "e9e1786c7c109653b4362cd88af35141eca6ef5ce7a3b9c08cac0b179c4fc288",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/2/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 1427,
+   "sha256": "3a373be86b4cc62bba5295a17710bfc050aaff60b3242e351a626875158ead31",
+   "cubes": 3,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/99 nights Ram.zip",
+   "type": ".zip",
+   "size": 36095,
+   "sha256": "df0e55d8506f9c363916000cf9151e9f992531d9e05bdf97c19dff49e29ea66b"
+  },
+  {
+   "name": "models/99 nights Ram/99 nights Ram.bbs.json",
+   "type": ".bbs.json",
+   "size": 47870,
+   "sha256": "dbdb9c2beab11393dd9e77b878b8cec8a0752587884df0aac424cd4c1c9abaf5",
+   "cubes": 103,
+   "meshes": 0,
+   "clips": [
+    "idle",
+    "running"
+   ]
+  },
+  {
+   "name": "models/99 nights Ram/model.bbmodel",
+   "type": ".bbmodel",
+   "size": 104550,
+   "sha256": "0d7ab0d839b5497765d754feea0a6dcc58e49f4d9cac65d033d9cf943100dc34",
+   "elements": 103
+  },
+  {
+   "name": "models/99 nights Ram/texture.png",
+   "type": ".png",
+   "size": 6037,
+   "sha256": "013a19ebed355497bad0b2c8ef15e82c294d0750ee069d6f3a4780c75327b3f8",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/99nightsRAM - Copy.zip",
+   "type": ".zip",
+   "size": 67523,
+   "sha256": "58ebb26f80c5f8497dafe97eb90b9315ebe329d15435022c7d51e48ddbf9b7bd"
+  },
+  {
+   "name": "models/99nightsRAM/ram99nights.bbmodel",
+   "type": ".bbmodel",
+   "size": 201286,
+   "sha256": "d9f6286a7f5a1910b7f70cd5c038d62a24203bd1ca8b826b0147eff7a796ea3f",
+   "elements": 84
+  },
+  {
+   "name": "models/99nightsRAM/texture.png",
+   "type": ".png",
+   "size": 16397,
+   "sha256": "26e4a5581c1694960e9511a6d4cd740e2eae0841d440b8248fc6dba7c8e2c8f3",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/AaizG/aaiz.png",
+   "type": ".png",
+   "size": 3109,
+   "sha256": "7642f00b34f607485a08b778a6082f842202c0b0282bf646732d64d176d65a10",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/AaizG/eyes.png",
+   "type": ".png",
+   "size": 295,
+   "sha256": "5ae2a4b981152e8377db7a40d51f501214032315086cb8c1100278e9c55c1c03",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/AaizG/transformation/a.png",
+   "type": ".png",
+   "size": 3109,
+   "sha256": "7642f00b34f607485a08b778a6082f842202c0b0282bf646732d64d176d65a10",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/AaizG/transformation/a_s.png",
+   "type": ".png",
+   "size": 156,
+   "sha256": "58f2a77a249968c8863d9eef738e9b49178523af5d78f40424bd0e0e36df0eba",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/blood.rar",
+   "type": ".rar",
+   "size": 3044,
+   "sha256": "27a10b6e8c50b306aa8d54ef39c8c74602cb1aa3d5d76375c0ffbd7997776256"
+  },
+  {
+   "name": "models/blood/blood.json",
+   "type": ".json",
+   "size": 2034,
+   "sha256": "204ab563cb261dfbd9dbf95ec923e8c663c0a018535ec27369c73259cac775e0",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:emitter_shape_sphere",
+    "minecraft:emitter_rate_steady",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_motion_collision",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:emitter_local_space",
+    "minecraft:particle_appearance_lighting"
+   ],
+   "texture": "assets:particles/blood/blood.png"
+  },
+  {
+   "name": "models/blood/blood.json~1",
+   "type": ".json~1",
+   "size": 2034,
+   "sha256": "204ab563cb261dfbd9dbf95ec923e8c663c0a018535ec27369c73259cac775e0"
+  },
+  {
+   "name": "models/blood/blood.png",
+   "type": ".png",
+   "size": 122,
+   "sha256": "620cc9cbc926418d5c64f9d8b592fc912abf9c1006885d61e2af0992cb447c16",
+   "dimensions": [
+    8,
+    8
+   ]
+  },
+  {
+   "name": "models/blood/blood_down.json",
+   "type": ".json",
+   "size": 2014,
+   "sha256": "ab970b7e3f4defe46a6e9be53ae04c5f747b313091f099476f8ef09fa934969f",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:emitter_shape_sphere",
+    "minecraft:emitter_rate_steady",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_motion_collision",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:emitter_local_space",
+    "minecraft:particle_appearance_lighting"
+   ],
+   "texture": "assets:particles/blood/blood.png"
+  },
+  {
+   "name": "models/blood/blood_down.json~1",
+   "type": ".json~1",
+   "size": 2014,
+   "sha256": "ab970b7e3f4defe46a6e9be53ae04c5f747b313091f099476f8ef09fa934969f"
+  },
+  {
+   "name": "models/CITYPNG.COMPNG_Circle_White_Dashed_Border_-_6000x6000.png",
+   "type": ".png",
+   "size": 300575,
+   "sha256": "78809d13f1a740efc46f2245eec377b7e08736c21948c2e7f6510805e0b18ba7",
+   "dimensions": [
+    6000,
+    6000
+   ]
+  },
+  {
+   "name": "models/dino kid hat.rar",
+   "type": ".rar",
+   "size": 348362,
+   "sha256": "18121d456b46ae5f39e9948ab576634ed7fdb61fcac05fc1bfe6472d23ae4dbe"
+  },
+  {
+   "name": "models/dino kid hat/Handle1_diff.png",
+   "type": ".png",
+   "size": 337467,
+   "sha256": "926357e0d3f7a85e86f980e62434966b76ad567e61364f7b5308ba76d226fbb4",
+   "dimensions": [
+    1024,
+    512
+   ]
+  },
+  {
+   "name": "models/dino kid hat/untitled.obj",
+   "type": ".obj",
+   "size": 43788,
+   "sha256": "57abb24430a8449be5f399f9def56db7daf30be5cdef06b929f4e4f931d69c15"
+  },
+  {
+   "name": "models/emoticons/boogie dance/boogie.bobj",
+   "type": ".bobj",
+   "size": 11388089,
+   "sha256": "7259e61fea4a8eb3f1edc1a01bf23cda19427176c2b896a76123c2eb409f7562"
+  },
+  {
+   "name": "models/emoticons/boogie dance/boogie.json",
+   "type": ".json",
+   "size": 109,
+   "sha256": "53297f59d184ad63cbf052bf0ac17ad53695fe712e19fe888742967c31b90616"
+  },
+  {
+   "name": "models/emoticons/boogie_dance.zip",
+   "type": ".zip",
+   "size": 1174562,
+   "sha256": "d080ab4c9010b14626710679bd766717879a0fbb0c12754a3de506aa036648de"
+  },
+  {
+   "name": "models/Eye.zip",
+   "type": ".zip",
+   "size": 250923,
+   "sha256": "4096e7db10194036586a3aadca3b3af2c8b03a42f7256e07165cd11a5ebdbc3d"
+  },
+  {
+   "name": "models/Eye/Cute.png",
+   "type": ".png",
+   "size": 256380,
+   "sha256": "03b8769b8f8c1206d53a8b83778ff3be54ffa271f3a7c43c826caf613383f281",
+   "dimensions": [
+    1200,
+    675
+   ]
+  },
+  {
+   "name": "models/Eye/Eye.bbs.json",
+   "type": ".bbs.json",
+   "size": 836,
+   "sha256": "7df051e85cd29c3d3d68df87da4db474b1de33602ea372b6cfa3fc91778da49f",
+   "cubes": 2,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Eye/Eye.png",
+   "type": ".png",
+   "size": 688,
+   "sha256": "b7eaa83aab2f51dc0946d3e8f2ab07ee3960d94854b3c8d4936aff3d882f8af8",
+   "dimensions": [
+    32,
+    32
+   ]
+  },
+  {
+   "name": "models/Fingers.zip",
+   "type": ".zip",
+   "size": 35158,
+   "sha256": "d51c962465403685884cbf2f12580800494628ecb2a003748721c2afdabeb92b"
+  },
+  {
+   "name": "models/Fingers/Alex_left/model.bbmodel",
+   "type": ".bbmodel",
+   "size": 37169,
+   "sha256": "23a689849404a82853d6e9470b25744f9a6d02adf950a0324b0d0ba0f067a8fc",
+   "elements": 15
+  },
+  {
+   "name": "models/Fingers/Alex_left/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 50795,
+   "sha256": "d8bcf0aa35b6b2ddf01bcc4fd22cfec91cbe01c5be76562f92cd8ecf1b3fc0a5",
+   "cubes": 10,
+   "meshes": 5,
+   "clips": []
+  },
+  {
+   "name": "models/Fingers/Alex_left/poses.json",
+   "type": ".json",
+   "size": 11674,
+   "sha256": "611b31a403c93426de3d496ed2cbccb89f6e0ce5231c3715485509f5c3ab28db"
+  },
+  {
+   "name": "models/Fingers/Alex_left/texture.png",
+   "type": ".png",
+   "size": 146,
+   "sha256": "1a951b9031285de009d1633e10554b68f517b99fab5cc6d6320224c401fb403d",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Fingers/Alex_right/model.bbmodel",
+   "type": ".bbmodel",
+   "size": 37114,
+   "sha256": "c084d19f4f7c98bb82e4c1c30caba8c212d43109456a618d74e91a25e4b3ff80",
+   "elements": 15
+  },
+  {
+   "name": "models/Fingers/Alex_right/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 50749,
+   "sha256": "839f7badcec0d5c2d624cd7ceddeaf9b69df69d3ae8faae0de1e69c8a2303bc9",
+   "cubes": 10,
+   "meshes": 5,
+   "clips": []
+  },
+  {
+   "name": "models/Fingers/Alex_right/poses.json",
+   "type": ".json",
+   "size": 11677,
+   "sha256": "9fcf53712f1ed6d5cf89b5b394328500633bfa9f21f7cb5620ee802e2c4269ab"
+  },
+  {
+   "name": "models/Fingers/Alex_right/texture.png",
+   "type": ".png",
+   "size": 146,
+   "sha256": "1a951b9031285de009d1633e10554b68f517b99fab5cc6d6320224c401fb403d",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Fingers/Steve_left/model.bbmodel",
+   "type": ".bbmodel",
+   "size": 37126,
+   "sha256": "83ceb5175c86f942dea0d33e4934210fef226325247bd4c468fadf0fcfecb6b3",
+   "elements": 15
+  },
+  {
+   "name": "models/Fingers/Steve_left/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 50769,
+   "sha256": "8f6d6b6f27738d4aba9147a205286a391b05305bee1d497f0a3867c963eaaa6d",
+   "cubes": 10,
+   "meshes": 5,
+   "clips": []
+  },
+  {
+   "name": "models/Fingers/Steve_left/poses.json",
+   "type": ".json",
+   "size": 11674,
+   "sha256": "611b31a403c93426de3d496ed2cbccb89f6e0ce5231c3715485509f5c3ab28db"
+  },
+  {
+   "name": "models/Fingers/Steve_left/texture.png",
+   "type": ".png",
+   "size": 146,
+   "sha256": "cc3b7e9a92eec49c2d674864f1eef003342c41d56b3c43f85ec554097f8845da",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Fingers/Steve_right/model.bbmodel",
+   "type": ".bbmodel",
+   "size": 37114,
+   "sha256": "91f8178274fee257a598a4fd50eeb83a1d10f6dc66130d18c59b6e631dc71193",
+   "elements": 15
+  },
+  {
+   "name": "models/Fingers/Steve_right/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 50748,
+   "sha256": "74cda64a80f9f5d6adc30855d869acad83f65f7b44b0e7dccd8ab80c1651987b",
+   "cubes": 10,
+   "meshes": 5,
+   "clips": []
+  },
+  {
+   "name": "models/Fingers/Steve_right/poses.json",
+   "type": ".json",
+   "size": 11677,
+   "sha256": "9fcf53712f1ed6d5cf89b5b394328500633bfa9f21f7cb5620ee802e2c4269ab"
+  },
+  {
+   "name": "models/Fingers/Steve_right/texture.png",
+   "type": ".png",
+   "size": 146,
+   "sha256": "cc3b7e9a92eec49c2d674864f1eef003342c41d56b3c43f85ec554097f8845da",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/FlashLight.zip",
+   "type": ".zip",
+   "size": 5203,
+   "sha256": "7bd4585dcacc9b56c7e439992a7a3d8a737b9916568cd1de3c43ce9e728a1d1c"
+  },
+  {
+   "name": "models/FlashLight/Flashlight.png",
+   "type": ".png",
+   "size": 1745,
+   "sha256": "664d4f5f14427c5d86e9d6e6d93f0263d329394295164ba06d0db2f8b2565350",
+   "dimensions": [
+    64,
+    192
+   ]
+  },
+  {
+   "name": "models/FlashLight/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 31849,
+   "sha256": "270a31018ab2c001c5424deb1ea32d75c9090f64e625f3219fddd8f6cbfb8843",
+   "cubes": 0,
+   "meshes": 11,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models.rar",
+   "type": ".rar",
+   "size": 569135,
+   "sha256": "72d39b1199e2a4089d31e372b630ec6ebdfd0ed9bfc8b2efe03b5eb66b53f808"
+  },
+  {
+   "name": "models/Gun Models/asr/asr.png",
+   "type": ".png",
+   "size": 10784,
+   "sha256": "0a9dc6db6a242a29dc698172285efca9756f054d86bc254e4fb39da9a9e570f9",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Gun Models/asr/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 151269,
+   "sha256": "ad8abd35bfd4fa5a03297751725f8dfd7d95398fc9802f7aa0fcebf20f3ee6aa",
+   "cubes": 356,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/bq01/bq01.png",
+   "type": ".png",
+   "size": 2366,
+   "sha256": "43ebd30643ec44b096654fc82e5df782f45e5e4d33ad5fd45a3d3c48c3c30ce1",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Gun Models/bq01/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 36704,
+   "sha256": "b4d4cf2c238bbc8b00d4d6b13273eaaac5701547a0c4f8d7ad21c43a207a924b",
+   "cubes": 87,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/c23/c23.png",
+   "type": ".png",
+   "size": 39089,
+   "sha256": "08fdf75b2559413bb44b22f4cd2f6b6250c1790db55a718dad56a75df8b3a29a",
+   "dimensions": [
+    512,
+    512
+   ]
+  },
+  {
+   "name": "models/Gun Models/c23/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 210600,
+   "sha256": "20b05202738b9e57b923917a7a5a9b79c119ac51b871be8c7439be51118cdb46",
+   "cubes": 501,
+   "meshes": 0,
+   "clips": [
+    "idle",
+    "swipe"
+   ]
+  },
+  {
+   "name": "models/Gun Models/csg19/csg19b.png",
+   "type": ".png",
+   "size": 19125,
+   "sha256": "756127291777b6cb8d86e1e0789d8024723d8ff54de825f6b4d5194a1ee5ff43",
+   "dimensions": [
+    260,
+    518
+   ]
+  },
+  {
+   "name": "models/Gun Models/csg19/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 253740,
+   "sha256": "1ef5fd3d8914b782c5498c80d9c8b4a995c09987d582bc6753a7d58bb4fcdb95",
+   "cubes": 619,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/fmc/fmc.png",
+   "type": ".png",
+   "size": 23217,
+   "sha256": "b87059928e008342b6cb352052795771474ccfa64e04379f086148bb269c21ad",
+   "dimensions": [
+    512,
+    512
+   ]
+  },
+  {
+   "name": "models/Gun Models/fmc/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 79099,
+   "sha256": "cf5eddfbfa5b78ebbbce38cf0640cc85e1dd66f73392a8ae5ef28f1c4d990879",
+   "cubes": 180,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/hsp/hsp.png",
+   "type": ".png",
+   "size": 9680,
+   "sha256": "f13f8f0712d6b5068e98cfb139cb0967a8d84d85a9983b7754b92fe2ef8ce8bd",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/Gun Models/hsp/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 194179,
+   "sha256": "3d947b8ca4da710985c21ca5ed9a5b0fcdfd40c220b6c1d22d633e3768a5125a",
+   "cubes": 441,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/img31/lmg31b.png",
+   "type": ".png",
+   "size": 17530,
+   "sha256": "974855eb0fa563a4cf2e94ceac5c9652b4658ecaae34dc5b66e9f8883593ba1c",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/Gun Models/img31/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 334290,
+   "sha256": "1ef149374971f6db5e27e7281bd527042dc271e5ab66edd48a2dd387d71eb5fd",
+   "cubes": 785,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/ipm/lpm2020.png",
+   "type": ".png",
+   "size": 5292,
+   "sha256": "aa0134f050b2b631deda7a1635ad029aac50ecbdbad278588a056262051fbad1",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Gun Models/ipm/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 115617,
+   "sha256": "e670e83fc4e2e987b70b6211128e96ab7d0bd6527709606fb6afb086bed8cb77",
+   "cubes": 275,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/iss/lss.png",
+   "type": ".png",
+   "size": 11894,
+   "sha256": "ac87afeeb14ee1c9686227f66fd52310d1be95729b897e38008fe4a20473d384",
+   "dimensions": [
+    258,
+    323
+   ]
+  },
+  {
+   "name": "models/Gun Models/iss/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 211896,
+   "sha256": "cfa0d28addac99d68f92313b56c393d9b3ed56c3b9ee290c46031f5ddcb30509",
+   "cubes": 494,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/iss/model.bbs.png",
+   "type": ".png",
+   "size": 11894,
+   "sha256": "ac87afeeb14ee1c9686227f66fd52310d1be95729b897e38008fe4a20473d384",
+   "dimensions": [
+    258,
+    323
+   ]
+  },
+  {
+   "name": "models/Gun Models/ras1/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 134843,
+   "sha256": "9e0c1d71779abd68366f6ad30a739421acd5e0450d562f1f8940965ffe648cba",
+   "cubes": 295,
+   "meshes": 0,
+   "clips": [
+    "idle",
+    "swipe"
+   ]
+  },
+  {
+   "name": "models/Gun Models/ras1/ras1.png",
+   "type": ".png",
+   "size": 21902,
+   "sha256": "938d1997ab0d94a29e9f4bb229690b79bca3f6c4cc9af07677eec3ae142f2062",
+   "dimensions": [
+    512,
+    512
+   ]
+  },
+  {
+   "name": "models/Gun Models/rs1db/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 96842,
+   "sha256": "256f9a7c55b7b0d26a4121cc3ea86774848e16ce42557fdb8c4c886039a1e6be",
+   "cubes": 210,
+   "meshes": 0,
+   "clips": [
+    "idle",
+    "swipe"
+   ]
+  },
+  {
+   "name": "models/Gun Models/rs1db/rs1db.png",
+   "type": ".png",
+   "size": 17331,
+   "sha256": "60f0a9f8606d1642d78f4ec073108d403db6525635d192ee285f88a82a0078ac",
+   "dimensions": [
+    512,
+    512
+   ]
+  },
+  {
+   "name": "models/Gun Models/rs1mahe/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 122339,
+   "sha256": "06c9338cd77f749eff5ac7c5f68c5a4c4a0db8e49f2249885b0b023759b9be48",
+   "cubes": 275,
+   "meshes": 0,
+   "clips": [
+    "idle",
+    "swipe"
+   ]
+  },
+  {
+   "name": "models/Gun Models/rs1mahe/rs1ma.png",
+   "type": ".png",
+   "size": 23794,
+   "sha256": "0e4114a4cc20b21d567dd98f666f976eb92a81894da1daeaf2744d7ea619839b",
+   "dimensions": [
+    514,
+    771
+   ]
+  },
+  {
+   "name": "models/Gun Models/sqg10/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 91172,
+   "sha256": "64f9abc19965d6cd14aada43324d2278d222e0b99d9db97dd4032e705d4cbbf5",
+   "cubes": 246,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/sqg10/sqg01.png",
+   "type": ".png",
+   "size": 6798,
+   "sha256": "f6c982263db4deb79b99079004108015338c2f090c3d353d5ec34ddc1bedb864",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Gun Models/t70/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 224450,
+   "sha256": "817f54b7b5add1818e47b7ea13daaba91be3b7b843a71d780448941df5fc3453",
+   "cubes": 522,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Gun Models/t70/t70th.png",
+   "type": ".png",
+   "size": 67597,
+   "sha256": "c918150fc54cd05348e7494107fc4d8d64919f7e6e49ac9730958b1562a0702a",
+   "dimensions": [
+    512,
+    512
+   ]
+  },
+  {
+   "name": "models/Horror wale/99 Forest Deer.rar",
+   "type": ".rar",
+   "size": 25768,
+   "sha256": "fa63422b59b19c25f65e3021ac0a8e67a776a6af1bf2165f891fb38831967b98"
+  },
+  {
+   "name": "models/Horror wale/99 Forest Deer/99 Forest Deer/model.animation.json",
+   "type": ".animation.json",
+   "size": 2506,
+   "sha256": "dd69e4857f1880f3507a1b088c55a840a4fb79109dd220da7422f6162a715d46"
+  },
+  {
+   "name": "models/Horror wale/99 Forest Deer/99 Forest Deer/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 29272,
+   "sha256": "1794713a4ad79da1495ee52549db43df1989ca3ac85642b6a5b6418deb88aa9a",
+   "cubes": 66,
+   "meshes": 0,
+   "clips": [
+    "running",
+    "sprinting",
+    "idle"
+   ]
+  },
+  {
+   "name": "models/Horror wale/99 Forest Deer/99 Forest Deer/pa_deer.png",
+   "type": ".png",
+   "size": 20839,
+   "sha256": "51a17874a5f1306a214c4e3561c63cce26d09f8c61d14e3092fe9959c2fe5c1b",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/Horror wale/99nightsRAM - Copy/ram99nights.bbmodel",
+   "type": ".bbmodel",
+   "size": 201286,
+   "sha256": "d9f6286a7f5a1910b7f70cd5c038d62a24203bd1ca8b826b0147eff7a796ea3f",
+   "elements": 84
+  },
+  {
+   "name": "models/Horror wale/99nightsRAM - Copy/texture.png",
+   "type": ".png",
+   "size": 16397,
+   "sha256": "26e4a5581c1694960e9511a6d4cd740e2eae0841d440b8248fc6dba7c8e2c8f3",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Horror wale/anomaly/animations/anomaly.animation.json",
+   "type": ".animation.json",
+   "size": 423316,
+   "sha256": "ad5a0f5d9da63ba8f1d31b5b4283031171fc37aa101db02dfdfb7cb4b7a29653"
+  },
+  {
+   "name": "models/Horror wale/anomaly/anomaly.geo.json",
+   "type": ".geo.json",
+   "size": 43850,
+   "sha256": "1c44948e97b399272f6b358589f773cd7957c5ee614ba4a144f1112bcecb0654"
+  },
+  {
+   "name": "models/Horror wale/anomaly/config.json",
+   "type": ".json",
+   "size": 48,
+   "sha256": "6745b5364f71b7400b802c3f62e9a08cda27e67d81fb3c5eafebdd89c4cf4854"
+  },
+  {
+   "name": "models/Horror wale/anomaly/skins/anomaly.png",
+   "type": ".png",
+   "size": 135549,
+   "sha256": "9c3ee770d129c94bb624db9a5d44262186f242ec8df10b11ac3619be596816d8",
+   "dimensions": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "name": "models/Horror wale/cartoon dweller/animations/unknown.animation.json",
+   "type": ".animation.json",
+   "size": 27098,
+   "sha256": "02dad4226990a21e643e72752d72cabc87b57449e2eb74861959796544f97762"
+  },
+  {
+   "name": "models/Horror wale/cartoon dweller/skins/cartoon_cat.png",
+   "type": ".png",
+   "size": 2812,
+   "sha256": "0a9631ca5d8b8bc9d7aa73730d611d35a32cb84f5000ed11e15cefdb47c87cad",
+   "dimensions": [
+    264,
+    264
+   ]
+  },
+  {
+   "name": "models/Horror wale/cartoon dweller/unknown.geo.json",
+   "type": ".geo.json",
+   "size": 24743,
+   "sha256": "337949683e19f75a04f45a96020963264708472b0623afe2c0163d059bb6e4fd"
+  },
+  {
+   "name": "models/Horror wale/deer/hv_wendigo.png",
+   "type": ".png",
+   "size": 5873,
+   "sha256": "e9fdc712dee8748f616ee9fef3ee61e3f4a7f27be5f7095cb117de81529c37d0",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Horror wale/deer/hv_wendigo_default.animation.json",
+   "type": ".animation.json",
+   "size": 36364,
+   "sha256": "b5f0c5f6822583a0bb645f84761e0b06b6fa0d6c89d9b3c949070e5c49d56a7b"
+  },
+  {
+   "name": "models/Horror wale/deer/hv_wendigo_default.geo.json",
+   "type": ".geo.json",
+   "size": 15353,
+   "sha256": "23910e771f5e2416ad68009e2f2fa8b1414de6117f77728cabfa6f8c2513396a"
+  },
+  {
+   "name": "models/Horror wale/Door/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 825,
+   "sha256": "72ea4fd64f3187da16bd4ae46d22b6babc3619a0a0f5a61a1507c164f93cb2a4",
+   "cubes": 2,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Horror wale/Door/spruce.png",
+   "type": ".png",
+   "size": 738,
+   "sha256": "eca431784a11e83e190e537365270d87d59ea2a194b423cbc47182375936d631",
+   "dimensions": [
+    16,
+    32
+   ]
+  },
+  {
+   "name": "models/Horror wale/dweller/animations/dweller.animation.json",
+   "type": ".animation.json",
+   "size": 12632,
+   "sha256": "550476bf99f4f7598853e2996389b55d434409ecbf3ede02df8f18caeb61c0e6"
+  },
+  {
+   "name": "models/Horror wale/dweller/config.json",
+   "type": ".json",
+   "size": 48,
+   "sha256": "6745b5364f71b7400b802c3f62e9a08cda27e67d81fb3c5eafebdd89c4cf4854"
+  },
+  {
+   "name": "models/Horror wale/dweller/dweller.geo.json",
+   "type": ".geo.json",
+   "size": 45485,
+   "sha256": "783dacd51ab08ebd4133204f4f4c39af7083a29f106cbde9df334e5f660a91a5"
+  },
+  {
+   "name": "models/Horror wale/dweller/skins/cave_dweller_texture.png",
+   "type": ".png",
+   "size": 19053,
+   "sha256": "386a34586679ddcc6d2a727db8112084444525d54caf4babe8ea070d66cab299",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/Horror wale/gatling_gun_with_muzzleflash/animations/model.animation.json",
+   "type": ".animation.json",
+   "size": 1188,
+   "sha256": "6ebe048eba82ced11a3e54366b12b4136d72b89d803c61352bf56c80f636055a"
+  },
+  {
+   "name": "models/Horror wale/gatling_gun_with_muzzleflash/gatling_gun - Converted.geo.json",
+   "type": ".geo.json",
+   "size": 32080,
+   "sha256": "a6febd65f35c4b54ba4eb67420e088b4b860db0a3c99ce99a7045f99dbc8883c"
+  },
+  {
+   "name": "models/Horror wale/gatling_gun_with_muzzleflash/skins/gatling_gun_with_muzzleflash.png",
+   "type": ".png",
+   "size": 44441,
+   "sha256": "37ef81ec59784d41308e2a6c6ebfea7e74040dc6ca2ebaa7b20d5dbc49921fb2",
+   "dimensions": [
+    2050,
+    2563
+   ]
+  },
+  {
+   "name": "models/Horror wale/goatman/animations/goatman.animation.json",
+   "type": ".animation.json",
+   "size": 8426,
+   "sha256": "430fb3a5719b04da00d65dd96682f1157680e6beda6769ec8310385b64daee5c"
+  },
+  {
+   "name": "models/Horror wale/goatman/config.json",
+   "type": ".json",
+   "size": 48,
+   "sha256": "6745b5364f71b7400b802c3f62e9a08cda27e67d81fb3c5eafebdd89c4cf4854"
+  },
+  {
+   "name": "models/Horror wale/goatman/goatman.geo.json",
+   "type": ".geo.json",
+   "size": 50112,
+   "sha256": "cd4d1ed9bd6974aba9340cf52ff5896a63feea4e68a27d851e2ba085cd2a4142"
+  },
+  {
+   "name": "models/Horror wale/goatman/skins/old_goatman_texture.png",
+   "type": ".png",
+   "size": 21485,
+   "sha256": "1f7b32707194023015ed768a3729367c233b8041f7922930eab89647378a52cd",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/Horror wale/HoGigaChad/hogigachad/Animations/giga_chad.animation.json",
+   "type": ".animation.json",
+   "size": 29959,
+   "sha256": "037ede7154832dcfca9fc8ca84497adda3f804295660ba954cd62ee32c215bf3"
+  },
+  {
+   "name": "models/Horror wale/HoGigaChad/hogigachad/giga_chad.geo.json",
+   "type": ".geo.json",
+   "size": 3293,
+   "sha256": "88101c1faef251f68d2bdfa6ab6ca7de8fd26582ee9d38738e3942f0b9a5fe6e"
+  },
+  {
+   "name": "models/Horror wale/HoGigaChad/hogigachad/skins/te_giga_chad.png",
+   "type": ".png",
+   "size": 7457,
+   "sha256": "74c05bc245b39ff272d72d2c4c8bb9f8c4ca44454d65c049fc0ffa77c386a42f",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Horror wale/Hungry Deer.rar",
+   "type": ".rar",
+   "size": 9758,
+   "sha256": "a3b1cf00ab4c562941fd2c7a486255a2cc6c8c975687accb19b05555e2d0883c"
+  },
+  {
+   "name": "models/Horror wale/Hungry Deer/hv_wendigo.png",
+   "type": ".png",
+   "size": 5873,
+   "sha256": "e9fdc712dee8748f616ee9fef3ee61e3f4a7f27be5f7095cb117de81529c37d0",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Horror wale/Hungry Deer/hv_wendigo_default.animation.json",
+   "type": ".animation.json",
+   "size": 23443,
+   "sha256": "1f333b8434d767d9d5c49cdfa50adb4294bcf2816f0f0d637103ffe1c4352a4f"
+  },
+  {
+   "name": "models/Horror wale/Hungry Deer/hv_wendigo_hungry_default.geo.json",
+   "type": ".geo.json",
+   "size": 15450,
+   "sha256": "b284524c0e2576020ee18304ba3b0c259a403a1b67b8c87b3c8612fe974debd4"
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/license.txt",
+   "type": ".txt",
+   "size": 682,
+   "sha256": "3c526e31e2bcbb0ef950de010643e64b9beca4ccaac36f2a9630d6032ba75518"
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/scene.bin",
+   "type": ".bin",
+   "size": 3146736,
+   "sha256": "3009f84f0c634dfce8904b3e571913af8f19b70e734d4b5ad7a8ba7ec8aa70a9"
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/textures/Material_baseColor.png",
+   "type": ".png",
+   "size": 1929732,
+   "sha256": "859a56d32d19062ec6ae54fceee23d0196fc25403f62649b000a46a681a56f86",
+   "dimensions": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/textures/Material_emissive.jpeg",
+   "type": ".jpeg",
+   "size": 748895,
+   "sha256": "a06ad6b94270e6deec596f3fa4cb0a72141b37e13f4f79360ab2be320a4b78f5"
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/textures/Material_metallicRoughness.png",
+   "type": ".png",
+   "size": 2267508,
+   "sha256": "58e2898a163539c1f2e69c8ef176655d2b3896170ed80eaf698a26f6936d76f3",
+   "dimensions": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/textures/Material_normal.png",
+   "type": ".png",
+   "size": 7998671,
+   "sha256": "f6f8e59497335078b4f936da4c2ee2b1276493c163e04e586c4f1eee6ada6c48",
+   "dimensions": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/Untitled.mtl",
+   "type": ".mtl",
+   "size": 309,
+   "sha256": "b6418a1c4a50e1b42eac6aa2d68bdc9d9531af28d55972e4502fc03c8dd3b40e"
+  },
+  {
+   "name": "models/Horror wale/iphone_14_pro/Untitled.obj",
+   "type": ".obj",
+   "size": 7365525,
+   "sha256": "2c7e0cd71d9f36a1689a13013c8aab111b1385f48654500ed56f826fa4d06293"
+  },
+  {
+   "name": "models/Horror wale/mimicer/animations/mimicer.animation.json",
+   "type": ".animation.json",
+   "size": 22680,
+   "sha256": "b8797395e46d5936d59439378d45f44f0ff610df5fdade7388d9df72447ccdc8"
+  },
+  {
+   "name": "models/Horror wale/mimicer/config.json",
+   "type": ".json",
+   "size": 48,
+   "sha256": "6745b5364f71b7400b802c3f62e9a08cda27e67d81fb3c5eafebdd89c4cf4854"
+  },
+  {
+   "name": "models/Horror wale/mimicer/mimicer.geo.json",
+   "type": ".geo.json",
+   "size": 46824,
+   "sha256": "3fa73538e1a75057f8222dffa417f5bf0f47f2a8d723ceeb48e6a95cc6987748"
+  },
+  {
+   "name": "models/Horror wale/mimicer/skins/mimicer_texture.png",
+   "type": ".png",
+   "size": 335694,
+   "sha256": "e06a14233b0d8058df764b2fdd125886a915fb55e48f4265bb498414d8660f55",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/Horror wale/sackman/animations/sackman.animation.json",
+   "type": ".animation.json",
+   "size": 97113,
+   "sha256": "25717e6c20cf35178c3dfa56542dbee96b86ba4425321d8e76e01914ce4c694e"
+  },
+  {
+   "name": "models/Horror wale/sackman/config.json",
+   "type": ".json",
+   "size": 48,
+   "sha256": "6745b5364f71b7400b802c3f62e9a08cda27e67d81fb3c5eafebdd89c4cf4854"
+  },
+  {
+   "name": "models/Horror wale/sackman/sackman.geo.json",
+   "type": ".geo.json",
+   "size": 54573,
+   "sha256": "a9b573a79b24c6a8a4e7948728415643a0a5d0b8fb843b5afc941015f84a8049"
+  },
+  {
+   "name": "models/Horror wale/sackman/skins/sackman_texture.png",
+   "type": ".png",
+   "size": 85686,
+   "sha256": "1df3b464eea9c32b3f03c1af4a055646d698687c6bb2c9b396b8b093fab284e2",
+   "dimensions": [
+    304,
+    304
+   ]
+  },
+  {
+   "name": "models/Horror wale/silhouette/animations/silhouette.animation.json",
+   "type": ".animation.json",
+   "size": 28392,
+   "sha256": "1338213fb8caf9c8bd965780f898cae546fbb8d847d4df7e02060d8f543862db"
+  },
+  {
+   "name": "models/Horror wale/silhouette/silhouette.geo.json",
+   "type": ".geo.json",
+   "size": 382243,
+   "sha256": "929595b1451ced4ddf7aa2dc52d623f27860e70ad169a96dc6b1116bd156c69b"
+  },
+  {
+   "name": "models/Horror wale/silhouette/skins/the_silhouette_final_hat_glitch.png",
+   "type": ".png",
+   "size": 134077,
+   "sha256": "563d132175c330625701b2a371a20f2fc33c27ae7dd3f0d0e41362f01b50b83a",
+   "dimensions": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "name": "models/Horror wale/thedamned/animations/theDamned.animation.json",
+   "type": ".animation.json",
+   "size": 33404,
+   "sha256": "a89f12ae998dba1ad12dd4451a2eaf83527120b0843998911fd97081a793a680"
+  },
+  {
+   "name": "models/Horror wale/thedamned/config.json",
+   "type": ".json",
+   "size": 48,
+   "sha256": "6745b5364f71b7400b802c3f62e9a08cda27e67d81fb3c5eafebdd89c4cf4854"
+  },
+  {
+   "name": "models/Horror wale/thedamned/skins/apollyonbase.png",
+   "type": ".png",
+   "size": 6484,
+   "sha256": "85b29213268916d3b0c8dfcd5ca94d56989fca742a6515cd6f227dc470701910",
+   "dimensions": [
+    512,
+    512
+   ]
+  },
+  {
+   "name": "models/Horror wale/thedamned/theDamned.geo.json",
+   "type": ".geo.json",
+   "size": 115986,
+   "sha256": "2b3a1a17095b78729675b67e97f51377536397d0eba7c5e13d6859240ffbee1b"
+  },
+  {
+   "name": "models/Horror wale/tung/exported._bbs.json",
+   "type": ".json",
+   "size": 27027,
+   "sha256": "b5f63ad9db49e2abce2ea2e14e0e56e253faf36a9d4435a8b129641a2920229c",
+   "cubes": 33,
+   "meshes": 0,
+   "clips": [
+    "idle",
+    "attack",
+    "walk"
+   ]
+  },
+  {
+   "name": "models/Horror wale/tung/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 16365,
+   "sha256": "2ce4062c200a056a08652d1e42a019e0ee43ca4bf47b004d0b9b0130fd1ced23",
+   "cubes": 33,
+   "meshes": 0,
+   "clips": [
+    "idle",
+    "walk",
+    "attack"
+   ]
+  },
+  {
+   "name": "models/Horror wale/tung/tung.png",
+   "type": ".png",
+   "size": 3287,
+   "sha256": "90e9b41380b0d8d46b548a60942ab839c591ebd9a65aae23aa5ebe031f935058",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/Horror wale/tungsahur/animations/tungtungtungsahur.animation.json",
+   "type": ".animation.json",
+   "size": 12751,
+   "sha256": "954fe841d76a079bc4318afefe5581f5c6ff034b189e3d2ba30584606e65d90c"
+  },
+  {
+   "name": "models/Horror wale/tungsahur/skins/tungtungtungsahur.png",
+   "type": ".png",
+   "size": 1061,
+   "sha256": "00b6b84ffba62325e1f55d0d7288b02fad0f1d8eb640dbaa5a20f7865c4bdf02",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Horror wale/tungsahur/tungtungtungsahur.geo.json",
+   "type": ".geo.json",
+   "size": 2816,
+   "sha256": "c2a64c6399b104059e74f1ff237c748e1fb4206e33cb509fff76a157cecfa68c"
+  },
+  {
+   "name": "models/Horror wale/zwar_chaintrack_geckolib/animations/model.animation.json",
+   "type": ".animation.json",
+   "size": 20631,
+   "sha256": "13cb641ecddd42e363cad9dbc3f852ebf62c95c8d19adf8d3475346a3657c4c2"
+  },
+  {
+   "name": "models/Horror wale/zwar_chaintrack_geckolib/skins/zwar_chaintrack.png",
+   "type": ".png",
+   "size": 21647,
+   "sha256": "72b7c9d5ccae493eeea02b9451b7c958b43cdb3b0b6d64f6984c4438b293ced2",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/Horror wale/zwar_chaintrack_geckolib/ZWAR_Tank - chaintrack only - geckolib model.geo.json",
+   "type": ".geo.json",
+   "size": 270381,
+   "sha256": "9bf92ae0303c0740a4016b51442a1214b9e75b7878b71552a06d6dc3ae52091a"
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/license.txt",
+   "type": ".txt",
+   "size": 682,
+   "sha256": "3c526e31e2bcbb0ef950de010643e64b9beca4ccaac36f2a9630d6032ba75518"
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/scene.bin",
+   "type": ".bin",
+   "size": 3146736,
+   "sha256": "3009f84f0c634dfce8904b3e571913af8f19b70e734d4b5ad7a8ba7ec8aa70a9"
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/textures/Material_baseColor.png",
+   "type": ".png",
+   "size": 1929732,
+   "sha256": "859a56d32d19062ec6ae54fceee23d0196fc25403f62649b000a46a681a56f86",
+   "dimensions": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/textures/Material_emissive.jpeg",
+   "type": ".jpeg",
+   "size": 748895,
+   "sha256": "a06ad6b94270e6deec596f3fa4cb0a72141b37e13f4f79360ab2be320a4b78f5"
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/textures/Material_metallicRoughness.png",
+   "type": ".png",
+   "size": 2267508,
+   "sha256": "58e2898a163539c1f2e69c8ef176655d2b3896170ed80eaf698a26f6936d76f3",
+   "dimensions": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/textures/Material_normal.png",
+   "type": ".png",
+   "size": 7998671,
+   "sha256": "f6f8e59497335078b4f936da4c2ee2b1276493c163e04e586c4f1eee6ada6c48",
+   "dimensions": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/Untitled.mtl",
+   "type": ".mtl",
+   "size": 309,
+   "sha256": "b6418a1c4a50e1b42eac6aa2d68bdc9d9531af28d55972e4502fc03c8dd3b40e"
+  },
+  {
+   "name": "models/iphone wale/iphone_14_pro/Untitled.obj",
+   "type": ".obj",
+   "size": 7365525,
+   "sha256": "2c7e0cd71d9f36a1689a13013c8aab111b1385f48654500ed56f826fa4d06293"
+  },
+  {
+   "name": "models/Lucy/config.json",
+   "type": ".json",
+   "size": 26,
+   "sha256": "3dcdf746558723991dfe717b04e30c10b4a9c4995e14b072c1028b19108b1ac5"
+  },
+  {
+   "name": "models/Lucy/Lucy.bbs.json",
+   "type": ".bbs.json",
+   "size": 2366,
+   "sha256": "3f7ac1c48ed0e88b077c150d83e7c0164eb030c45ebcc1d6fdf4b0046b726684",
+   "cubes": 7,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/Lucy/Lucy.png",
+   "type": ".png",
+   "size": 701,
+   "sha256": "1cbc4be39a35a96001e100ed0f6c71ae597d04cce2ab32d4a2032b03123d1a5d",
+   "dimensions": [
+    32,
+    32
+   ]
+  },
+  {
+   "name": "models/Mahoraga Wheel/jagoraga.png",
+   "type": ".png",
+   "size": 135,
+   "sha256": "8335412efdeb303ad571e4dff3bd24fe39b47436a7126b4a3e19aac733df3834",
+   "dimensions": [
+    32,
+    32
+   ]
+  },
+  {
+   "name": "models/Mahoraga Wheel/mahoraga.bbmodel",
+   "type": ".bbmodel",
+   "size": 20545,
+   "sha256": "43be3c1f1b81ebe2f7cbcf135002d22eaf7daf18bf9303e1962ab48693b175e6",
+   "elements": 20
+  },
+  {
+   "name": "models/Mahoraga Wheel/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 25963,
+   "sha256": "7bde0923b5098851939dcaa2f319d913218168dd4a660a824e0024898759ffc6",
+   "cubes": 19,
+   "meshes": 1,
+   "clips": []
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204.zip",
+   "type": ".zip",
+   "size": 156875,
+   "sha256": "a624f02f86959c3783c910d004b6c6e605903a097cd72ee20a7b3bfa9e43811d"
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Keyboard/black_keyboard.png",
+   "type": ".png",
+   "size": 3997,
+   "sha256": "0a14d23b4a7afda32523e7d7ccdd61c5872fdbfce6e0845f82e5e456379c8720",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Keyboard/Keyboard.bbmodel",
+   "type": ".bbmodel",
+   "size": 66783,
+   "sha256": "1dd4cc0d76dde465dd311bb05d0c27a576576ce1b26d4279b7730f66cb82ab44",
+   "elements": 71
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Keyboard/Keyboard.bbs.json",
+   "type": ".bbs.json",
+   "size": 27276,
+   "sha256": "345b1edb88ff4e20d000c8b39d885926110e70467cd3964fb959cf7b4df2b451",
+   "cubes": 71,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Keyboard/rgn_keyboard.png",
+   "type": ".png",
+   "size": 12154,
+   "sha256": "3930d8fbd80eb0db5a414332383ba2226bca877cb99829d2a8852e994d403002",
+   "dimensions": [
+    256,
+    256
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/black_screen.png",
+   "type": ".png",
+   "size": 3525,
+   "sha256": "e83f9a58f0abd214ff937d809f977841895ada0f1938b1b7d5349fdd7685b25c",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/blue_screen.png",
+   "type": ".png",
+   "size": 3602,
+   "sha256": "a057b10df9dfbf8808a0b916020a1ea8a299c09f66a5113a5480dc867f341d07",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/custom.png",
+   "type": ".png",
+   "size": 3704,
+   "sha256": "e7c2b930350d4ee98a4a8257b0bec25027a9a02400f1c864bc60c8469956e8f4",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/google.png",
+   "type": ".png",
+   "size": 3942,
+   "sha256": "0f09d659628cd668bc486827f525b35babea6197c5f9870341dd1eeec62e72f6",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/green_screen.png",
+   "type": ".png",
+   "size": 3553,
+   "sha256": "480227a1d1bb47bb1193a6e66366963d8e439b60bbe49f9470943f4887f07783",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/homescreen.png",
+   "type": ".png",
+   "size": 4094,
+   "sha256": "92dc47b6b977cb4a809acba41d47ab771836755ecfec258b5cfe995e01e37e04",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/lockedscreen.png",
+   "type": ".png",
+   "size": 4116,
+   "sha256": "f94491f2248fd1faaa021f8b4ccf7e84d51962a9a074c669bcebbcddf2d9ad8d",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/Monitor.bbmodel",
+   "type": ".bbmodel",
+   "size": 21980,
+   "sha256": "51cde96f180a5a8e8147c54bc58d9fda3d6588bfb54dc5f6c63785e752e49299",
+   "elements": 15
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/Monitor.bbs.json",
+   "type": ".bbs.json",
+   "size": 6291,
+   "sha256": "602919255638946a22cced1b300b5f955889007eb57d6e9198dd8d82b2fd1514",
+   "cubes": 15,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/videogame.png",
+   "type": ".png",
+   "size": 4252,
+   "sha256": "5f22ac5b003cbb8ffbbe0ef2290c8a1b4f213c05885aece1de39df14ce40b149",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/weird_website.png",
+   "type": ".png",
+   "size": 4207,
+   "sha256": "1b2563c6dc61460273ca8e55c1b204bf3a2998bd90b7bda1a29c6ad1773c3dde",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Monitor/white_screen.png",
+   "type": ".png",
+   "size": 3399,
+   "sha256": "015a6852cc3e74eb6c8bcff3fa06c550ca0191bcb80b5bb86e43fc4a14e890f4",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Mouse/black.png",
+   "type": ".png",
+   "size": 2711,
+   "sha256": "247072a30fefed01cd44079ad9342f5fada8a14ac4adc0ca5a24e5ce8737f570",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Mouse/Mouse.bbmodel",
+   "type": ".bbmodel",
+   "size": 10886,
+   "sha256": "6a89723a4738078b16967024171e6e28ab0be885cb25001bba180985c5fbc7f0",
+   "elements": 6
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Mouse/Mouse.bbs.json",
+   "type": ".bbs.json",
+   "size": 2624,
+   "sha256": "0cc1330b73b6ceb2ad2153ce2eb298fbca1a9e485353f48c66806d3b3eab5a7e",
+   "cubes": 6,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/Mouse/speacial_mouse.png",
+   "type": ".png",
+   "size": 3236,
+   "sha256": "fd022f93f9a755c47d3808223e26fb3de5cc9c805e258e977559dd4ab89539fa",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/PC/black_off.png",
+   "type": ".png",
+   "size": 6710,
+   "sha256": "d540f2ff5e469a2946d4b0212026414ec434df589a1e060511cb78e4840b2aa0",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/PC/black_off_fan.png",
+   "type": ".png",
+   "size": 6708,
+   "sha256": "b8248e22e6360fa2ac679376d66fb5dc4c35e12f072474ebbe280330481cd73e",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/PC/black_on.png",
+   "type": ".png",
+   "size": 6709,
+   "sha256": "72d24fa14768c05d4a235b94ee8bb34e5e632dea5ecc6d44a0dd8165101be49c",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/PC/black_on_fan_off.png",
+   "type": ".png",
+   "size": 6708,
+   "sha256": "96b099fa5d2fd30ff3ec81e17bf97567aec51e5fb799b332becf2ccdb194d6f4",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/PC/pc.bbmodel",
+   "type": ".bbmodel",
+   "size": 39720,
+   "sha256": "1e97936d2b4d2b7f15ea3d061df2c4207957da37df085bd1efa4f7862c658070",
+   "elements": 43
+  },
+  {
+   "name": "models/MonitorKeyboardMousePcByW204/PC/pc.bbs.json",
+   "type": ".bbs.json",
+   "size": 16722,
+   "sha256": "327224fbf3dce714f843d5061103064b33ecf89ddcb04a71c53f49a848b20070",
+   "cubes": 43,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/New folder/model.animation.json",
+   "type": ".animation.json",
+   "size": 549,
+   "sha256": "867e7523cc518a5f2d16390ced9f39a5b1d9dbbc4bf1b5696225142563945218"
+  },
+  {
+   "name": "models/New folder/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 5699695,
+   "sha256": "f562f382a6337169cf3a470558b3761e93daf1edbda5dd3a438ce2f69f887984",
+   "cubes": 0,
+   "meshes": 5,
+   "clips": [
+    "idle"
+   ]
+  },
+  {
+   "name": "models/Nokia.zip",
+   "type": ".zip",
+   "size": 358075,
+   "sha256": "b3efd0ccaf7f194ec04ea7d9b4797805cdc22f71ceb60680d1d59ea4e9cea359"
+  },
+  {
+   "name": "models/Nokia/Material.001_baseColor.png",
+   "type": ".png",
+   "size": 357073,
+   "sha256": "79cda3772ab9fdecf9f842ad7f34a6cbce2a57df38f44a5d8dc178f93f873e58",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/Nokia/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 35314,
+   "sha256": "44199c0f51fb932713538c3b15e9de52bce7cb64c17b7b0af6fd76bc35ec71c8",
+   "cubes": 0,
+   "meshes": 1,
+   "clips": []
+  },
+  {
+   "name": "models/Nuke.zip",
+   "type": ".zip",
+   "size": 24780,
+   "sha256": "1920dc1eb2b88676363516f849628aae3b593d7693882a847f6e6e4d97b4a762"
+  },
+  {
+   "name": "models/Nuke/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 20140,
+   "sha256": "17a8c22541b0a7cf06520b3d66e8710d848d999749bd41ccddbc4dc6bd777b21",
+   "cubes": 46,
+   "meshes": 0,
+   "clips": [
+    "animation.sculk_zilla.nuke"
+   ]
+  },
+  {
+   "name": "models/Nuke/Nuke.png",
+   "type": ".png",
+   "size": 25125,
+   "sha256": "a68b80fbd1b9f9a97f81b14d89c460bdb3aa634f86b729f760572aac6061bfec",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/pc/Computer.zip",
+   "type": ".zip",
+   "size": 61550,
+   "sha256": "99f1b75b7daddeeda7d7cf538bf418a952d1b9b5b58665bb31c8c0fdaa08cff1"
+  },
+  {
+   "name": "models/pc/Computer/Keyboard/ComputertexBlack.png",
+   "type": ".png",
+   "size": 6740,
+   "sha256": "23f0b07204c468180af1e79c0c267132bcedc8a880b08150a66874743e0739ec",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Keyboard/ComputertexWhite.png",
+   "type": ".png",
+   "size": 6086,
+   "sha256": "c84fcd3e2ac14ab08c0d86809fa1726cc8b95f7e8fb95ab4740f527a8df27b97",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Keyboard/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 8136,
+   "sha256": "b6538c9531b9cd130ec1258228bb92ff80a0f289778a2e526ccd8aaebc2a792a",
+   "cubes": 0,
+   "meshes": 3,
+   "clips": []
+  },
+  {
+   "name": "models/pc/Computer/Mic/ComputertexBlack.png",
+   "type": ".png",
+   "size": 6740,
+   "sha256": "23f0b07204c468180af1e79c0c267132bcedc8a880b08150a66874743e0739ec",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Mic/ComputertexWhite.png",
+   "type": ".png",
+   "size": 6086,
+   "sha256": "c84fcd3e2ac14ab08c0d86809fa1726cc8b95f7e8fb95ab4740f527a8df27b97",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Mic/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 35363,
+   "sha256": "e48ae5b533884056b67749954c55a1fd091e3958fe58ab6a47f7032d8de02abe",
+   "cubes": 0,
+   "meshes": 13,
+   "clips": []
+  },
+  {
+   "name": "models/pc/Computer/Monitor/ComputertexBlack.png",
+   "type": ".png",
+   "size": 6740,
+   "sha256": "23f0b07204c468180af1e79c0c267132bcedc8a880b08150a66874743e0739ec",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Monitor/ComputertexWhite.png",
+   "type": ".png",
+   "size": 6086,
+   "sha256": "c84fcd3e2ac14ab08c0d86809fa1726cc8b95f7e8fb95ab4740f527a8df27b97",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Monitor/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 82114,
+   "sha256": "9ac6a763c2961ee6d62b5de893e6744b94eb8f43a2c98f0bef8fe00c6abe64e0",
+   "cubes": 0,
+   "meshes": 32,
+   "clips": []
+  },
+  {
+   "name": "models/pc/Computer/Mouse/ComputertexBlack.png",
+   "type": ".png",
+   "size": 6740,
+   "sha256": "23f0b07204c468180af1e79c0c267132bcedc8a880b08150a66874743e0739ec",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Mouse/ComputertexWhite.png",
+   "type": ".png",
+   "size": 6086,
+   "sha256": "c84fcd3e2ac14ab08c0d86809fa1726cc8b95f7e8fb95ab4740f527a8df27b97",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Computer/Mouse/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 11232,
+   "sha256": "4819011aa0da119b4159a6c8b4db2c8e8589a336e97d1b7f4e0db5f8021f08f2",
+   "cubes": 0,
+   "meshes": 4,
+   "clips": []
+  },
+  {
+   "name": "models/pc/Ergonomic Chair  by PoraMoya/Black.png",
+   "type": ".png",
+   "size": 5031,
+   "sha256": "5a9e9a8cd998ab81738c36aed85081c1e0703962b5880c5437deae4261b643e3",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Ergonomic Chair  by PoraMoya/Black_s.png",
+   "type": ".png",
+   "size": 1013,
+   "sha256": "3a60285e7945c20c2af47b58286411dfe0e788923a9cbdb4b7f809e9475222f4",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Ergonomic Chair  by PoraMoya/model.bbmodel",
+   "type": ".bbmodel",
+   "size": 66885,
+   "sha256": "753d16802f540da60c4c83fb304c98eef2e694f0c4a148b3706c624bdf386474",
+   "elements": 60
+  },
+  {
+   "name": "models/pc/Ergonomic Chair  by PoraMoya/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 21480,
+   "sha256": "320bf074d7b8a2aa589dfcac976a55d4ce61b8d8417d66db3ca866732d99df06",
+   "cubes": 60,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/pc/Ergonomic Chair  by PoraMoya/model.geo.json",
+   "type": ".geo.json",
+   "size": 30659,
+   "sha256": "b02643fd75fb2f3608b5da49eb2e696805a5e87e4253225c1d134114e74a4e6b"
+  },
+  {
+   "name": "models/pc/Ergonomic Chair  by PoraMoya/White.png",
+   "type": ".png",
+   "size": 5345,
+   "sha256": "0ce65f964862d8954c9b1a8adc250fc5722a946c8c78a929bb9e947ece33b95c",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Ergonomic Chair  by PoraMoya/White_s.png",
+   "type": ".png",
+   "size": 1013,
+   "sha256": "3a60285e7945c20c2af47b58286411dfe0e788923a9cbdb4b7f809e9475222f4",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Ergonomic Chair by PoraMoya.zip",
+   "type": ".zip",
+   "size": 48494,
+   "sha256": "1f3cfa6cd87aad7b1d5c0ae47d3766f18a9212240ac6c159377a3571c5a2a368"
+  },
+  {
+   "name": "models/pc/Evil Smile Pumpkin.zip",
+   "type": ".zip",
+   "size": 19750,
+   "sha256": "bf1fcd54d85531cc24dd19f429e9b77901e32739f1d90cdb76692130243510d4"
+  },
+  {
+   "name": "models/pc/Evil Smile Pumpkin/Evil Smile Pumpkin Glow.png",
+   "type": ".png",
+   "size": 1666,
+   "sha256": "3f56667967276a4e2123412cf574e9088da10e726ab2d66ce89736da9d1184f9",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Evil Smile Pumpkin/Evil Smile Pumpkin Glow_s.png",
+   "type": ".png",
+   "size": 455,
+   "sha256": "3f3cc6710e79e71f04d00267da4afa96b66f5fc09d9c9dab42a3efd12e08f272",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Evil Smile Pumpkin/Evil Smile Pumpkin.bbmodel",
+   "type": ".bbmodel",
+   "size": 27720,
+   "sha256": "b1d2efb9866eb86edc837c10a31ceee4f00ed5ebb47a8c577a7e521b33340863",
+   "elements": 7
+  },
+  {
+   "name": "models/pc/Evil Smile Pumpkin/Evil Smile Pumpkin.png",
+   "type": ".png",
+   "size": 1634,
+   "sha256": "f764e829e731e146d10e362affdfe5e0a5b8412d595ce4d8a4391044b13508f9",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/pc/Evil Smile Pumpkin/Evil Smile Pumpkin.zip",
+   "type": ".zip",
+   "size": 5365,
+   "sha256": "7441226f1ef4cf46e91167b4e609f900e1aa3efc07d7ec8543cf3f1800c9d0b4"
+  },
+  {
+   "name": "models/pc/Evil Smile Pumpkin/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 20730,
+   "sha256": "85fa02dc2cae7bcc9753f97c47808b353f77354d2dd2fb7227026b2fbb0383d2",
+   "cubes": 0,
+   "meshes": 7,
+   "clips": []
+  },
+  {
+   "name": "models/pc/Shocked Pumpkin.zip",
+   "type": ".zip",
+   "size": 3151,
+   "sha256": "5335042e82243980678bf7d45216413128afdb2e82b88190c9caa7553309fb97"
+  },
+  {
+   "name": "models/pc/Shocked Pumpkin/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 19941,
+   "sha256": "0996f6284f2896a9d72b2aa866d2d09889514fd224b6568f32bc26f6235146cb",
+   "cubes": 0,
+   "meshes": 7,
+   "clips": []
+  },
+  {
+   "name": "models/pc/Shocked Pumpkin/Shocked_Pumpkin.png",
+   "type": ".png",
+   "size": 1190,
+   "sha256": "7d61a5b7e8841b404b40d73518a2f9cc11ccc55cfe3629fca4ec36f8c43697d1",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/phones.zip",
+   "type": ".zip",
+   "size": 202106,
+   "sha256": "4cbc226713f8bee392f25bb36b8d31c0f3c98a66634e8a5f592c76d739a093a7"
+  },
+  {
+   "name": "models/phones/iphone/model.bbs.json",
+   "type": ".bbs.json",
+   "size": 19784,
+   "sha256": "210231d68920be0a3a4a887985cf8e608c2ab7e87dd62e164d4ca3e08331029f",
+   "cubes": 53,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/phones/iphone/stiched_texture.png",
+   "type": ".png",
+   "size": 195781,
+   "sha256": "e03851d36cbbce1af09452b0e8eaea8de0986c2cca3a24d224adf62ef5f19053",
+   "dimensions": [
+    600,
+    1200
+   ]
+  },
+  {
+   "name": "models/phones/phone/phone.bbs.json",
+   "type": ".bbs.json",
+   "size": 6021,
+   "sha256": "0379787ce9a0323059aebbd8fe340d06d8e7fd29c508163f797d996e65104aea",
+   "cubes": 13,
+   "meshes": 0,
+   "clips": []
+  },
+  {
+   "name": "models/phones/phone/skins/Light-Blue.png",
+   "type": ".png",
+   "size": 1062,
+   "sha256": "c40902a41a8c524312fc214acef71b816529c2adee63e1337b3a3846dd644baa",
+   "dimensions": [
+    86,
+    57
+   ]
+  },
+  {
+   "name": "models/phones/phone/skins/Titanium-Black.png",
+   "type": ".png",
+   "size": 875,
+   "sha256": "c4911be268e949ebc6017d2eb78101a0798de29cf0bcd7285b20849dba7235e3",
+   "dimensions": [
+    86,
+    57
+   ]
+  },
+  {
+   "name": "models/phones/phone/skins/Titanium-Gray.png",
+   "type": ".png",
+   "size": 782,
+   "sha256": "dccf6b048fc052b72ac4af1858b431e03837681641d532eb607ca13d3908daf1",
+   "dimensions": [
+    86,
+    57
+   ]
+  },
+  {
+   "name": "models/phones/phone/skins/Titanium-Gray-greenscreen.png",
+   "type": ".png",
+   "size": 778,
+   "sha256": "3896d41736f4e1962e6477631e0ba805f80cc3db1770dbad77ea8590f1ed612f",
+   "dimensions": [
+    86,
+    57
+   ]
+  },
+  {
+   "name": "models/player/eyes/0.0Gawme1rGG.png",
+   "type": ".png",
+   "size": 152,
+   "sha256": "6a81a275db4955a3da08f461378a8539e6b315ca178060e02ba46f9ccc8a3662",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/eyes/121Gawme1rGG.png",
+   "type": ".png",
+   "size": 183,
+   "sha256": "11c3f90a795d3dd02480d1c4a0ed85940a50024dcdbd193402bc767bfe089938",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/eyes/121Gawme1rGG.png.dat",
+   "type": ".dat",
+   "size": 253,
+   "sha256": "941e67eea3e20c627227c3fed81ee7c2ee74c7d74ba9f2908cda2f3f20377d12"
+  },
+  {
+   "name": "models/player/eyes/fionlally32.png",
+   "type": ".png",
+   "size": 288,
+   "sha256": "8f1ac623c8c14268ef84a64b1d525b6cd600b18eef726d7fce0b988c2b948d2e",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/eyes/Game1rGG.png",
+   "type": ".png",
+   "size": 172,
+   "sha256": "7e5bb04354f70dc302f1549eb765e55563eb2afc180aacd6957855597be42841",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/eyes/GamerGG.png",
+   "type": ".png",
+   "size": 172,
+   "sha256": "a49c768a401da0f4c0db90ba7f08ab959db5d31940fae51f2578b9036f858462",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/eyes/Gawme1rGG.png",
+   "type": ".png",
+   "size": 167,
+   "sha256": "509c1fb44146a87ded36b7e9366045ad23f9f7d8c9d9cad1bb69a2f5bc5e3d01",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/eyes/S_C.png",
+   "type": ".png",
+   "size": 28250,
+   "sha256": "b98c2d33eba1c91b4fd56f53bdb718b9b9b416aed78152d8ec8eecec35aa2d09",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/player/eyes/Smaze_Noob.png",
+   "type": ".png",
+   "size": 173,
+   "sha256": "210f4f74ce47f49536c9ff932429705eb090ef56fb2790b9bc88536dddb3c947",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/eyes/voidexeyt_1.png",
+   "type": ".png",
+   "size": 280,
+   "sha256": "4a5a4e2d956a8b7700f07b57c4babba592afbac4ac39f011d66c725a6c242a82",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/player/steve/1ea01a80ed2b8cb0.png",
+   "type": ".png",
+   "size": 12350,
+   "sha256": "3c5336137141be3103c657885a1c5bb937b98871f870831b726293025f77cf1f",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/2025_02_21_bob--infected-herobrine--23074631_1.png",
+   "type": ".png",
+   "size": 2620,
+   "sha256": "62c96e73dbef8c1309e3af4ea3f0f1581de3a6ff136130929c56841c64b0431a",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/2025_04_11_spider-man-2099-v4-23182445.png",
+   "type": ".png",
+   "size": 5455,
+   "sha256": "a1de04fa2b8acab342c869caf698871c6ba69397566c1f29f55bbd8c68d5feb9",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/2025_04_14_1k-likes-special---23193222.png",
+   "type": ".png",
+   "size": 2605,
+   "sha256": "4ebe05ec851c34a36e8f66b1cf67c65cac8706c1e8fec1e6adbf914a9d737576",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/2025_04_14_beautiful-skies----male-23191539.png",
+   "type": ".png",
+   "size": 1356,
+   "sha256": "6d790716604a386af9f1c6d1f68b481acd0d0f32cb706a66a84a33ef9322739b",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/2025_06_24_fuxion-skin-23356683.png",
+   "type": ".png",
+   "size": 1610,
+   "sha256": "a67c9b48c01155f3b2efbae919174e81009ab4c2d313e6bd69b4736205fe1e87",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/23030072.png",
+   "type": ".png",
+   "size": 1950,
+   "sha256": "6aab85dcc6e213bcc35b2adabd3a8b138ef73e2536b625b50906ac9308488e68",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/23216640.png",
+   "type": ".png",
+   "size": 245,
+   "sha256": "d6f6c90139368ee98966370d308dcaf2e77426ae1cae9d664702c0e8b65807e1",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/3c6a84757f9c2f84.png",
+   "type": ".png",
+   "size": 1079,
+   "sha256": "4577d163b44627f2949e37b48e5258ecc241e7ad89b85469631c688729c9d0c8",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/6e22f1d303c2569b.png",
+   "type": ".png",
+   "size": 3775,
+   "sha256": "a719acfc848527e7c29b010803ec4af4df1592b9e98c95ac6af459ce3d9e12c2",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/c0b5b9043ecb8514fdfe00547d1d31beb9c5abd7.png",
+   "type": ".png",
+   "size": 1445,
+   "sha256": "de2131d9e43e1bed8f43c12db240dde0b1116e46b50452f4d806f38c21a3315f",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/custom-skinmc_4.png",
+   "type": ".png",
+   "size": 1826,
+   "sha256": "a7c46e4bc95494ab2c99563a079fcd8a5caffac5475aa9c4cfcb5e67d7f8c78c",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/deadrealmr heavy.png",
+   "type": ".png",
+   "size": 3156,
+   "sha256": "dc3bdba9ab855d258f78333970ce47d2c3b9d2b98f1d6cfa9066819a347e2a7d",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/dfe7915bce3b6cf0.png",
+   "type": ".png",
+   "size": 3097,
+   "sha256": "3803d1b7b3947e287eb21d6bc588352b3dc5f930bded3f3caa7b16f33d627c1c",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/entity-303.png",
+   "type": ".png",
+   "size": 2438,
+   "sha256": "51b9f5283085bf69b046414f0d5baa91a71f62ec1894ae344835fef5ef4e5575",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/galaxy-man-.png",
+   "type": ".png",
+   "size": 4181,
+   "sha256": "06d33d8a5212d4807e997c4945347346c03f1b6b76f1191ada29db37364d7810",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Girl wale skin .png",
+   "type": ".png",
+   "size": 4055,
+   "sha256": "a55a99e4f58e2272a2f4365e8203cecaad80666a1ee2ea43b5ce795c60316cb2",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Girl wale skin .png.dat",
+   "type": ".dat",
+   "size": 3744,
+   "sha256": "418557f762bf411dafd2c59ce33e59ece36cc24b0e5dbe7921811e065a2e3ad4"
+  },
+  {
+   "name": "models/player/steve/grox.png",
+   "type": ".png",
+   "size": 5876,
+   "sha256": "c90ae38aa6b8c2b6317d0f90374bdfc98f429568063e654a8325a544bfc02386",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/herobrine.png",
+   "type": ".png",
+   "size": 2156,
+   "sha256": "c333c3b545631887bd7c4e602ecf85a6b6b24808d3d0af3d27e38a9c0fe41073",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Knight_Beast.png",
+   "type": ".png",
+   "size": 1831,
+   "sha256": "0a743ce4dde49a300c25604ca8359a27867069bae61b7a8907d7cd785eefc297",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Mac Finder.png",
+   "type": ".png",
+   "size": 3203,
+   "sha256": "846033aac820ec31f6329047ebf0121d42db4189a41964767d6b5dc244b4b4d4",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Mac FinderBigeyes.png",
+   "type": ".png",
+   "size": 2839,
+   "sha256": "aa017229d5d5bba751a6bc41f0f6da143607823f352d523b21c586c8da0377f6",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Mango with hoodie.png",
+   "type": ".png",
+   "size": 3304,
+   "sha256": "73d768ea9e4a6bfdc3a100c220d8e13142c96c8c5896c78c8281674123da03b8",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/mcore ki skin.png",
+   "type": ".png",
+   "size": 1059,
+   "sha256": "a8d72778fbed2c6e8294ba8476c785bf67608c7677f37bc0f3c50ad7e0577d9a",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/MrXeon.png",
+   "type": ".png",
+   "size": 3155,
+   "sha256": "e70fb782a03c7cc425138f0c721db3c67a2971205bbfaa46263d5589e9a1dfa0",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/ncrs_skin_20250922_0015.png",
+   "type": ".png",
+   "size": 2929,
+   "sha256": "51d5d4c0cbfd63114d857fdf908aca8c7682f7026b3982470948575b8dcebdcb",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/noeye.png",
+   "type": ".png",
+   "size": 2947,
+   "sha256": "49743a0c98b598dfaa068e1c1abe2b655220151bb10645df7036f5a056c1146e",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/noeyes0.0.png",
+   "type": ".png",
+   "size": 2947,
+   "sha256": "02bf7c7f0ca263eb6e1a32397931f882ce09b900f162609abb119defa92affa1",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Null.png",
+   "type": ".png",
+   "size": 3451,
+   "sha256": "237889956e5a32ba0f44241e6ff213d8a6264be3abdd8f3cb5624469608200f5",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/one punch.png",
+   "type": ".png",
+   "size": 3311,
+   "sha256": "1f710cffa3d05e1920cb762304aad031c6075f39ca45173be7e1eed65fe90cae",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/poor-steve.png",
+   "type": ".png",
+   "size": 2420,
+   "sha256": "8a8126684aafb91ff8b846e0704c2ce740cae9299e084da5c28caec044d4209c",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/post man.png",
+   "type": ".png",
+   "size": 2097,
+   "sha256": "5ef6758761e718430252776081c76ddbacff0588affa8f6df5509312b987977e",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/RealMrHeavy_.png",
+   "type": ".png",
+   "size": 2767,
+   "sha256": "d85fa173de574eb0c1ae76860dab496cdc5593443cef58e035d9d4358c98679a",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Rs_gaming..png",
+   "type": ".png",
+   "size": 3324,
+   "sha256": "43243ddd7fd1b306b145f36be6fae84c4098bc2c1cb379dc3fc8245230801533",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/skin.png",
+   "type": ".png",
+   "size": 1733,
+   "sha256": "5722a8f1db786661ce624c5b5a906558d89cc7731432feffb08c85a4e217ae27",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/skin_1.png",
+   "type": ".png",
+   "size": 1573,
+   "sha256": "94b64003aa91afe66b3d44d46c95b60d129e9db7e1da702d7419c2759a051f97",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Slappy_Gaming.png",
+   "type": ".png",
+   "size": 2882,
+   "sha256": "a120d5fafba6598bee1b62aaf5ec90c3adfd8e5b0c79f3589dd53fb674573b29",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Smaze_K_skin.png",
+   "type": ".png",
+   "size": 1447,
+   "sha256": "2ae75488ebd46b3accded9c82ecc09c598a548713dcd7f04681d740ebf59086c",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Smaze_no_eyes_.png",
+   "type": ".png",
+   "size": 1230,
+   "sha256": "9423a1d0844345094ba9e15e258f26809ace87080320bd7cd03ac3efb64f7871",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/SmazeKing.png",
+   "type": ".png",
+   "size": 4503,
+   "sha256": "66b401d5da3c0a524f0cf80549e350a6a27f02aeb153428511362cd86b9bd381",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Teddy Nakajima Skin.png",
+   "type": ".png",
+   "size": 2526,
+   "sha256": "96648a304a404bbc2a69c81b4684db8ea9b0ed54e0c99a6ce702649d550065ed",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/tlauncher_gamergg19.png",
+   "type": ".png",
+   "size": 4814,
+   "sha256": "9f6c7933e4b7ae208cfb76a3d749b64f209e0f3206ea2c0618fdef12637f0a65",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/Untitled design.png",
+   "type": ".png",
+   "size": 4693,
+   "sha256": "47f0af6861a84f243074dcf443479577bd8612d6cedca7030a342e877fdc263a",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/utazidnoeysfinally.png",
+   "type": ".png",
+   "size": 2111,
+   "sha256": "bed4f75b2725f8195058a3861f820518b23434632a0a629c561c1705eba63530",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/player/steve/zorss_skin1.png",
+   "type": ".png",
+   "size": 1174,
+   "sha256": "c0b3d212f7e6947b99af4cf08630cd40b85e1ebc01eb8587e6c941f5e5c974f8",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/roblox_dino.rar",
+   "type": ".rar",
+   "size": 379551,
+   "sha256": "d4d546ee62f47d963f5ec235804072ded810e6cfb499701a587df2a171ee057d"
+  },
+  {
+   "name": "models/roblox_dino/Handle1_diff.png",
+   "type": ".png",
+   "size": 337284,
+   "sha256": "888a47191c6d1e2fb43ef486028d84478876e160178ec50b5a62e1b812a856ec",
+   "dimensions": [
+    1024,
+    512
+   ]
+  },
+  {
+   "name": "models/roblox_dino/untitled.bobj",
+   "type": ".bobj",
+   "size": 514001,
+   "sha256": "69bc976d32da3d7f5fc1c57f66ead8d4727ad2e7b1649b8865f9885065355bd3"
+  },
+  {
+   "name": "models/showlight.zip",
+   "type": ".zip",
+   "size": 3759,
+   "sha256": "8768fffbd361f0e5fd30b53a7b6836e103d83c0b06d747a0bc4be1b460676f90"
+  },
+  {
+   "name": "models/showlight/beam.png",
+   "type": ".png",
+   "size": 424,
+   "sha256": "30ed9ef21fc83c39cc78e5b64049feba743a5a2959054fda4736ba0001d7b837",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/showlight/beam_s.png",
+   "type": ".png",
+   "size": 221,
+   "sha256": "f134e960df5bccb9dacf99995243c75a5f1ac4751c432fc3781c9e8b8d5c04f5",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/showlight/showlight.bbs.json",
+   "type": ".bbs.json",
+   "size": 43631,
+   "sha256": "a6494041edfbb36a95db19a9b561ded788962e3950ea1af59de9cf7426c11279",
+   "cubes": 0,
+   "meshes": 1,
+   "clips": []
+  },
+  {
+   "name": "models/TIE_avanger.bbmodel",
+   "type": ".bbmodel",
+   "size": 3521525,
+   "sha256": "9287156da9d07ae3aee917fddc701fdd364ea6cc17ccc2cb4f9e363f68cb7bdc",
+   "elements": 180
+  },
+  {
+   "name": "models/TIE_avanger.zip",
+   "type": ".zip",
+   "size": 2567519,
+   "sha256": "2a6613e4994ef8ca79aa1bf02ee2a8474af7194c648d742d6c45f36f1641392b"
+  },
+  {
+   "name": "models/Verity.rar",
+   "type": ".rar",
+   "size": 4692620,
+   "sha256": "2ad541e59507cde2d59352e33e294a38f836f39b88657ba86136495792416842"
+  },
+  {
+   "name": "models/VerityBall/config.json",
+   "type": ".json",
+   "size": 25,
+   "sha256": "5ab16ed03984584ae948726bbeee252f51a40e8d32470f6187c24d1020f3d53c",
+   "parse_warning": "Expecting property name enclosed in double quotes: line 3 column 1 (char 24)"
+  },
+  {
+   "name": "models/VerityBall/model.obj",
+   "type": ".obj",
+   "size": 548168,
+   "sha256": "268919c5382d85ef7a04efebbcbb6420a2f6049cc5c23e866b14e6f23eac16ce"
+  },
+  {
+   "name": "models/VerityBall/model.png",
+   "type": ".png",
+   "size": 20617,
+   "sha256": "ba7236d698bcd2026239ded34d9c93bec5a1f81be3b6ac9bcc1d13dbf629a894",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/default.png",
+   "type": ".png",
+   "size": 20617,
+   "sha256": "ba7236d698bcd2026239ded34d9c93bec5a1f81be3b6ac9bcc1d13dbf629a894",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/Gemini_Generated_Image_2ojp2b2ojp2b2ojp.png",
+   "type": ".png",
+   "size": 814542,
+   "sha256": "6c8dab4df4ed805d79365218be8ba4eecc0085646a286300b029c3e708e108ee",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/Gemini_Generated_Image_mhmh86mhmh86mhmh (1).png",
+   "type": ".png",
+   "size": 1226081,
+   "sha256": "80d2467a539df5b75441a4c91e86aa9f319d3bcaed2fa0df5ddf4db9d1fa845c",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/Gemini_Generated_Image_q7rc1pq7rc1pq7rc.png",
+   "type": ".png",
+   "size": 1631424,
+   "sha256": "d20e36c1695ddd8646611df2aeb4adf874208641871835ab188c78a2ac1158a0",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/blank.png",
+   "type": ".png",
+   "size": 6518,
+   "sha256": "62d05f6780dbffff626315c9ad43c6ec05df67a138b65fcd676e57b2acd898b8",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/bored_open.png",
+   "type": ".png",
+   "size": 14455,
+   "sha256": "fcff51dfaf7c4ce352cfdb5b8ce70c445fa613ae1698399aaf8fae4e3647f11e",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/bored_regular.png",
+   "type": ".png",
+   "size": 9476,
+   "sha256": "df5dd79e75a335d842e1010df635a6c01c1a9e1f57f2b96a78c1a073cb2de45a",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/creepysmile_open.png",
+   "type": ".png",
+   "size": 47817,
+   "sha256": "bf09e5d6034766176aa365069dd7554800cea42b2be2ea94b314499af0bd3546",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/creepysmile_regular.png",
+   "type": ".png",
+   "size": 44743,
+   "sha256": "d228074aa91bef75a8dbf24e691ea5a63bc0717cf8f904c8c14131e6ece2ace0",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/creepysmileBLUSHED_open.png",
+   "type": ".png",
+   "size": 71316,
+   "sha256": "7bc4809734fa9d355d8a81c96cfcde2c42f782b81777ad01ef134e2a4859880e",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/creepysmileBLUSHED_regular.png",
+   "type": ".png",
+   "size": 68437,
+   "sha256": "7aa23b2524f446eb71109ae3ab014bbe755e9217355dd057757524f7682e2c12",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/default_open.png",
+   "type": ".png",
+   "size": 10691,
+   "sha256": "259fb0c66d5e79d6c16c1d37b22d1efaf09742dae01a6b02c4d4e532319b9b13",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/default_regular.png",
+   "type": ".png",
+   "size": 9776,
+   "sha256": "791a6dce996f2a9d752a13a2a2ec6ba437176017a3376a5c3f30533c91b5a43a",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/dread_open.png",
+   "type": ".png",
+   "size": 14590,
+   "sha256": "5a6a5df009a977cf0ba19117251df60cd9ccdaf83cad4e707c4441d5afad2819",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/dread_open2.png",
+   "type": ".png",
+   "size": 14545,
+   "sha256": "3eabd69d68bfe1562905dce94012012a44f12be9d70dd3a47c3fadc87a228683",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/dread_regular.png",
+   "type": ".png",
+   "size": 15133,
+   "sha256": "9d59209fb7e10b4bf5811d08c8fde181daf51ac2fb95cfb13052a326a9483510",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/fakesmile_regular.png",
+   "type": ".png",
+   "size": 13624,
+   "sha256": "9d3a6851aca153a51ab90b0b892e733e1e595761bffefcaa5198f0c843de9b68",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/hurt_regular.png",
+   "type": ".png",
+   "size": 15835,
+   "sha256": "e1bd62565974f71d38224c36ebcfb36616438b4a4ddaf7a3b15332fa8309dde5",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/scary_open.png",
+   "type": ".png",
+   "size": 117152,
+   "sha256": "e80ca504f59111ecfe05ccc5b0f4677815fee0f2ac750fb2eb4e2befba0eeb40",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/scary_regular.png",
+   "type": ".png",
+   "size": 65563,
+   "sha256": "2f066492f81eeb1d8aad9b2107d24bcd8d8ba685dea620d19d7650f133049378",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/scaryBLUSHED_open.png",
+   "type": ".png",
+   "size": 125752,
+   "sha256": "bcf78b5ddee17e0b170a61415ff756c3a933ac97784f42e8ee60305ad5bdd7d3",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/scaryBLUSHED_regular.png",
+   "type": ".png",
+   "size": 83100,
+   "sha256": "497ee31f5dc4e79282355cc943b90d103e09b6079a00be0a3ed7c6aff5f34bae",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/scaryserious_open.png",
+   "type": ".png",
+   "size": 13830,
+   "sha256": "0e7230ea7e3bcbe4f9c91227115956b8b03bd0d000ee47945ab617a39f6a7e2b",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/original/scaryserious_regular.png",
+   "type": ".png",
+   "size": 14680,
+   "sha256": "ffc787ffa44a33d84fe498e82ec5c023d6845fcf99bc12bbb81f56d85c55dca9",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/Sphere1.png",
+   "type": ".png",
+   "size": 22147,
+   "sha256": "1d9428b4f70affebc215e286453639be8c163b4af435fd18fc63aed57a971313",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/blank_yellowish.png",
+   "type": ".png",
+   "size": 6518,
+   "sha256": "fd1e8eb03e06c2f27960586cca276afbaab60bfc9b484ef589c0adf6b5c331f2",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/bored_open_yellowish.png",
+   "type": ".png",
+   "size": 14748,
+   "sha256": "3b6658a14d4c8337011f495aa49eb771987e15adeeb574e08695eb6dbe1db555",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/bored_regular_yellowish.png",
+   "type": ".png",
+   "size": 9490,
+   "sha256": "8d3fd08a97c480307bea5af506cb41d2cf07b8680ee0af98a161c3370a813248",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/creepysmile_open_yellowish.png",
+   "type": ".png",
+   "size": 44790,
+   "sha256": "e9a9643bc6108ca2326c77b99d67fd110080531228c572a8031fbcd369eb41d4",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/creepysmile_regular_yellowish.png",
+   "type": ".png",
+   "size": 41655,
+   "sha256": "3315d3fa0ae515ea1868f8f6fdb80651f60ad78405206a25a6ad9cc25ceb370f",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/creepysmileBLUSHED_open_yellowish.png",
+   "type": ".png",
+   "size": 64754,
+   "sha256": "f517e4b2fc95dc018a561d9cae0ee756571ec78ab43bd4866a5204fccd19c022",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/creepysmileBLUSHED_regular_yellowish.png",
+   "type": ".png",
+   "size": 61750,
+   "sha256": "a03517e8147789e3ef355a0943a6fb5da69791fb2c35b84879038ee807dc9e67",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/default_open_yellowish.png",
+   "type": ".png",
+   "size": 21048,
+   "sha256": "9d3e466b9b37de29a409d5757f3bf168d7d2aea8e9cb9e5a7762c915e9e9a9f4",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/default_regular_yellowish.png",
+   "type": ".png",
+   "size": 19273,
+   "sha256": "10bfcd237801553ce3a4552733a771594de0db8802c28f8b570a07414dfce9d3",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/dread_open_yellowish.png",
+   "type": ".png",
+   "size": 14685,
+   "sha256": "65297028a0b99f1c6b5393d51cef49bdeacf2b87184a1909e24def1b4f01de86",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/dread_open2_yellowish.png",
+   "type": ".png",
+   "size": 14618,
+   "sha256": "2e2181a8e25c8891caffa316aacc5d873a894b140b5cc0f1b5c164ce0bd29321",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/dread_regular_yellowish.png",
+   "type": ".png",
+   "size": 15218,
+   "sha256": "90f052b4dda017119cbc80d5ae5f12366c4a051e1c735f1d4ab011cd278a6f59",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/fakesmile_regular_yellowish.png",
+   "type": ".png",
+   "size": 13697,
+   "sha256": "2d5dbd42b6f2899d9f0b284825c326953cd26a2609eb9a84b25407a35e8f73e8",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/hurt_regular_yellowish.png",
+   "type": ".png",
+   "size": 15949,
+   "sha256": "6b08324def44f80198501faa22ff2409ebc61ff96e1bcd553992591e446b2723",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/scary_open_yellowish.png",
+   "type": ".png",
+   "size": 97906,
+   "sha256": "01e6147013259ac90841bd2fa83be58579e736a94e157a07577c832865f9cd3a",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/scary_regular_yellowish.png",
+   "type": ".png",
+   "size": 60240,
+   "sha256": "2f12b7bb378be1b2d3e00386a5fc12558b3817c14e6358d0261a7a19996b5248",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/scaryBLUSHED_open_yellowish.png",
+   "type": ".png",
+   "size": 109493,
+   "sha256": "4e685b923486aea4f3337bd3d53a471026e225b445be4bffdb405df4c00b9896",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/scaryBLUSHED_regular_yellowish.png",
+   "type": ".png",
+   "size": 75663,
+   "sha256": "5ef2ca2a233768df561c4eaf4bb8f323336a9f47de231f4022c2940e6120a13f",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/scaryserious_open_yellowish.png",
+   "type": ".png",
+   "size": 14291,
+   "sha256": "f918f51b94d7e99b607141c3f45ffb9431702ec30ebefa44335b8af00e7b52db",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityBall/textures/yellowish/scaryserious_regular_yellowish.png",
+   "type": ".png",
+   "size": 15204,
+   "sha256": "d7067d4de7736bdfd19dbe361bca5961a60f984da9fe1f08600ae26b7774ad3b",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/VerityFullV2/model.bobj",
+   "type": ".bobj",
+   "size": 2517528,
+   "sha256": "39414139ddf79dc159a69dd56e7ec5aac1b31ba037ffc76f4ac6dcc1b536e6fc"
+  },
+  {
+   "name": "models/VerityFullV2/model.png",
+   "type": ".png",
+   "size": 2612515,
+   "sha256": "1a217b9f0d3d7d197bda8077a1e8348bf4edfa1b8f04d5be7dff4207582c2c40",
+   "dimensions": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "name": "models/Youtbers.rar",
+   "type": ".rar",
+   "size": 59546,
+   "sha256": "e97cfde0d67243499840457f9b9f1331d019bcabcd72cab8a240ed25e3278f38"
+  },
+  {
+   "name": "models/Youtbers/AaizG/aaiz.png",
+   "type": ".png",
+   "size": 3109,
+   "sha256": "7642f00b34f607485a08b778a6082f842202c0b0282bf646732d64d176d65a10",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/AaizG/eyes.png",
+   "type": ".png",
+   "size": 295,
+   "sha256": "5ae2a4b981152e8377db7a40d51f501214032315086cb8c1100278e9c55c1c03",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/AaizG/transformation/a.png",
+   "type": ".png",
+   "size": 3109,
+   "sha256": "7642f00b34f607485a08b778a6082f842202c0b0282bf646732d64d176d65a10",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/AaizG/transformation/a_s.png",
+   "type": ".png",
+   "size": 156,
+   "sha256": "58f2a77a249968c8863d9eef738e9b49178523af5d78f40424bd0e0e36df0eba",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/FangX/eyes.png",
+   "type": ".png",
+   "size": 297,
+   "sha256": "95184504b2017027f44ce00515d006d5a94ea86c4128a997a5b8dcd71d98f3bc",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/FangX/fang.png",
+   "type": ".png",
+   "size": 1807,
+   "sha256": "6463013f19fc9c275ac376d914b2de0a3df4f4615bc12fe185f71f87691eae09",
+   "dimensions": [
+    128,
+    128
+   ]
+  },
+  {
+   "name": "models/Youtbers/FangX/transformation/white.png",
+   "type": ".png",
+   "size": 298,
+   "sha256": "a320620a1e34fc342c6779a24a8b73bc5608221c4bfe9ab7c38ef891cd444adb",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/FangX/transformation/white_s.png",
+   "type": ".png",
+   "size": 299,
+   "sha256": "060b798620ef9510182efb45fa94e9ba841908d3106fb7c70be9db6a55f85442",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/Fuxion/eyes.png",
+   "type": ".png",
+   "size": 295,
+   "sha256": "5ae2a4b981152e8377db7a40d51f501214032315086cb8c1100278e9c55c1c03",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/Fuxion/fuxion.png",
+   "type": ".png",
+   "size": 946,
+   "sha256": "952f96c562858970bb426775d6d22115264f389cc73d5b48ce5474c94e128205",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/Fuxion/transformation/fux.png",
+   "type": ".png",
+   "size": 285,
+   "sha256": "17d3aa552510c46e6dfb39fbc106717bfd964f35d3763f87169693b558c4b852",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/Fuxion/transformation/fux_s.png",
+   "type": ".png",
+   "size": 284,
+   "sha256": "9d68ef171c511e7a07b477d8d4431af3241ff90c2a1d804e053157450563c9d4",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/LeoX/eyes.png",
+   "type": ".png",
+   "size": 295,
+   "sha256": "5ae2a4b981152e8377db7a40d51f501214032315086cb8c1100278e9c55c1c03",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/LeoX/leox.png",
+   "type": ".png",
+   "size": 1127,
+   "sha256": "37e458e7db3c984343db43133a72ab5259aa7e53fbde2524d34cc046887e039d",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/LeoX/transformation/ey.png",
+   "type": ".png",
+   "size": 1101,
+   "sha256": "b1782578bc3822ca89b47e850962974087750b6948f98ed7b8e3e3149efa7049",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/LeoX/transformation/ey_s.png",
+   "type": ".png",
+   "size": 971,
+   "sha256": "efb2c83ad4678cfa7bb11e0b758e95ca377bec87deec5c5655e008016fe0cf97",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/LeoX/transformation/no-Steve.png",
+   "type": ".png",
+   "size": 2649,
+   "sha256": "926217ae81681e4da4d6e0700386381d07dddcfc941c79f132c53c1cbb22076d",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/LeoX/transformation/traxs.png",
+   "type": ".png",
+   "size": 2649,
+   "sha256": "926217ae81681e4da4d6e0700386381d07dddcfc941c79f132c53c1cbb22076d",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/LeoX/transformation/traxs_s.png",
+   "type": ".png",
+   "size": 825,
+   "sha256": "9aba6c453bda8b5f5833f77b241c977d3b0a49b4e896d540b64b438196024158",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/lexion/lexeyes.png",
+   "type": ".png",
+   "size": 304,
+   "sha256": "e81f30600a2425e1e72dacbfaf96bc715b84b416ca6d2e98113da031bbd7c22c",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/lexion/lexion.png",
+   "type": ".png",
+   "size": 3015,
+   "sha256": "d3c02357ccbc675751aba7cf4fee568ea7b360c0407d29b4e3c223b758b68f9f",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/lexion/S, C.png",
+   "type": ".png",
+   "size": 28250,
+   "sha256": "b98c2d33eba1c91b4fd56f53bdb718b9b9b416aed78152d8ec8eecec35aa2d09",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "models/Youtbers/Lucky_studio/lucky_studio.png",
+   "type": ".png",
+   "size": 1663,
+   "sha256": "46e17c000cf6857559feef46c802652adc8ee755b08d386d6684bb22d6d7e91f",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/Lucky_studio/rs.e.png",
+   "type": ".png",
+   "size": 304,
+   "sha256": "0c7d7ef63d6c045ce6a175aed5ef7e313fa5c929fcf5eb6288e8f8d2aad08472",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/MaizG/Maizg.png",
+   "type": ".png",
+   "size": 2923,
+   "sha256": "6198110e6fdd70c9bafbeb90cbeee9d2578f4ed82a4e231c7bb49999031376f3",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/MaizG/maizgyt.png",
+   "type": ".png",
+   "size": 290,
+   "sha256": "1824fe92bb5858c041d142d95bc494cf7b7dcb41d417ee2bc190a3448b7b80cf",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/MaizG/maizgyt_s.png",
+   "type": ".png",
+   "size": 281,
+   "sha256": "ee5a7050fdcf06425b50c2d521d6a242f7e2ca179592435d4fc8ead4e86e0c7d",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/MaizG/transformation/maizgyt.png",
+   "type": ".png",
+   "size": 290,
+   "sha256": "1824fe92bb5858c041d142d95bc494cf7b7dcb41d417ee2bc190a3448b7b80cf",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/MaizG/transformation/maizgyt_s.png",
+   "type": ".png",
+   "size": 281,
+   "sha256": "ee5a7050fdcf06425b50c2d521d6a242f7e2ca179592435d4fc8ead4e86e0c7d",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/Yamiro/yamiro.png",
+   "type": ".png",
+   "size": 307,
+   "sha256": "b341c2b43c57d7273dd9bfe6cb5e3b8838c2777dcfe77f044675faa5764cab48",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/Yamiro/YamiroNoeye.png",
+   "type": ".png",
+   "size": 1268,
+   "sha256": "5bb38fc62926a12976e62ad526022a7b12d0646ce06eec1217969b642dc66e8a",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/Zetrix/eyes.png",
+   "type": ".png",
+   "size": 295,
+   "sha256": "c48b59f12e9662f1ea84afb8c7bf92aeee60907a8108a088008904aceb6bf517",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/Zetrix/sZetrix-AZ_Rig.png",
+   "type": ".png",
+   "size": 1195,
+   "sha256": "4d80cdf520f2d7b6d38248e8fb925005895791435568b715d62b0a2a3d27d80c",
+   "dimensions": [
+    64,
+    64
+   ]
+  },
+  {
+   "name": "models/Youtbers/Zetrix/transformation/Alpha.png",
+   "type": ".png",
+   "size": 295,
+   "sha256": "c48b59f12e9662f1ea84afb8c7bf92aeee60907a8108a088008904aceb6bf517",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "models/Youtbers/Zetrix/transformation/Alpha_s.png",
+   "type": ".png",
+   "size": 114,
+   "sha256": "689965c30af475364e5f3e128731b3a91aca9b26464a9e9ebbc086777d617631",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "particles/ai_particle_1774178246105.json",
+   "type": "particle JSON",
+   "size": 3190,
+   "sha256": "91e8748d0c5e2e4abe439edee20b5bfa8168a41c80e3da70a0e1a9d578f4e8fc",
+   "components": [
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:emitter_shape_sphere",
+    "minecraft:emitter_rate_steady",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_initial_spin",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:particle_appearance_lighting"
+   ],
+   "texture": "assets:textures/pixel.png"
+  },
+  {
+   "name": "particles/blood.json",
+   "type": "particle JSON",
+   "size": 3049,
+   "sha256": "e806a4f0af372910d5bb096db1d98d99b320e1abbc70c174f4efe058a637f88e",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_motion_collision",
+    "minecraft:emitter_rate_steady",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:emitter_shape_sphere",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_local_space",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_appearance_lighting",
+    "blockbuster:particle_collision_appearance",
+    "blockbuster:particle_collision_tinting"
+   ],
+   "texture": "b.a:particles/blood/blood.png"
+  },
+  {
+   "name": "particles/blood/blood.json",
+   "type": "particle JSON",
+   "size": 3049,
+   "sha256": "e806a4f0af372910d5bb096db1d98d99b320e1abbc70c174f4efe058a637f88e",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_motion_collision",
+    "minecraft:emitter_rate_steady",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:emitter_shape_sphere",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_local_space",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_appearance_lighting",
+    "blockbuster:particle_collision_appearance",
+    "blockbuster:particle_collision_tinting"
+   ],
+   "texture": "b.a:particles/blood/blood.png"
+  },
+  {
+   "name": "particles/blood/blood.png",
+   "type": ".png",
+   "size": 122,
+   "sha256": "620cc9cbc926418d5c64f9d8b592fc912abf9c1006885d61e2af0992cb447c16",
+   "dimensions": [
+    8,
+    8
+   ]
+  },
+  {
+   "name": "particles/blood/blood_blast.particle.json",
+   "type": "particle JSON",
+   "size": 1835,
+   "sha256": "70864399cd06399fdb7cf10bf40954ed19c8f770b8f427b777259c716d5c9bcb",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:emitter_shape_sphere",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_rate_instant",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_motion_collision",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:particle_appearance_lighting"
+   ],
+   "texture": "b.a:particles/blood/blood.png"
+  },
+  {
+   "name": "particles/blood/blood_down.json",
+   "type": "particle JSON",
+   "size": 3029,
+   "sha256": "cb7e929995efde6082b41f95aa3da7543c2211f396ae352642b0f646e5367a57",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_motion_collision",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:emitter_shape_sphere",
+    "minecraft:emitter_local_space",
+    "minecraft:emitter_rate_steady",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_appearance_lighting",
+    "blockbuster:particle_collision_appearance",
+    "blockbuster:particle_collision_tinting"
+   ],
+   "texture": "b.a:particles/blood/blood.png"
+  },
+  {
+   "name": "particles/dust.particle.json",
+   "type": "particle JSON",
+   "size": 2243,
+   "sha256": "e8d4dcb746a57566dcb8cf6074496a789614d51a2cb381423e0f8af32d68639c",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_shape_disc",
+    "minecraft:emitter_rate_instant",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_initial_spin",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:emitter_local_space"
+   ],
+   "texture": "b.a:particles/dust_splash/dust.png"
+  },
+  {
+   "name": "particles/dust.png",
+   "type": ".png",
+   "size": 530,
+   "sha256": "86a87ea8e6dbc881a7d08d439645aba75a534d3802a293ed4cf50cd1e4721237",
+   "dimensions": [
+    16,
+    128
+   ]
+  },
+  {
+   "name": "particles/dust_splash/dust.particle.json",
+   "type": "particle JSON",
+   "size": 2243,
+   "sha256": "e8d4dcb746a57566dcb8cf6074496a789614d51a2cb381423e0f8af32d68639c",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_shape_disc",
+    "minecraft:emitter_rate_instant",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:particle_initial_spin",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:emitter_local_space"
+   ],
+   "texture": "b.a:particles/dust_splash/dust.png"
+  },
+  {
+   "name": "particles/dust_splash/dust.png",
+   "type": ".png",
+   "size": 530,
+   "sha256": "86a87ea8e6dbc881a7d08d439645aba75a534d3802a293ed4cf50cd1e4721237",
+   "dimensions": [
+    16,
+    128
+   ]
+  },
+  {
+   "name": "particles/electric.png",
+   "type": ".png",
+   "size": 1444,
+   "sha256": "e67da6c313a0c4bdaa45003c62b3bae079c4a78377fc9b06c312a013d11dc213",
+   "dimensions": [
+    64,
+    128
+   ]
+  },
+  {
+   "name": "particles/eletric.particle.json",
+   "type": "particle JSON",
+   "size": 1696,
+   "sha256": "538d881fd3324d5cbae8901b044d213475c9d12c1f80f10e41de8f3378e95a64",
+   "components": [
+    "minecraft:emitter_local_space",
+    "minecraft:emitter_rate_instant",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_shape_disc",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_spin",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_appearance_tinting"
+   ],
+   "texture": "assets:particles/electric/electric.png"
+  },
+  {
+   "name": "particles/gemini-code-1777818256966.json",
+   "type": "particle JSON",
+   "size": 2174,
+   "sha256": "06973c9107b51693b96ce76efeaa17418a18f63cf352cf183dee882179db2673",
+   "components": [
+    "minecraft:emitter_rate_steady",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_shape_box",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_appearance_tinting"
+   ],
+   "texture": "textures/particle/particles"
+  },
+  {
+   "name": "particles/gemini-code-1777998661779.json",
+   "type": "particle JSON",
+   "size": 2469,
+   "sha256": "c4c21d768e87f104a5f6629ef0df53cf44ea46d97d7f3666db83ad88bccbfd99",
+   "components": [
+    "minecraft:emitter_rate_steady",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_shape_point",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:particle_motion_parametric"
+   ],
+   "texture": "textures/particle/particles"
+  },
+  {
+   "name": "particles/new_improved_blue_particle/.trashed-1779600603-green.png",
+   "type": ".png",
+   "size": 5962,
+   "sha256": "18484d353c1fe1e12bb2f563714128c8c3df63d80fb7b4c7a484fbffde3b756d",
+   "dimensions": [
+    512,
+    32
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/.trashed-1779600683-IMG_20260424_105953.png.jpg",
+   "type": ".jpg",
+   "size": 547401,
+   "sha256": "bb21334c3c9d8d274697dfd50d0b414521074cb17f049819ee4c627dc0cf2a3e"
+  },
+  {
+   "name": "particles/new_improved_blue_particle/.trashed-1779601267-yellow.png",
+   "type": ".png",
+   "size": 4790,
+   "sha256": "71c80ad9e2352931b2e83149d787980d9b640e11015492a2c50e2d8d8cdeeaeb",
+   "dimensions": [
+    512,
+    32
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/.trashed-1779601318-red.png",
+   "type": ".png",
+   "size": 5653,
+   "sha256": "f2a5cf06a0650c1c38c2798c3ad1ffd4e49c27e12061d1abb5956a07d9dcf20b",
+   "dimensions": [
+    512,
+    32
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/.trashed-1779601355-orange.png",
+   "type": ".png",
+   "size": 5481,
+   "sha256": "506a9a82dc0e7d9ba80a2a4d7d523462628b2b4248c1be02a4a518230ec94aa1",
+   "dimensions": [
+    512,
+    32
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/.trashed-1779601428-purple.png",
+   "type": ".png",
+   "size": 6004,
+   "sha256": "6df68eb9c5eefa4bd52798d9e1b909a76b0993981d934417f88059e6e3fe63dc",
+   "dimensions": [
+    512,
+    32
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/black.png",
+   "type": ".png",
+   "size": 448183,
+   "sha256": "8d09d1806780b7ed828ddbdd12449f277dec99f9b32571cdc3ae1a2e43dd3531",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/blue.png",
+   "type": ".png",
+   "size": 619034,
+   "sha256": "8e884f18c0430541354a1cfdced5021789b73b15096819c57f488af2963d9507",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/blue_particle.particle.json",
+   "type": "particle JSON",
+   "size": 1166,
+   "sha256": "06ca863561593b869ff77746fff623825835ee0f6b5689717530a57cb28203ed",
+   "components": [
+    "minecraft:emitter_rate_steady",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_shape_disc",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_billboard"
+   ],
+   "texture": "b.a:particles/new_improved_blue_particle/blue.png"
+  },
+  {
+   "name": "particles/new_improved_blue_particle/dark_purple.png",
+   "type": ".png",
+   "size": 1213180,
+   "sha256": "4e79e17365f4790f521047fdf1d91879e838ca36e3717f2f232da89cc202ab98",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/green.png",
+   "type": ".png",
+   "size": 474270,
+   "sha256": "5adf249f759257afdfd6705bdaac4c927c78af708ac2ffc72784556f6bce9d57",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/orange.png",
+   "type": ".png",
+   "size": 1171038,
+   "sha256": "7064f1a2bba5fe8540bd73f41853e16800305e20bfe144236db786249dd350c3",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/red.png",
+   "type": ".png",
+   "size": 1115954,
+   "sha256": "bda79aa0a567dfbaec3cedf727f3125362f851113238bb995b64f7c2fff42cb9",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/white.png",
+   "type": ".png",
+   "size": 451852,
+   "sha256": "64800cf9f1d26ce0960bbe0e9bc0b2ffcacaf10a50debd4358fddfdf1ee83a52",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/new_improved_blue_particle/yellow.png",
+   "type": ".png",
+   "size": 1157338,
+   "sha256": "34053b448786351ae86cb8a3e4cc5b89d2f8150ed1598c98c0105c6e590576d5",
+   "dimensions": [
+    8192,
+    512
+   ]
+  },
+  {
+   "name": "particles/pressure_surge.png",
+   "type": ".png",
+   "size": 77595,
+   "sha256": "6484f1b17a3b2b281346a4c339add35cbb487ac7c47cbc2a588b03c0e9caedb0",
+   "dimensions": [
+    500,
+    1000
+   ]
+  },
+  {
+   "name": "particles/pressure_surge1.particle.json",
+   "type": "particle JSON",
+   "size": 1383,
+   "sha256": "e694ea8caaddb3c24ea8863307640956a0a1915104edf3b5950c8ce8d378b54e",
+   "components": [
+    "minecraft:emitter_rate_steady",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_shape_disc",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_appearance_tinting"
+   ],
+   "texture": "b.a:particles/pressure_surge/pressure_surge.png"
+  },
+  {
+   "name": "particles/shanks_particle15.particle.json",
+   "type": "particle JSON",
+   "size": 1074,
+   "sha256": "648648b255bb4ac4023dea1cf2551fcb18c364905526a8ab99f6fbdd5085a8ac",
+   "components": [
+    "minecraft:emitter_rate_steady",
+    "minecraft:emitter_lifetime_once",
+    "minecraft:emitter_shape_point",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_billboard"
+   ],
+   "texture": "b.a:particles/shanks_particle15/shanks_particle15.png"
+  },
+  {
+   "name": "particles/tornato.json",
+   "type": "particle JSON",
+   "size": 2717,
+   "sha256": "d16ac7083e429e073c35da01f288dcabcc30d35437d22e2186b0e5d67165afe2",
+   "components": [
+    "minecraft:emitter_rate_steady",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_shape_point",
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:particle_appearance_tinting",
+    "minecraft:particle_motion_parametric",
+    "minecraft:particle_initial_spin"
+   ],
+   "texture": "textures/particle/particles"
+  },
+  {
+   "name": "particles/transform.png",
+   "type": ".png",
+   "size": 2156,
+   "sha256": "cb615e2dbf2b2e4e63b9ca6c09615a3d9516db8825c5e02eb87320b949b3de86",
+   "dimensions": [
+    16,
+    512
+   ]
+  },
+  {
+   "name": "particles/transformation.particle.json",
+   "type": "particle JSON",
+   "size": 2213,
+   "sha256": "414cb3f65c65f44f4cb28bf391efcaa531d6d9196b19e5d1210761218f913a61",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:emitter_rate_steady",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_shape_disc",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_local_space",
+    "minecraft:particle_initial_spin",
+    "minecraft:particle_appearance_lighting"
+   ],
+   "texture": "assets:particles/transformation/transform.png"
+  },
+  {
+   "name": "particles/Transformation/transform.png",
+   "type": ".png",
+   "size": 2156,
+   "sha256": "cb615e2dbf2b2e4e63b9ca6c09615a3d9516db8825c5e02eb87320b949b3de86",
+   "dimensions": [
+    16,
+    512
+   ]
+  },
+  {
+   "name": "particles/Transformation/transformation.particle.json",
+   "type": "particle JSON",
+   "size": 2213,
+   "sha256": "414cb3f65c65f44f4cb28bf391efcaa531d6d9196b19e5d1210761218f913a61",
+   "components": [
+    "minecraft:particle_lifetime_expression",
+    "minecraft:particle_initial_speed",
+    "minecraft:particle_appearance_billboard",
+    "minecraft:emitter_rate_steady",
+    "minecraft:particle_motion_dynamic",
+    "minecraft:emitter_shape_disc",
+    "minecraft:emitter_lifetime_looping",
+    "minecraft:emitter_local_space",
+    "minecraft:particle_initial_spin",
+    "minecraft:particle_appearance_lighting"
+   ],
+   "texture": "assets:particles/transformation/transform.png"
+  },
+  {
+   "name": "textures/1alpha_dogs.png",
+   "type": ".png",
+   "size": 4743,
+   "sha256": "0cea9c735350953e7d6c9a78e2ab28af7785264f1615a52c3ec068294b99e3e6",
+   "dimensions": [
+    1001,
+    908
+   ]
+  },
+  {
+   "name": "textures/1cursed_energy.png",
+   "type": ".png",
+   "size": 8265,
+   "sha256": "6b7a0e0dd5935153421c2a243d174af034b3788daee803c6c24072729868ee92",
+   "dimensions": [
+    50,
+    450
+   ]
+  },
+  {
+   "name": "textures/alpha_dogs_s.png",
+   "type": ".png",
+   "size": 4743,
+   "sha256": "f15e5ff002cdf32948849fe028ecf913632fc38d4184173dc781f8376295f767",
+   "dimensions": [
+    1001,
+    908
+   ]
+  },
+  {
+   "name": "textures/BigEye.png",
+   "type": ".png",
+   "size": 109,
+   "sha256": "0d83c044c11321faa9b9ee115af351b4a32593ada28206b88fb5a8414ef7783b",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "textures/BigEye.png.dat",
+   "type": ".dat",
+   "size": 194,
+   "sha256": "1d8af15a42bada2594ac4c918ec9e1fc589e84fe5d036275bf5b5d9555ab1b52"
+  },
+  {
+   "name": "textures/Black.png",
+   "type": ".png",
+   "size": 81,
+   "sha256": "aef44ad83ab5b15b385eb4c9c011783721a70dee99b61b31521553047efb3b86",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "textures/Black.png.dat",
+   "type": ".dat",
+   "size": 164,
+   "sha256": "e3cb70ca9a6a9cb359979b0527b97a433779e98ebb9b72ae878c27fa12b0448c"
+  },
+  {
+   "name": "textures/Blood-Download-PNG.png",
+   "type": ".png",
+   "size": 244163,
+   "sha256": "93e2fae283547b1c7c80372c0c058c9aac09dc36c3501d3a4defde1693be8e01",
+   "dimensions": [
+    1854,
+    2255
+   ]
+  },
+  {
+   "name": "textures/crack-3.png",
+   "type": ".png",
+   "size": 121740,
+   "sha256": "84b93e67552d771ab0d8c8bbc774bfeaab0929e1df98767b0222b9dca2b915c1",
+   "dimensions": [
+    2000,
+    1730
+   ]
+  },
+  {
+   "name": "textures/error.png",
+   "type": ".png",
+   "size": 88,
+   "sha256": "c72fc53cca2a6a70f933c5eea1cbac8141c22d2703e1f0ccaea06799097b6662",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "textures/error.png.dat",
+   "type": ".dat",
+   "size": 172,
+   "sha256": "dcdbbc4163b25b3acd841c5e26a808336e953bdc6254fa8933f7e569c84164ff"
+  },
+  {
+   "name": "textures/IMG_20260303_213042.png",
+   "type": ".png",
+   "size": 82942,
+   "sha256": "6397afc85252390be95967fdb5a79928e93a9a5d1159e46c88098780c371c592",
+   "dimensions": [
+    508,
+    424
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/.trashed-1777974270-1000246637-removebg-preview.png",
+   "type": ".png",
+   "size": 110845,
+   "sha256": "9f406c03bd528245ceb39ad21b22ad772a44a8bdcd811b8eccb383f9afd25233",
+   "dimensions": [
+    360,
+    360
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 1.png",
+   "type": ".png",
+   "size": 2732164,
+   "sha256": "12a621d51a4780f3651f833b097a539597da5c3c20a685e06d85343482c2b9cd",
+   "dimensions": [
+    3000,
+    3000
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 10.png",
+   "type": ".png",
+   "size": 572114,
+   "sha256": "4665d76f8a4ec475e9165ab71cb59d7b905fac39f646eb3762a1db57e984bc30",
+   "dimensions": [
+    600,
+    600
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 11.png",
+   "type": ".png",
+   "size": 8437483,
+   "sha256": "3af648435bd674d9f3d7ed87cf0b69aad0f7ea526fcce65051c7e2ce5a0642d4",
+   "dimensions": [
+    3848,
+    3556
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 12.png",
+   "type": ".png",
+   "size": 205490,
+   "sha256": "695eb647f84903acea949878dff788e526da183d6f7334d1da20003fb8027067",
+   "dimensions": [
+    360,
+    360
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 13.png",
+   "type": ".png",
+   "size": 180437,
+   "sha256": "accc15efcb9488698d861f0e1b71054d3abb6757a9b194cb874f227b01180db9",
+   "dimensions": [
+    360,
+    360
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 14.png",
+   "type": ".png",
+   "size": 1058649,
+   "sha256": "ef70f252f3a34f8a182a72125bf38ef45411b62f5ad817c0d0991a7a359aa822",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 15.png",
+   "type": ".png",
+   "size": 440273,
+   "sha256": "10baa5513dbaebfcd736a46feb66ffac015a0cbc7ab495b8f9729132ba39bec5",
+   "dimensions": [
+    1017,
+    911
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 16.png",
+   "type": ".png",
+   "size": 180999,
+   "sha256": "b629f64b293f1243b5036a7cf45d1024dfc37a3d81b065037c70b558a0ebe5b1",
+   "dimensions": [
+    800,
+    800
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 2.png",
+   "type": ".png",
+   "size": 273004,
+   "sha256": "f07886267ff499d879a79fdfe6854a3528a5d462dec5f0a795aa83f7a776766a",
+   "dimensions": [
+    500,
+    500
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 3.png",
+   "type": ".png",
+   "size": 1106044,
+   "sha256": "dc1ee6e0aebd2c0d9996c4a96a857c214c57d9d0f04db519b7bd0cecde87c3a1",
+   "dimensions": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 4.png",
+   "type": ".png",
+   "size": 64384,
+   "sha256": "72e9baf571fdc180a682340d74ffad80977c26da2b642c8bbbc72b142425d6cc",
+   "dimensions": [
+    360,
+    360
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 5.png",
+   "type": ".png",
+   "size": 969979,
+   "sha256": "2ae973a597db4be65b1ed77ee371f38af0db2301a5811513e2509cdd5f086a98",
+   "dimensions": [
+    900,
+    913
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 6.png",
+   "type": ".png",
+   "size": 2613951,
+   "sha256": "c9ad21c9b7fcf608658ff3815250ebfe7dcf5bcff2699271c7992285e9ca29f6",
+   "dimensions": [
+    2500,
+    2500
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 7.png",
+   "type": ".png",
+   "size": 218308,
+   "sha256": "3c5dd8a5bfe419ef7882390fb5d3a8d6f5c500d2d00cf4d287ee0882f2917308",
+   "dimensions": [
+    600,
+    600
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 8.png",
+   "type": ".png",
+   "size": 1960832,
+   "sha256": "9e767120d2ff334c01ef20b8805c0f05a91d49f5cd95bdfdb9729386c5cb497f",
+   "dimensions": [
+    2500,
+    2500
+   ]
+  },
+  {
+   "name": "textures/PORTALS ULTIMATE PNGS/PORTAL 9.png",
+   "type": ".png",
+   "size": 1220862,
+   "sha256": "38498d4916b7043da5221d3fb36d4762ff11f0f1b3507ed67efb2145ce908fa4",
+   "dimensions": [
+    828,
+    743
+   ]
+  },
+  {
+   "name": "textures/Qmark.png",
+   "type": ".png",
+   "size": 88,
+   "sha256": "0f9b713374af4c09d4a5d185b148c3529b33fd8596fbefe992747883970656bb",
+   "dimensions": [
+    16,
+    16
+   ]
+  },
+  {
+   "name": "textures/shanks_particle15.png",
+   "type": ".png",
+   "size": 273940,
+   "sha256": "f03c5a83ce5aa9c88c82c36723d0924050b48fe809640302a29bb8beb7754c87",
+   "dimensions": [
+    2560,
+    426
+   ]
+  },
+  {
+   "name": "textures/Smlie.png",
+   "type": ".png",
+   "size": 90,
+   "sha256": "29c155106b4e4fad7b35153d7dd777c66607d13fa0c33a1bd73ddd5bb303b42d",
+   "dimensions": [
+    16,
+    16
+   ]
+  }
+ ]
+}

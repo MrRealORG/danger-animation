@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Compiled native renderer (built from world.cpp on first run)
+*.so
+*.o
+
+# Render output and assembled builds
+output/
+build/
+*.tmp
+
+# Local inputs and secrets
+.env
+.env.*
+reference.png
+render.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+__MACOSX/
+.vscode/
+.idea/

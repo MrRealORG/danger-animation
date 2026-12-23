@@ -1,0 +1,16 @@
+{
+  "renderer": "cycles",
+  "pack": "packs/Fidelity-104.zip",
+  "cycles": {
+    "samples": 24,
+    "radius": 36,
+    "exposure": 0.45,
+    "fstop": 0.77,
+    "sky": [0.28, 0.55, 1.0],
+    "sun": [-6.9, 8, -4.85],
+    "sunPower": 6.0,
+    "rimPower": 480,
+    "fillPower": 290,
+    "glow": 0.52
+  }
+}

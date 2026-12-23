@@ -1,0 +1,20 @@
+{
+  "models/AaizG/eyes.png": "red-eyes.png",
+  "models/Youtbers/MaizG/maizgyt.png": "blue-eyes.png",
+  "textures/Smlie.png": "smile.png",
+  "textures/crack-3.png": "crack.png",
+  "textures/Blood-Download-PNG.png": "damage.png",
+  "models/Eye/Eye.bbs.json": "eyes.bbs.json",
+  "models/Eye/Eye.png": "eyes.png",
+  "particles/dust.png": "dust.png",
+  "particles/dust.particle.json": "dust.particle.json",
+  "particles/eletric.particle.json": "electric.particle.json",
+  "particles/electric.png": "electric.png",
+  "particles/blood/blood.png": "blood.png",
+  "particles/blood/blood_blast.particle.json": "blood.particle.json",
+  "particles/transformation.particle.json": "transformation.particle.json",
+  "particles/transform.png": "transform.png",
+  "models/player/steve/2025_06_24_fuxion-skin-23356683.png": "fuxion.png",
+  "models/Horror wale/Door/model.bbs.json": "door.bbs.json",
+  "models/Horror wale/Door/spruce.png": "spruce.png"
+}

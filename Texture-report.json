@@ -1,0 +1,144 @@
+{
+  "pack": "/workspace/Danger-Animation-v0.2/packs/Fidelity-104.zip",
+  "metadata": {
+    "title": "Pixel Perfection Fidelity vR2.1-104",
+    "source": "https://modrinth.com/resourcepack/pixel-perfection-fidelity/version/PKfbrv5x",
+    "originalSha512": "d3b82d7d74210edb3c8143607c42da5e0347cdfdcdf0174f614ea08a58186aad34204a7675c026ce9dbe939990212ce8985338ca9ad49c8873619a4b2f3dc5b0",
+    "java": [
+      "26.4",
+      "26.4.1"
+    ],
+    "license": "CC BY-SA 4.0",
+    "min_format": 104,
+    "max_format": 104,
+    "blockFiles": 1692
+  },
+  "missing": [],
+  "tiles": {
+    "birch_log": {
+      "sha256": "b61920408f677105b5ecb439e63b913513d32eebfc5898e5954dd3d10cbea780",
+      "width": 16,
+      "height": 16
+    },
+    "birch_log_top": {
+      "sha256": "f5bbf6e3760d40e6095f55f8384a7f08bc752045c88c1f6f5525474cc68ef3c9",
+      "width": 16,
+      "height": 16
+    },
+    "bricks": {
+      "sha256": "ba1c2de72ce75dd4008d666874667f3eebf2e87d2e5b7fe7ad6fd054edb58890",
+      "width": 16,
+      "height": 16
+    },
+    "dandelion": {
+      "sha256": "8c1acfd51d8bb5eaed3641128603b06be75e0ec8ba8fa06560053cc84bd949a1",
+      "width": 16,
+      "height": 16
+    },
+    "dirt": {
+      "sha256": "a6ed9810470616c8295a489e531aa3cdc2b5696275cf59a11a2ac6d156a5e9d7",
+      "width": 16,
+      "height": 16
+    },
+    "dirt_path_side": {
+      "sha256": "679cf41f4ae57e334edc9eefcddf7e9d92791c3e03b94528114e0d80207d3de9",
+      "width": 16,
+      "height": 16
+    },
+    "dirt_path_top": {
+      "sha256": "54120c244746d4756aa1ec56bba1eebe4b97c63167d9f4716d6a2fcc362e6405",
+      "width": 16,
+      "height": 16
+    },
+    "glass": {
+      "sha256": "0e0b27f4f4f74f8cc02861477dbfe0c950b84971fc09fdfc312b9a2b1ea80050",
+      "width": 16,
+      "height": 16
+    },
+    "glowstone": {
+      "sha256": "f84cd30e7ee2177dc5eee51fe4f2401a263ba9bdc7c6fae25208c836475f8fb4",
+      "width": 16,
+      "height": 16
+    },
+    "grass_block_side": {
+      "sha256": "8dfda162a84a1f7d121c0c76a28b5b1d4d482674e4f0d81b6974154fb6f2dea1",
+      "width": 16,
+      "height": 16
+    },
+    "grass_block_side_overlay": {
+      "sha256": "2eee9f84c5f4d8475898c460238ac1b939d50fc069a722ec7b72216d3f904cb7",
+      "width": 16,
+      "height": 16
+    },
+    "grass_block_top": {
+      "sha256": "15aefda91047d4558c2585bc11758a63ca4971ba4e665a89b5ccaebc6b9987d4",
+      "width": 16,
+      "height": 16
+    },
+    "oak_leaves": {
+      "sha256": "321e286ade0639ec51f8190c4c824f6dddd65ed625094913af1dfe77e0055a25",
+      "width": 16,
+      "height": 16
+    },
+    "oak_log": {
+      "sha256": "b36ebe1581065c5a4cb39f86bf18928dce97c9330a49f17916c2dd5b2707f3ba",
+      "width": 16,
+      "height": 16
+    },
+    "oak_log_top": {
+      "sha256": "331387d3fd9fcffbb7c8bffc86896ccab14dea2fc764d6e9d7e1b4767e3ad83e",
+      "width": 16,
+      "height": 16
+    },
+    "oak_planks": {
+      "sha256": "838bf8d6be093b427a88eeba64666d4351b253c3bc8fe8f5ac525372bcc5dee8",
+      "width": 16,
+      "height": 16
+    },
+    "oxeye_daisy": {
+      "sha256": "1b43fe026675e8eb55cb090a52b699fafef6ab6b393ace1ff1179cf1eee8efd0",
+      "width": 16,
+      "height": 16
+    },
+    "packed_ice_bricks": {
+      "sha256": "f83bfe40ad18f53808b3cd42975ca1ff707e0575c9c5164e20960d1145ffdd3f",
+      "width": 16,
+      "height": 16
+    },
+    "polished_calcite": {
+      "sha256": "2a37ec100c1ca7af8d4f57ad5b99cfc73bd872536a41f77745e4731898bcbbe7",
+      "width": 16,
+      "height": 16
+    },
+    "poppy": {
+      "sha256": "098876b095c803cef802b706e27fdba55309a8f552666d47a1b2acf35f32d9a0",
+      "width": 16,
+      "height": 16
+    },
+    "sand": {
+      "sha256": "52fdf30f609c4484546badd02f688738c2b2f61a252f6a744bab87706f6988db",
+      "width": 16,
+      "height": 16
+    },
+    "short_grass": {
+      "sha256": "a2ffd75ce2bf02d5e7b12d1f7b80d15cf6ceae1dcb6d4bda6fdf498b030f2546",
+      "width": 16,
+      "height": 16
+    },
+    "snow": {
+      "sha256": "5b4c674acc6bd43059d138c6c7aa4585bd7e95caafb83a980e6013d20f774158",
+      "width": 16,
+      "height": 16
+    },
+    "stone": {
+      "sha256": "32d49657de3a613631ac85b54806655a574daf8b166fc0540ee3e6056ef9d0f5",
+      "width": 16,
+      "height": 16
+    },
+    "water_still": {
+      "sha256": "ae34f4c1b8409fa26a153fb0e82d0b748f55d3e880876d55395ae0df4f2fb206",
+      "width": 16,
+      "height": 256
+    }
+  }
+}
