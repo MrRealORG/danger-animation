@@ -1,0 +1,355 @@
+{
+ "format": "danger.scene.1",
+ "title": "Eruption Day",
+ "fps": 24,
+ "world": {
+  "seed": 7,
+  "dimension": "volcano"
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "actors": [
+  {
+   "name": "Ember",
+   "skin": "../assets/skins/ember.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     0,
+     1,
+     0
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     -12
+    ],
+    [
+     60,
+     -12
+    ],
+    [
+     80,
+     170
+    ],
+    [
+     132,
+     170
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "summon",
+     "at": 6,
+     "hold": true
+    },
+    {
+     "clip": "fireball_cast",
+     "at": 84,
+     "blend": 4,
+     "hold": true
+    }
+   ],
+   "hold": {
+    "right": "sun_blade"
+   },
+   "wear": [
+    "horns"
+   ],
+   "cape": {
+    "color": [
+     0.1,
+     0.02,
+     0.02
+    ],
+    "trim": [
+     1,
+     0.45,
+     0.08
+    ],
+    "wind": 1.1
+   },
+   "wrist": [
+    [
+     0,
+     74
+    ],
+    [
+     30,
+     150
+    ],
+    [
+     80,
+     150
+    ],
+    [
+     90,
+     74
+    ]
+   ]
+  }
+ ],
+ "creatures": [
+  {
+   "kind": "phoenix",
+   "path": [
+    [
+     0,
+     -34,
+     24,
+     -44
+    ],
+    [
+     34,
+     -12,
+     13,
+     -22
+    ],
+    [
+     70,
+     8,
+     9,
+     -13
+    ],
+    [
+     104,
+     24,
+     14,
+     -16
+    ],
+    [
+     138,
+     34,
+     26,
+     -40
+    ]
+   ],
+   "scale": 1.5
+  },
+  {
+   "kind": "meteor",
+   "path": [
+    [
+     50,
+     30,
+     66,
+     -70
+    ],
+    [
+     98,
+     6,
+     1.5,
+     -15
+    ]
+   ],
+   "until": 98,
+   "scale": 1.5
+  }
+ ],
+ "emitters": [
+  {
+   "preset": "lava_fountain",
+   "at": [
+    3,
+    41,
+    -70
+   ],
+   "scale": 3.2,
+   "count": 700
+  },
+  {
+   "preset": "runes_fire",
+   "frame": 6,
+   "at": [
+    0,
+    1,
+    0
+   ],
+   "life": 3.6
+  },
+  {
+   "preset": "aura_fire",
+   "frame": 14,
+   "actor": "Ember",
+   "bone": "torso",
+   "until": 86
+  },
+  {
+   "preset": "ember_burst",
+   "frame": 46,
+   "actor": "Ember",
+   "bone": "hands"
+  },
+  {
+   "preset": "fire_tornado",
+   "frame": 60,
+   "actor": "Ember",
+   "bone": "torso",
+   "until": 84,
+   "count": 500,
+   "height": 5,
+   "radius": 1.1
+  },
+  {
+   "preset": "meteor_impact",
+   "frame": 98,
+   "at": [
+    6,
+    1,
+    -15
+   ],
+   "scale": 1.7
+  },
+  {
+   "preset": "beam_fire",
+   "frame": 94,
+   "actor": "Ember",
+   "bone": "tip",
+   "to": [
+    6,
+    1.5,
+    -15
+   ],
+   "life": 0.5
+  },
+  {
+   "preset": "bonfire",
+   "frame": 50,
+   "until": 98,
+   "path": [
+    [
+     50,
+     30,
+     66,
+     -70
+    ],
+    [
+     98,
+     6,
+     1.5,
+     -15
+    ]
+   ],
+   "scale": 2.4,
+   "count": 240
+  }
+ ],
+ "shots": [
+  {
+   "id": "rise",
+   "range": [
+    0,
+    54
+   ],
+   "path": [
+    [
+     -3.6,
+     1.2,
+     6.4,
+     0.6,
+     3.4,
+     -6,
+     58
+    ],
+    [
+     -2.4,
+     1.6,
+     5.4,
+     1.0,
+     4.6,
+     -10,
+     60
+    ],
+    [
+     -1.4,
+     2.0,
+     4.8,
+     1.6,
+     5.6,
+     -14,
+     62
+    ]
+   ],
+   "handheld": 0.05,
+   "in": [
+    "fade",
+    12
+   ]
+  },
+  {
+   "id": "glare",
+   "range": [
+    54,
+    86
+   ],
+   "path": [
+    [
+     2.4,
+     1.7,
+     3.0,
+     0,
+     2.3,
+     0,
+     46
+    ],
+    [
+     1.7,
+     1.9,
+     2.6,
+     0,
+     2.4,
+     0,
+     42
+    ]
+   ],
+   "blur": 0.02,
+   "handheld": 0.04
+  },
+  {
+   "id": "impact",
+   "range": [
+    86,
+    138
+   ],
+   "path": [
+    [
+     -2.6,
+     2.0,
+     5.2,
+     2.2,
+     3.6,
+     -10,
+     58
+    ],
+    [
+     -3.0,
+     2.6,
+     6.6,
+     2.4,
+     4.2,
+     -12,
+     62
+    ]
+   ],
+   "shake": [
+    {
+     "frame": 98,
+     "strength": 0.7,
+     "decay": 2.6
+    }
+   ],
+   "handheld": 0.06,
+   "out": [
+    "fade",
+    12
+   ]
+  }
+ ]
+}

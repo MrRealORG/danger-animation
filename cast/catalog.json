@@ -1,0 +1,1696 @@
+[
+  {
+    "rig": "allay",
+    "model": "mobs/allay/allay.geo.json",
+    "texture": "mobs/allay/skins/allay.png",
+    "actions": [
+      "idle",
+      "running"
+    ],
+    "variants": [
+      "mobs/allay/skins/allay.png"
+    ]
+  },
+  {
+    "rig": "armadillo(new)",
+    "model": "mobs/armadillo(new)/armadillo.geo.json",
+    "texture": "mobs/armadillo(new)/skins/armadillo.png",
+    "actions": [
+      "running",
+      "crouching",
+      "idle",
+      "sprinting",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/armadillo(new)/skins/armadillo.png"
+    ]
+  },
+  {
+    "rig": "axolotl",
+    "model": "mobs/axolotl/axolotl.geo.json",
+    "texture": "mobs/axolotl/skins/axolotl_blue.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching_idle",
+      "crouching",
+      "swimming_idle",
+      "swimming",
+      "dead"
+    ],
+    "variants": [
+      "mobs/axolotl/skins/axolotl_blue.png",
+      "mobs/axolotl/skins/axolotl_cyan.png",
+      "mobs/axolotl/skins/axolotl_gold.png",
+      "mobs/axolotl/skins/axolotl_lucy.png",
+      "mobs/axolotl/skins/axolotl_wild.png"
+    ]
+  },
+  {
+    "rig": "bat(new)",
+    "model": "mobs/bat(new)/bat.geo.json",
+    "texture": "mobs/bat(new)/skins/bat.png",
+    "actions": [
+      "idle",
+      "animation.bat.resting"
+    ],
+    "variants": [
+      "mobs/bat(new)/skins/bat.png"
+    ]
+  },
+  {
+    "rig": "bee",
+    "model": "mobs/bee/bee.geo.json",
+    "texture": "mobs/bee/skins/bee.png",
+    "actions": [
+      "idle",
+      "animation.bee.fly.bobbing"
+    ],
+    "variants": [
+      "mobs/bee/skins/bee.png",
+      "mobs/bee/skins/bee_angry.png",
+      "mobs/bee/skins/bee_angry_nectar.png",
+      "mobs/bee/skins/bee_nectar.png"
+    ]
+  },
+  {
+    "rig": "blaze",
+    "model": "mobs/blaze/blaze.geo.json",
+    "texture": "mobs/blaze/skins/blaze.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/blaze/skins/blaze.png"
+    ]
+  },
+  {
+    "rig": "bogged",
+    "model": "mobs/bogged/bogged.geo.json",
+    "texture": "mobs/bogged/skins/bogged.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/bogged/skins/bogged.png"
+    ]
+  },
+  {
+    "rig": "breeze",
+    "model": "mobs/breeze/breeze.geo.json",
+    "texture": "mobs/breeze/skins/breeze.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/breeze/skins/breeze.png"
+    ]
+  },
+  {
+    "rig": "breezewind",
+    "model": "mobs/breezewind/breeze_wind.geo.json",
+    "texture": "mobs/breezewind/skins/breeze_wind.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/breezewind/skins/breeze_wind.png"
+    ]
+  },
+  {
+    "rig": "camel",
+    "model": "mobs/camel/camel.geo.json",
+    "texture": "mobs/camel/skins/camel.png",
+    "actions": [
+      "crouching",
+      "animation.camel.stand_up",
+      "sprinting",
+      "animation.camel.dash_sound",
+      "idle",
+      "crouching_idle",
+      "animation.camel.sit_down",
+      "animation.camel.sit"
+    ],
+    "variants": [
+      "mobs/camel/skins/camel.png"
+    ]
+  },
+  {
+    "rig": "cat",
+    "model": "mobs/cat/cat.geo.json",
+    "texture": "mobs/cat/skins/cat.png",
+    "actions": [
+      "running",
+      "crouching",
+      "idle",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/cat/skins/allblackcat.png",
+      "mobs/cat/skins/blackcat.png",
+      "mobs/cat/skins/britishshorthair.png",
+      "mobs/cat/skins/calico.png",
+      "mobs/cat/skins/cat.png",
+      "mobs/cat/skins/jellie.png",
+      "mobs/cat/skins/ocelot.png",
+      "mobs/cat/skins/persian.png",
+      "mobs/cat/skins/ragdoll.png",
+      "mobs/cat/skins/red.png",
+      "mobs/cat/skins/redtabby.png",
+      "mobs/cat/skins/siamese.png",
+      "mobs/cat/skins/siamesecat.png",
+      "mobs/cat/skins/tabby.png",
+      "mobs/cat/skins/tuxedo.png",
+      "mobs/cat/skins/white.png"
+    ]
+  },
+  {
+    "rig": "cavespider",
+    "model": "mobs/cavespider/spider_v1.0.geo.json",
+    "texture": "mobs/cavespider/skins/cave_spider.png",
+    "actions": [
+      "running",
+      "crouching",
+      "crouching_idle",
+      "idle"
+    ],
+    "variants": [
+      "mobs/cavespider/skins/cave_spider.png"
+    ]
+  },
+  {
+    "rig": "chicken",
+    "model": "mobs/chicken/chicken.geo.json",
+    "texture": "mobs/chicken/skins/chicken.png",
+    "actions": [
+      "running",
+      "crouching",
+      "idle",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/chicken/skins/chicken.png"
+    ]
+  },
+  {
+    "rig": "cod",
+    "model": "mobs/cod/cod.geo.json",
+    "texture": "mobs/cod/skins/cod.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/cod/skins/cod.png"
+    ]
+  },
+  {
+    "rig": "cow(new)",
+    "model": "mobs/cow(new)/cow.geo.json",
+    "texture": "mobs/cow(new)/skins/cow.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/cow(new)/skins/cow.png"
+    ]
+  },
+  {
+    "rig": "creeper",
+    "model": "mobs/creeper/creeper - Converted.geo.json",
+    "texture": "mobs/creeper/skins/creeper.png",
+    "actions": [
+      "running",
+      "crouching",
+      "idle",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/creeper/skins/creeper.png"
+    ]
+  },
+  {
+    "rig": "dolphin",
+    "model": "mobs/dolphin/dolphin.geo - Converted.geo.json",
+    "texture": "mobs/dolphin/skins/dolphin.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/dolphin/skins/dolphin.png"
+    ]
+  },
+  {
+    "rig": "donkey(new)",
+    "model": "mobs/donkey(new)/donkey.geo.json",
+    "texture": "mobs/donkey(new)/skins/donkey.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/donkey(new)/skins/donkey.png",
+      "mobs/donkey(new)/skins/horse_gray.png"
+    ]
+  },
+  {
+    "rig": "drowned",
+    "model": "mobs/drowned/drowned.geo.json",
+    "texture": "mobs/drowned/skins/drowned.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/drowned/skins/drowned.png"
+    ]
+  },
+  {
+    "rig": "elder_guardian(new)",
+    "model": "mobs/elder_guardian(new)/elder_guardian.geo.json",
+    "texture": "mobs/elder_guardian(new)/skins/elder_guardian.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/elder_guardian(new)/skins/elder_guardian.png"
+    ]
+  },
+  {
+    "rig": "ender_dragon(1.0)",
+    "model": "mobs/ender_dragon(1.0)/dragon - Converted.geo.json",
+    "texture": "mobs/ender_dragon(1.0)/skins/dragon.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/ender_dragon(1.0)/skins/dragon.png"
+    ]
+  },
+  {
+    "rig": "enderman",
+    "model": "mobs/enderman/enderman.geo.json",
+    "texture": "mobs/enderman/skins/enderman.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/enderman/skins/enderman.png"
+    ]
+  },
+  {
+    "rig": "endermite",
+    "model": "mobs/endermite/endermite.geo.json",
+    "texture": "mobs/endermite/skins/endermite.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/endermite/skins/endermite.png"
+    ]
+  },
+  {
+    "rig": "evoker",
+    "model": "mobs/evoker/evoker.geo.json",
+    "texture": "mobs/evoker/skins/evoker.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/evoker/skins/evoker.png"
+    ]
+  },
+  {
+    "rig": "fox",
+    "model": "mobs/fox/fox - Converted.geo.json",
+    "texture": "mobs/fox/skins/fox.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/fox/skins/fox.png",
+      "mobs/fox/skins/fox_sleep.png",
+      "mobs/fox/skins/snow_fox.png",
+      "mobs/fox/skins/snow_fox_sleep.png"
+    ]
+  },
+  {
+    "rig": "frog",
+    "model": "mobs/frog/frog.geo.json",
+    "texture": "mobs/frog/skins/cold_frog.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching_idle",
+      "crouching",
+      "jump",
+      "animation.frog.tongue",
+      "swimming",
+      "swimming_idle"
+    ],
+    "variants": [
+      "mobs/frog/skins/cold_frog.png",
+      "mobs/frog/skins/temperate_frog.png",
+      "mobs/frog/skins/warm_frog.png"
+    ]
+  },
+  {
+    "rig": "ghast",
+    "model": "mobs/ghast/ghast.geo.json",
+    "texture": "mobs/ghast/skins/ghast.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/ghast/skins/ghast.png",
+      "mobs/ghast/skins/ghast_shooting.png"
+    ]
+  },
+  {
+    "rig": "giant(new)",
+    "model": "mobs/giant(new)/giant.geo.json",
+    "texture": "mobs/giant(new)/skins/giant.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/giant(new)/skins/giant.png"
+    ]
+  },
+  {
+    "rig": "glow_squid",
+    "model": "mobs/glow_squid/squid.geo.json",
+    "texture": "mobs/glow_squid/skins/glow_squid.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/glow_squid/skins/glow_squid.png"
+    ]
+  },
+  {
+    "rig": "goat",
+    "model": "mobs/goat/goat.geo.json",
+    "texture": "mobs/goat/skins/goat.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/goat/skins/goat.png"
+    ]
+  },
+  {
+    "rig": "guardian",
+    "model": "mobs/guardian/elder_guardian.geo.json",
+    "texture": "mobs/guardian/skins/guardian.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/guardian/skins/guardian.png"
+    ]
+  },
+  {
+    "rig": "hoglin",
+    "model": "mobs/hoglin/hoglin.geo.json",
+    "texture": "mobs/hoglin/skins/hoglin.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/hoglin/skins/hoglin.png"
+    ]
+  },
+  {
+    "rig": "horse",
+    "model": "mobs/horse/donkey.geo.json",
+    "texture": "mobs/horse/skins/mule.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/horse/skins/armor/horse_armor_diamond.png",
+      "mobs/horse/skins/armor/horse_armor_gold.png",
+      "mobs/horse/skins/armor/horse_armor_iron.png",
+      "mobs/horse/skins/armor/horse_armor_leather.png",
+      "mobs/horse/skins/horse_black.png",
+      "mobs/horse/skins/horse_brown.png",
+      "mobs/horse/skins/horse_chestnut.png",
+      "mobs/horse/skins/horse_creamy.png",
+      "mobs/horse/skins/horse_darkbrown.png",
+      "mobs/horse/skins/horse_gray.png",
+      "mobs/horse/skins/horse_markings_blackdots.png",
+      "mobs/horse/skins/horse_markings_white.png",
+      "mobs/horse/skins/horse_markings_whitedots.png",
+      "mobs/horse/skins/horse_markings_whitefield.png",
+      "mobs/horse/skins/horse_skeleton.png",
+      "mobs/horse/skins/horse_white.png",
+      "mobs/horse/skins/horse_zombie.png",
+      "mobs/horse/skins/mule.png"
+    ]
+  },
+  {
+    "rig": "husk",
+    "model": "mobs/husk/drowned.geo.json",
+    "texture": "mobs/husk/skins/husk.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/husk/skins/husk.png"
+    ]
+  },
+  {
+    "rig": "illusioner",
+    "model": "mobs/illusioner/evoker.geo.json",
+    "texture": "mobs/illusioner/skins/evoker.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/illusioner/skins/evoker.png"
+    ]
+  },
+  {
+    "rig": "iron_golem",
+    "model": "mobs/iron_golem/iron_golem.geo.json",
+    "texture": "mobs/iron_golem/skins/iron_golem.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/iron_golem/skins/iron_golem.png"
+    ]
+  },
+  {
+    "rig": "llama(new)",
+    "model": "mobs/llama(new)/llama.geo.json",
+    "texture": "mobs/llama(new)/skins/gray.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/llama(new)/skins/brown.png",
+      "mobs/llama(new)/skins/creamy.png",
+      "mobs/llama(new)/skins/gray.png",
+      "mobs/llama(new)/skins/llama.png",
+      "mobs/llama(new)/skins/white.png"
+    ]
+  },
+  {
+    "rig": "magma_cube",
+    "model": "mobs/magma_cube/magma_cube.geo.json",
+    "texture": "mobs/magma_cube/skins/magma_cube.png",
+    "actions": [
+      "idle",
+      "jump"
+    ],
+    "variants": [
+      "mobs/magma_cube/skins/magma_cube.png"
+    ]
+  },
+  {
+    "rig": "mooshroom",
+    "model": "mobs/mooshroom/mooshroom.geo.json",
+    "texture": "mobs/mooshroom/skins/mooshroom.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/mooshroom/skins/mooshroom.png"
+    ]
+  },
+  {
+    "rig": "mule",
+    "model": "mobs/mule/donkey.geo.json",
+    "texture": "mobs/mule/skins/horse_brown.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/mule/skins/horse_brown.png"
+    ]
+  },
+  {
+    "rig": "ocelot",
+    "model": "mobs/ocelot/cat.geo.json",
+    "texture": "mobs/ocelot/skins/allblackcat.png",
+    "actions": [
+      "running",
+      "crouching",
+      "idle",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/ocelot/skins/allblackcat.png"
+    ]
+  },
+  {
+    "rig": "panda",
+    "model": "mobs/panda/panda - Converted.geo.json",
+    "texture": "mobs/panda/skins/panda.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/panda/skins/aggressive_panda.png",
+      "mobs/panda/skins/brown_panda.png",
+      "mobs/panda/skins/lazy_panda.png",
+      "mobs/panda/skins/panda.png",
+      "mobs/panda/skins/playful_panda.png",
+      "mobs/panda/skins/weak_panda.png",
+      "mobs/panda/skins/worried_panda.png"
+    ]
+  },
+  {
+    "rig": "parrot",
+    "model": "mobs/parrot/parrot - Converted.geo.json",
+    "texture": "mobs/parrot/skins/parrot.png",
+    "actions": [
+      "idle",
+      "running",
+      "fly"
+    ],
+    "variants": [
+      "mobs/parrot/skins/parrot.png",
+      "mobs/parrot/skins/parrot_blue.png",
+      "mobs/parrot/skins/parrot_green.png",
+      "mobs/parrot/skins/parrot_grey.png",
+      "mobs/parrot/skins/parrot_red_blue.png",
+      "mobs/parrot/skins/parrot_yellow_blue.png"
+    ]
+  },
+  {
+    "rig": "phantom",
+    "model": "mobs/phantom/phantom.geo.json",
+    "texture": "mobs/phantom/skins/phantom.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/phantom/skins/phantom.png"
+    ]
+  },
+  {
+    "rig": "pig",
+    "model": "mobs/pig/pig - Converted.geo.json",
+    "texture": "mobs/pig/skins/pig.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/pig/skins/pig.png"
+    ]
+  },
+  {
+    "rig": "piglin",
+    "model": "mobs/piglin/piglin - Converted.geo.json",
+    "texture": "mobs/piglin/skins/piglin.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/piglin/skins/piglin.png"
+    ]
+  },
+  {
+    "rig": "piglin_brute",
+    "model": "mobs/piglin_brute/piglin - Converted.geo.json",
+    "texture": "mobs/piglin_brute/skins/piglin_brute.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/piglin_brute/skins/piglin_brute.png"
+    ]
+  },
+  {
+    "rig": "pillager",
+    "model": "mobs/pillager/pillager - Converted.geo.json",
+    "texture": "mobs/pillager/skins/pillager.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/pillager/skins/pillager.png"
+    ]
+  },
+  {
+    "rig": "polar_bear",
+    "model": "mobs/polar_bear/polar_bear.geo.json",
+    "texture": "mobs/polar_bear/skins/polar_bear.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/polar_bear/skins/polar_bear.png"
+    ]
+  },
+  {
+    "rig": "pufferfish",
+    "model": "mobs/pufferfish/puffer_fish_big - Converted.geo.json",
+    "texture": "mobs/pufferfish/skins/puffer_fish_big.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/pufferfish/skins/puffer_fish_big.png"
+    ]
+  },
+  {
+    "rig": "rabbit",
+    "model": "mobs/rabbit/rabbit_v1.0.geo.json",
+    "texture": "mobs/rabbit/skins/gold.png",
+    "actions": [
+      "idle",
+      "jump"
+    ],
+    "variants": [
+      "mobs/rabbit/skins/blackrabbit.png",
+      "mobs/rabbit/skins/brown.png",
+      "mobs/rabbit/skins/gold.png",
+      "mobs/rabbit/skins/salt.png",
+      "mobs/rabbit/skins/toast.png",
+      "mobs/rabbit/skins/white.png",
+      "mobs/rabbit/skins/white_splotched.png"
+    ]
+  },
+  {
+    "rig": "ravager",
+    "model": "mobs/ravager/ravager - Converted.geo.json",
+    "texture": "mobs/ravager/skins/ravager.png",
+    "actions": [
+      "idle",
+      "crouching",
+      "running",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/ravager/skins/ravager.png"
+    ]
+  },
+  {
+    "rig": "salmon",
+    "model": "mobs/salmon/salmon.geo.json",
+    "texture": "mobs/salmon/skins/salmon.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/salmon/skins/salmon.png"
+    ]
+  },
+  {
+    "rig": "sheep(new)",
+    "model": "mobs/sheep(new)/sheep - Converted.geo.json",
+    "texture": "mobs/sheep(new)/skins/sheep.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/sheep(new)/skins/sheep.png"
+    ]
+  },
+  {
+    "rig": "shulker",
+    "model": "mobs/shulker/shulker_v1.0.geo.json",
+    "texture": "mobs/shulker/skins/shulker_red.png",
+    "actions": [
+      "idle",
+      "open"
+    ],
+    "variants": [
+      "mobs/shulker/skins/shulker_black.png",
+      "mobs/shulker/skins/shulker_blue.png",
+      "mobs/shulker/skins/shulker_brown.png",
+      "mobs/shulker/skins/shulker_cyan.png",
+      "mobs/shulker/skins/shulker_gray.png",
+      "mobs/shulker/skins/shulker_green.png",
+      "mobs/shulker/skins/shulker_light_blue.png",
+      "mobs/shulker/skins/shulker_lime.png",
+      "mobs/shulker/skins/shulker_magenta.png",
+      "mobs/shulker/skins/shulker_orange.png",
+      "mobs/shulker/skins/shulker_pink.png",
+      "mobs/shulker/skins/shulker_purple.png",
+      "mobs/shulker/skins/shulker_red.png",
+      "mobs/shulker/skins/shulker_silver.png",
+      "mobs/shulker/skins/shulker_undyed.png",
+      "mobs/shulker/skins/shulker_white.png",
+      "mobs/shulker/skins/shulker_yellow.png"
+    ]
+  },
+  {
+    "rig": "silverfish",
+    "model": "mobs/silverfish/silverfish - Converted.geo.json",
+    "texture": "mobs/silverfish/skins/silverfish.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/silverfish/skins/silverfish.png"
+    ]
+  },
+  {
+    "rig": "skeleton",
+    "model": "mobs/skeleton/skeleton - Converted.geo.json",
+    "texture": "mobs/skeleton/skins/skeleton.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/skeleton/skins/skeleton.png"
+    ]
+  },
+  {
+    "rig": "skeleton_horse",
+    "model": "mobs/skeleton_horse/donkey.geo.json",
+    "texture": "mobs/skeleton_horse/skins/horse_brown.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/skeleton_horse/skins/horse_brown.png"
+    ]
+  },
+  {
+    "rig": "slime",
+    "model": "mobs/slime/slime.geo.json",
+    "texture": "mobs/slime/skins/slime.png",
+    "actions": [
+      "idle",
+      "jump"
+    ],
+    "variants": [
+      "mobs/slime/skins/slime.png"
+    ]
+  },
+  {
+    "rig": "sniffer",
+    "model": "mobs/sniffer/sniffer.geo.json",
+    "texture": "mobs/sniffer/skins/sniffer.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching_idle",
+      "crouching",
+      "animation.sniffer.longsniff",
+      "animation.sniffer.search",
+      "animation.sniffer.dig",
+      "animation.sniffer.stand_up",
+      "animation.sniffer.feeling_happy"
+    ],
+    "variants": [
+      "mobs/sniffer/skins/sniffer.png"
+    ]
+  },
+  {
+    "rig": "snow_golem",
+    "model": "mobs/snow_golem/snow_golem - Converted.geo.json",
+    "texture": "mobs/snow_golem/skins/snow_golem.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/snow_golem/skins/snow_golem.png"
+    ]
+  },
+  {
+    "rig": "spider(new)",
+    "model": "mobs/spider(new)/spider_v1.0.geo.json",
+    "texture": "mobs/spider(new)/skins/spider.png",
+    "actions": [
+      "running",
+      "crouching",
+      "crouching_idle",
+      "idle"
+    ],
+    "variants": [
+      "mobs/spider(new)/skins/spider.png"
+    ]
+  },
+  {
+    "rig": "squid",
+    "model": "mobs/squid/squid.geo.json",
+    "texture": "mobs/squid/skins/glow_squid.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/squid/skins/glow_squid.png"
+    ]
+  },
+  {
+    "rig": "stray",
+    "model": "mobs/stray/stray - Converted.geo.json",
+    "texture": "mobs/stray/skins/stray.png",
+    "actions": [
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "running",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/stray/skins/stray.png"
+    ]
+  },
+  {
+    "rig": "strider",
+    "model": "mobs/strider/strider.geo.json",
+    "texture": "mobs/strider/skins/strider.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/strider/skins/strider.png",
+      "mobs/strider/skins/variant/strider_saddled.png",
+      "mobs/strider/skins/variant/strider_suffocated.png",
+      "mobs/strider/skins/variant/strider_suffocated_saddled.png"
+    ]
+  },
+  {
+    "rig": "tadpole",
+    "model": "mobs/tadpole/tadpole.geo.json",
+    "texture": "mobs/tadpole/skins/tadpole.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/tadpole/skins/tadpole.png"
+    ]
+  },
+  {
+    "rig": "trader_llama",
+    "model": "mobs/trader_llama/llama.geo.json",
+    "texture": "mobs/trader_llama/skins/llama.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/trader_llama/skins/llama.png"
+    ]
+  },
+  {
+    "rig": "turtle",
+    "model": "mobs/turtle/turtle - Converted.geo.json",
+    "texture": "mobs/turtle/skins/turtle.png",
+    "actions": [
+      "idle",
+      "crouching_idle",
+      "running",
+      "crouching"
+    ],
+    "variants": [
+      "mobs/turtle/skins/turtle.png"
+    ]
+  },
+  {
+    "rig": "vex(new)",
+    "model": "mobs/vex(new)/vex - Converted.geo.json",
+    "texture": "mobs/vex(new)/skins/vex.png",
+    "actions": [
+      "idle",
+      "running"
+    ],
+    "variants": [
+      "mobs/vex(new)/skins/vex.png"
+    ]
+  },
+  {
+    "rig": "villager",
+    "model": "mobs/villager/villager.geo.json",
+    "texture": "mobs/villager/skins/profession/villager.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/villager/skins/profession/desert/armorer.png",
+      "mobs/villager/skins/profession/desert/butcher.png",
+      "mobs/villager/skins/profession/desert/cartographer.png",
+      "mobs/villager/skins/profession/desert/cleric.png",
+      "mobs/villager/skins/profession/desert/desert.png",
+      "mobs/villager/skins/profession/desert/farmer.png",
+      "mobs/villager/skins/profession/desert/fisherman.png",
+      "mobs/villager/skins/profession/desert/fletcher.png",
+      "mobs/villager/skins/profession/desert/leatherworker.png",
+      "mobs/villager/skins/profession/desert/librarian.png",
+      "mobs/villager/skins/profession/desert/mason.png",
+      "mobs/villager/skins/profession/desert/nitwit.png",
+      "mobs/villager/skins/profession/desert/shepherd.png",
+      "mobs/villager/skins/profession/desert/toolsmith.png",
+      "mobs/villager/skins/profession/desert/weaponsmith.png",
+      "mobs/villager/skins/profession/jungle/armorer.png",
+      "mobs/villager/skins/profession/jungle/butcher.png",
+      "mobs/villager/skins/profession/jungle/cartographer.png",
+      "mobs/villager/skins/profession/jungle/cleric.png",
+      "mobs/villager/skins/profession/jungle/farmer.png",
+      "mobs/villager/skins/profession/jungle/fisherman.png",
+      "mobs/villager/skins/profession/jungle/fletcher.png",
+      "mobs/villager/skins/profession/jungle/leatherworker.png",
+      "mobs/villager/skins/profession/jungle/librarian.png",
+      "mobs/villager/skins/profession/jungle/mason.png",
+      "mobs/villager/skins/profession/jungle/nitwit.png",
+      "mobs/villager/skins/profession/jungle/shepherd.png",
+      "mobs/villager/skins/profession/jungle/toolsmith.png",
+      "mobs/villager/skins/profession/jungle/weaponsmith.png",
+      "mobs/villager/skins/profession/plains/armorer.png",
+      "mobs/villager/skins/profession/plains/butcher.png",
+      "mobs/villager/skins/profession/plains/cartographer.png",
+      "mobs/villager/skins/profession/plains/cleric.png",
+      "mobs/villager/skins/profession/plains/farmer.png",
+      "mobs/villager/skins/profession/plains/fisherman.png",
+      "mobs/villager/skins/profession/plains/fletcher.png",
+      "mobs/villager/skins/profession/plains/leatherworker.png",
+      "mobs/villager/skins/profession/plains/librarian.png",
+      "mobs/villager/skins/profession/plains/mason.png",
+      "mobs/villager/skins/profession/plains/nitwit.png",
+      "mobs/villager/skins/profession/plains/shepherd.png",
+      "mobs/villager/skins/profession/plains/toolsmith.png",
+      "mobs/villager/skins/profession/plains/weaponsmith.png",
+      "mobs/villager/skins/profession/savanna/armorer.png",
+      "mobs/villager/skins/profession/savanna/butcher.png",
+      "mobs/villager/skins/profession/savanna/cartographer.png",
+      "mobs/villager/skins/profession/savanna/cleric.png",
+      "mobs/villager/skins/profession/savanna/farmer.png",
+      "mobs/villager/skins/profession/savanna/fisherman.png",
+      "mobs/villager/skins/profession/savanna/fletcher.png",
+      "mobs/villager/skins/profession/savanna/leatherworker.png",
+      "mobs/villager/skins/profession/savanna/librarian.png",
+      "mobs/villager/skins/profession/savanna/mason.png",
+      "mobs/villager/skins/profession/savanna/nitwit.png",
+      "mobs/villager/skins/profession/savanna/shepherd.png",
+      "mobs/villager/skins/profession/savanna/toolsmith.png",
+      "mobs/villager/skins/profession/savanna/weaponsmith.png",
+      "mobs/villager/skins/profession/snow/armorer.png",
+      "mobs/villager/skins/profession/snow/butcher.png",
+      "mobs/villager/skins/profession/snow/cartographer.png",
+      "mobs/villager/skins/profession/snow/cleric.png",
+      "mobs/villager/skins/profession/snow/farmer.png",
+      "mobs/villager/skins/profession/snow/fisherman.png",
+      "mobs/villager/skins/profession/snow/fletcher.png",
+      "mobs/villager/skins/profession/snow/leatherworker.png",
+      "mobs/villager/skins/profession/snow/librarian.png",
+      "mobs/villager/skins/profession/snow/mason.png",
+      "mobs/villager/skins/profession/snow/nitwit.png",
+      "mobs/villager/skins/profession/snow/shepherd.png",
+      "mobs/villager/skins/profession/snow/toolsmith.png",
+      "mobs/villager/skins/profession/snow/weaponsmith.png",
+      "mobs/villager/skins/profession/swamp/armorer.png",
+      "mobs/villager/skins/profession/swamp/butcher.png",
+      "mobs/villager/skins/profession/swamp/cartographer.png",
+      "mobs/villager/skins/profession/swamp/cleric.png",
+      "mobs/villager/skins/profession/swamp/farmer.png",
+      "mobs/villager/skins/profession/swamp/fisherman.png",
+      "mobs/villager/skins/profession/swamp/fletcher.png",
+      "mobs/villager/skins/profession/swamp/leatherworker.png",
+      "mobs/villager/skins/profession/swamp/librarian.png",
+      "mobs/villager/skins/profession/swamp/mason.png",
+      "mobs/villager/skins/profession/swamp/nitwit.png",
+      "mobs/villager/skins/profession/swamp/shepherd.png",
+      "mobs/villager/skins/profession/swamp/toolsmith.png",
+      "mobs/villager/skins/profession/swamp/weaponsmith.png",
+      "mobs/villager/skins/profession/taiga/armorer.png",
+      "mobs/villager/skins/profession/taiga/butcher.png",
+      "mobs/villager/skins/profession/taiga/cartographer.png",
+      "mobs/villager/skins/profession/taiga/cleric.png",
+      "mobs/villager/skins/profession/taiga/farmer.png",
+      "mobs/villager/skins/profession/taiga/fisherman.png",
+      "mobs/villager/skins/profession/taiga/fletcher.png",
+      "mobs/villager/skins/profession/taiga/leatherworker.png",
+      "mobs/villager/skins/profession/taiga/librarian.png",
+      "mobs/villager/skins/profession/taiga/mason.png",
+      "mobs/villager/skins/profession/taiga/nitwit.png",
+      "mobs/villager/skins/profession/taiga/shepherd.png",
+      "mobs/villager/skins/profession/taiga/toolsmith.png",
+      "mobs/villager/skins/profession/taiga/weaponsmith.png",
+      "mobs/villager/skins/profession/villager.png",
+      "mobs/villager/skins/type/desert.png",
+      "mobs/villager/skins/type/jungle.png",
+      "mobs/villager/skins/type/plains.png",
+      "mobs/villager/skins/type/savanna.png",
+      "mobs/villager/skins/type/snow.png",
+      "mobs/villager/skins/type/swamp.png",
+      "mobs/villager/skins/type/taiga.png",
+      "mobs/villager/skins/villager.png"
+    ]
+  },
+  {
+    "rig": "vindicator(new)",
+    "model": "mobs/vindicator(new)/vindicator.geo.json",
+    "texture": "mobs/vindicator(new)/skins/vindicator.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/vindicator(new)/skins/vindicator.png"
+    ]
+  },
+  {
+    "rig": "wandering_trader",
+    "model": "mobs/wandering_trader/villager.geo.json",
+    "texture": "mobs/wandering_trader/skins/wandering_trader.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/wandering_trader/skins/wandering_trader.png"
+    ]
+  },
+  {
+    "rig": "warden",
+    "model": "mobs/warden/warden.geo.json",
+    "texture": "mobs/warden/skins/warden.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe",
+      "animation.warden.emerge",
+      "animation.warden.dig",
+      "animation.warden.roar",
+      "animation.warden.sniff",
+      "animation.warden.sonic_boom"
+    ],
+    "variants": [
+      "mobs/warden/skins/warden.png"
+    ]
+  },
+  {
+    "rig": "witch",
+    "model": "mobs/witch/witch - Converted.geo.json",
+    "texture": "mobs/witch/skins/witch.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle"
+    ],
+    "variants": [
+      "mobs/witch/skins/witch.png"
+    ]
+  },
+  {
+    "rig": "wither",
+    "model": "mobs/wither/wither.geo.json",
+    "texture": "mobs/wither/skins/wither.png",
+    "actions": [
+      "idle"
+    ],
+    "variants": [
+      "mobs/wither/skins/wither.png"
+    ]
+  },
+  {
+    "rig": "wither_skeleton",
+    "model": "mobs/wither_skeleton/skeleton - Converted.geo.json",
+    "texture": "mobs/wither_skeleton/skins/skeleton.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/wither_skeleton/skins/skeleton.png"
+    ]
+  },
+  {
+    "rig": "wolf",
+    "model": "mobs/wolf/wolf - Converted.geo.json",
+    "texture": "mobs/wolf/skins/wolf.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle"
+    ],
+    "variants": [
+      "mobs/wolf/skins/wolf.png"
+    ]
+  },
+  {
+    "rig": "zoglin",
+    "model": "mobs/zoglin/hoglin.geo.json",
+    "texture": "mobs/zoglin/skins/hoglin.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/zoglin/skins/hoglin.png"
+    ]
+  },
+  {
+    "rig": "zombie",
+    "model": "mobs/zombie/drowned.geo.json",
+    "texture": "mobs/zombie/skins/husk.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/zombie/skins/husk.png"
+    ]
+  },
+  {
+    "rig": "zombie_horse",
+    "model": "mobs/zombie_horse/donkey.geo.json",
+    "texture": "mobs/zombie_horse/skins/horse_brown.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/zombie_horse/skins/horse_brown.png"
+    ]
+  },
+  {
+    "rig": "zombie_villager",
+    "model": "mobs/zombie_villager/villager.geo.json",
+    "texture": "mobs/zombie_villager/skins/zombie_villager.png",
+    "actions": [
+      "idle",
+      "running",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/zombie_villager/skins/zombie_villager.png"
+    ]
+  },
+  {
+    "rig": "zombified_piglin",
+    "model": "mobs/zombified_piglin/piglin - Converted.geo.json",
+    "texture": "mobs/zombified_piglin/skins/piglin.png",
+    "actions": [
+      "running",
+      "idle",
+      "crouching",
+      "crouching_idle",
+      "swipe"
+    ],
+    "variants": [
+      "mobs/zombified_piglin/skins/piglin.png"
+    ]
+  },
+  {
+    "rig": "alex",
+    "model": "players/alex/model.bbs.json",
+    "texture": "players/alex/alex.png",
+    "actions": [
+      "idle",
+      "running",
+      "sprinting",
+      "land",
+      "falling",
+      "swipe",
+      "riding_idle",
+      "flying_idle",
+      "flying",
+      "crouching_idle",
+      "crouching",
+      "swimming_idle",
+      "swimming",
+      "dying"
+    ],
+    "variants": [
+      "players/alex/alex.png"
+    ]
+  },
+  {
+    "rig": "baby_alex",
+    "model": "players/baby_alex/model.bbs.json",
+    "texture": "players/baby_alex/alex.png",
+    "actions": [
+      "idle",
+      "running",
+      "sprinting",
+      "land",
+      "falling",
+      "swipe",
+      "riding_idle",
+      "flying_idle",
+      "flying",
+      "crouching_idle",
+      "crouching",
+      "swimming_idle",
+      "swimming",
+      "dying"
+    ],
+    "variants": [
+      "players/baby_alex/alex.png"
+    ]
+  },
+  {
+    "rig": "baby_steve",
+    "model": "players/baby_steve/model.bbs.json",
+    "texture": "players/baby_steve/steve.png",
+    "actions": [
+      "idle",
+      "running",
+      "sprinting",
+      "land",
+      "falling",
+      "swipe",
+      "riding_idle",
+      "flying_idle",
+      "flying",
+      "crouching_idle",
+      "crouching",
+      "swimming_idle",
+      "swimming",
+      "dying"
+    ],
+    "variants": [
+      "players/baby_steve/steve.png"
+    ]
+  },
+  {
+    "rig": "female",
+    "model": "players/female/model.bbs.json",
+    "texture": "players/female/alex.png",
+    "actions": [
+      "idle",
+      "running",
+      "sprinting",
+      "land",
+      "falling",
+      "swipe",
+      "riding_idle",
+      "flying_idle",
+      "flying",
+      "crouching_idle",
+      "crouching",
+      "swimming_idle",
+      "swimming",
+      "dying"
+    ],
+    "variants": [
+      "players/female/alex.png"
+    ]
+  },
+  {
+    "rig": "steve",
+    "model": "players/steve/model.bbs.json",
+    "texture": "players/steve/steve.png",
+    "actions": [
+      "idle",
+      "running",
+      "sprinting",
+      "land",
+      "falling",
+      "swipe",
+      "riding_idle",
+      "flying_idle",
+      "flying",
+      "crouching_idle",
+      "crouching",
+      "swimming_idle",
+      "swimming",
+      "dying"
+    ],
+    "variants": [
+      "players/steve/steve.png"
+    ]
+  },
+  {
+    "rig": "Alex2",
+    "model": "Alex2/Alex.geo.json",
+    "texture": "Alex2/skins/Alex Minecraft 1.20.png",
+    "actions": [
+      "boing",
+      "boingend",
+      "boingstart",
+      "Interrogation",
+      "MrBeast",
+      "boat_forward",
+      "boat_idle",
+      "boat_left_paddle",
+      "boat_right_paddle",
+      "climbing",
+      "climbing_idle",
+      "consume",
+      "crawl_idle",
+      "crawling",
+      "crouching",
+      "crouching_idle",
+      "edge_idle",
+      "fall_first",
+      "fall_second",
+      "falling",
+      "fence_idle",
+      "fence_walk",
+      "flint_and_steel",
+      "flint_and_steel_sneak",
+      "flying",
+      "flying_idle",
+      "idle",
+      "jump",
+      "jump_second",
+      "land",
+      "punch_left_sneak",
+      "punch_right",
+      "punch_right_sneak",
+      "running",
+      "sprint_stop",
+      "sprinting",
+      "swimming",
+      "swimming_idle",
+      "swipe",
+      "sword_swing_first",
+      "sword_swing_second",
+      "sword_swing_sneak_first",
+      "sword_swing_sneak_second",
+      "turn_left",
+      "turn_right"
+    ],
+    "variants": [
+      "Alex2/skins/Alex Minecraft 1.20.png",
+      "Alex2/skins/Nioum/Capuche.png",
+      "Alex2/skins/Nioum/CapucheFleurDeGlace.png",
+      "Alex2/skins/Nioum/DarkFacelessNioum.png",
+      "Alex2/skins/Nioum/FacelessNioum.png",
+      "Alex2/skins/Nioum/NewMattiou - Copie.png",
+      "Alex2/skins/Nioum/NewMattiou.png",
+      "Alex2/skins/Nioum/NewMattiou2 - Copie.png",
+      "Alex2/skins/Nioum/NewMattiou2.png",
+      "Alex2/skins/Nioum/NewMattiouFleurdeFeu.png",
+      "Alex2/skins/Nioum/NewMattiouFleurdeGlace.png",
+      "Alex2/skins/Nioum/NewMattiouVieuxmaisNew.png",
+      "Alex2/skins/Nioum/Old-Capuche.png",
+      "Alex2/skins/Nioum/Old-Capuche_Alt.png",
+      "Alex2/skins/Nioum/eyes/AncienNioumYeux.png",
+      "Alex2/skins/Nioum/eyes/NioumYeux.png",
+      "Alex2/skins/Nioum/eyes/NioumYeuxV3.png",
+      "Alex2/skins/Nioum/eyes/Overlay Bont\u00e9.png",
+      "Alex2/skins/Nioum/eyes/Overlay Bravoure.png",
+      "Alex2/skins/Nioum/eyes/Overlay D\u00e9termination.png",
+      "Alex2/skins/Nioum/eyes/Overlay Int\u00e9grit\u00e9.png",
+      "Alex2/skins/Nioum/eyes/Overlay Justice.png",
+      "Alex2/skins/Nioum/eyes/Overlay Patience.png",
+      "Alex2/skins/Nioum/eyes/Overlay Pers\u00e9v\u00e9rence.png",
+      "Alex2/skins/Nioum/eyes/YeuxAmes/Bont\u00e9.png",
+      "Alex2/skins/Nioum/eyes/YeuxAmes/Bravoure.png",
+      "Alex2/skins/Nioum/eyes/YeuxAmes/D\u00e9termination.png",
+      "Alex2/skins/Nioum/eyes/YeuxAmes/Int\u00e9grit\u00e9.png",
+      "Alex2/skins/Nioum/eyes/YeuxAmes/Justice.png",
+      "Alex2/skins/Nioum/eyes/YeuxAmes/Patience.png",
+      "Alex2/skins/Nioum/eyes/YeuxAmes/Pers\u00e9v\u00e9rence.png",
+      "Alex2/skins/Nioum/mattiou_rouge.png",
+      "Alex2/skins/Nioum/newmattiou_sus.png"
+    ]
+  },
+  {
+    "rig": "Yuzki",
+    "model": "Yuzki/hair/model.bbs.json",
+    "texture": "Yuzki/hair/f_zangetsu_texture.png",
+    "actions": [],
+    "variants": [
+      "Yuzki/R-removebg-preview.png",
+      "Yuzki/R-removebg-preview_s.png",
+      "Yuzki/hair/2.png",
+      "Yuzki/hair/f_zangetsu_texture.png",
+      "Yuzki/hair/f_zanggetsu_texture.png",
+      "Yuzki/look.png",
+      "Yuzki/tr.png"
+    ]
+  },
+  {
+    "rig": "mouth2",
+    "model": "mouth2/mouth.bbs.json",
+    "texture": "mouth2/Mouth.png",
+    "actions": [
+      "m_1",
+      "m_2",
+      "m_3",
+      "m_4",
+      "m_5",
+      "m_6",
+      "m_7",
+      "m_8",
+      "m_9",
+      "m_10",
+      "m_11",
+      "m_12",
+      "m_13",
+      "m_14",
+      "m_15",
+      "m_16",
+      "m_17",
+      "m_18",
+      "m_19",
+      "m_20",
+      "m_21",
+      "m_22",
+      "m_23",
+      "m_24",
+      "m_25",
+      "m_26",
+      "m_27",
+      "m_28",
+      "m_29",
+      "m_30",
+      "m_31",
+      "m_0",
+      "speak"
+    ],
+    "variants": [
+      "mouth2/Mouth.png"
+    ]
+  },
+  {
+    "rig": "verity",
+    "model": "VerityPACK/verity demon/model.bobj",
+    "texture": "VerityPACK/verity demon/textures/Verity Demon.png",
+    "actions": [],
+    "variants": [
+      "VerityPACK/verity demon/textures/Verity Demon Opened.png",
+      "VerityPACK/verity demon/textures/Verity Demon.png"
+    ]
+  },
+  {
+    "rig": "verity_open",
+    "model": "VerityPACK/verity demon/model.bobj",
+    "texture": "VerityPACK/verity demon/textures/Verity Demon Opened.png",
+    "actions": [],
+    "variants": [
+      "VerityPACK/verity demon/textures/Verity Demon Opened.png",
+      "VerityPACK/verity demon/textures/Verity Demon.png"
+    ]
+  },
+  {
+    "rig": "verity_giant",
+    "model": "VerityPACK/verity-bigness-V2-BBS/Untitled.bobj",
+    "texture": "VerityPACK/verity-bigness-V2-BBS/textures/Color_409f3509-bec2-476d-9bfb-c1d15167793d.png",
+    "actions": [],
+    "variants": [
+      "VerityPACK/verity-bigness-V2-BBS/textures/Color_409f3509-bec2-476d-9bfb-c1d15167793d.png"
+    ]
+  },
+  {
+    "rig": "verity_mouth",
+    "model": "VerityPACK/veritymouth/veritymouth.bobj",
+    "texture": "VerityPACK/veritymouth/textures/Verity_Mouth/textures.png",
+    "actions": [],
+    "variants": [
+      "VerityPACK/veritymouth/textures/Verity_Mouth/textures.png"
+    ]
+  },
+  {
+    "rig": "verity_ball",
+    "model": "VerityPACK/VerityBall/model.obj",
+    "texture": "VerityPACK/VerityBall/textures/oscuro/evil.png",
+    "actions": [],
+    "variants": [
+      "VerityPACK/VerityBall/baked.png",
+      "VerityPACK/VerityBall/model.png",
+      "VerityPACK/VerityBall/textures/Sphere1.png",
+      "VerityPACK/VerityBall/textures/claro/blank_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/bored_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/bored_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/creepysmileBLUSHED_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/creepysmileBLUSHED_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/creepysmile_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/creepysmile_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/default_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/default_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/dread_open2_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/dread_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/dread_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/fakesmile_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/hurt_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/scaryBLUSHED_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/scaryBLUSHED_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/scary_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/scary_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/scaryserious_open_yellowish.png",
+      "VerityPACK/VerityBall/textures/claro/scaryserious_regular_yellowish.png",
+      "VerityPACK/VerityBall/textures/default.png",
+      "VerityPACK/VerityBall/textures/falsity/abierto.png",
+      "VerityPACK/VerityBall/textures/falsity/cerrado.png",
+      "VerityPACK/VerityBall/textures/lovity/abierto.png",
+      "VerityPACK/VerityBall/textures/lovity/cerrado.png",
+      "VerityPACK/VerityBall/textures/oscuro/crazy.png",
+      "VerityPACK/VerityBall/textures/oscuro/crazy_talking.png",
+      "VerityPACK/VerityBall/textures/oscuro/evil.png",
+      "VerityPACK/VerityBall/textures/oscuro/evil_talking.png",
+      "VerityPACK/VerityBall/textures/oscuro/happy.png",
+      "VerityPACK/VerityBall/textures/oscuro/happy_orig.png",
+      "VerityPACK/VerityBall/textures/oscuro/happy_sleep.png",
+      "VerityPACK/VerityBall/textures/oscuro/happy_talking.png",
+      "VerityPACK/VerityBall/textures/oscuro/hurt.png",
+      "VerityPACK/VerityBall/textures/oscuro/neutral.png",
+      "VerityPACK/VerityBall/textures/oscuro/neutral_talking.png",
+      "VerityPACK/VerityBall/textures/oscuro/noface.png",
+      "VerityPACK/VerityBall/textures/oscuro/serious_1.png",
+      "VerityPACK/VerityBall/textures/oscuro/serious_2.png",
+      "VerityPACK/VerityBall/textures/oscuro/serious_3.png",
+      "VerityPACK/VerityBall/textures/oscuro/serious_talking.png",
+      "VerityPACK/VerityBall/textures/oscuro/smiling_evil.png"
+    ]
+  }
+]

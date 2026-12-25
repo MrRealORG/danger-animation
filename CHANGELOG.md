@@ -1,7 +1,22 @@
 # Changelog
 
-## Unreleased: GPU renderer
+## 4.3
 
+**Colab GPU renderer**
+- `Danger-Animation-v4.3.ipynb` and `colab_render.py` (`verify`, `preview`, `render`) compare small CPU and CUDA renders, preview a frame and render at a 1080 or 2160 pixel short edge.
+- `--require-gpu` keeps CUDA ray tracing strict and accumulates shutter samples on the device. Cast triangles share CPU and CUDA intersection code (`native/cast_trace.inl`, `native/cast.hpp`).
+
+**Cast and faces (4.1, 4.2)**
+- Imported cast in `cast/` with a catalog of 95 entries: Alex2, Player Actions & Stuff, Mob Morph, Yuzki, mouth2 and VerityPACK. `python danger.py cast` lists them. See CAST.md.
+- Face attachments from `faces/roblox` (`face_decals.py`) with timed expression changes.
+- New scenes including `cast-show`, `villains`, `expressions` and `last-spark`.
+
+**NightTape and library (4.0)**
+- Optional NightTape display pass on the director and HDR paths, read from a local pack ZIP that stays outside Git (`night_tape.py`, `demos/night-tape.json`).
+- Expanded library: 22 dimensions, 161 clips, 208 particle presets and 31 creature or prop types (`*_plus.py`, `creature_bridge.py`, `native/creatures.mjs`), plus new scenes such as `volcano`, `glitch`, `lunar`, `jungle` and `colosseum`.
+- New tests: `test_cast.py`, `test_faces.py`, `test_gpu.py`.
+
+**GPU renderer**
 - `--gpu` (or `DANGER_GPU=1`) renders 1.0 HDR scenes with CUDA through `native/gpu.cu`, built on first use with `nvcc`.
 - On the GPU: primary rays and shading, light volume bake, particle blending, bloom and grade. Bokeh and the Python side stay on the CPU.
 - Falls back to the CPU renderer when there is no `nvcc`, no device or a device error. `--cpu` or `DANGER_GPU=0` forces the CPU.

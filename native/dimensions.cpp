@@ -156,9 +156,10 @@ const int ROW=36;
 struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;};
 struct Group{V c,h;int a,b;};
 struct Scene{vector<Part>parts;vector<Group>groups;const uint8_t*skins=nullptr,*glow=nullptr;V c{},h{};vector<V>feet;};
+#include "cast.hpp"
 bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
- float t;int a=-1;bool found=false;
- if(s.parts.empty()||!slab(s.c-o,d,s.h,h.t,t,a))return false;
+ float t;int a=-1;bool found=cast_hit(o,d,h,shadow);
+ if((found&&shadow)||s.parts.empty()||!slab(s.c-o,d,s.h,h.t,t,a))return found;
  auto px=[](float x,int k){return min(k-1,max(0,int(x*k)));};
  for(const Group&g:s.groups){
   if(!slab(g.c-o,d,g.h,h.t,t,a))continue;

@@ -1,0 +1,482 @@
+{
+  "format": "danger.scene.1",
+  "title": "Last Spark",
+  "fps": 24,
+  "world": {
+    "seed": 7,
+    "dimension": "blossom"
+  },
+  "render": {
+    "width": 540,
+    "height": 960,
+    "samples": 1,
+    "spatial": 1,
+    "shutter": 160
+  },
+  "actors": [
+    {
+      "name": "Fuxion",
+      "skin": "../assets/fuxion.png",
+      "arms": "slim",
+      "position": [
+        [
+          0,
+          -1.9,
+          1,
+          0
+        ],
+        [
+          30,
+          -1.9,
+          1,
+          0
+        ],
+        [
+          42,
+          -0.65,
+          1,
+          0
+        ],
+        [
+          83,
+          -0.65,
+          1,
+          0
+        ],
+        [
+          95,
+          -0.6,
+          1,
+          0
+        ]
+      ],
+      "bodyYaw": [
+        [
+          0,
+          32
+        ],
+        [
+          26,
+          85
+        ],
+        [
+          98,
+          85
+        ],
+        [
+          113,
+          8
+        ]
+      ],
+      "clips": [
+        {
+          "clip": "guard",
+          "at": 0,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "blink_step",
+          "at": 29,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "slash",
+          "at": 42,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "parry",
+          "at": 60,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "overhead_slam",
+          "at": 78,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "hero_pose",
+          "at": 112,
+          "blend": 3,
+          "hold": true
+        }
+      ],
+      "hold": {
+        "right": "frostfang"
+      },
+      "wear": [],
+      "cape": {
+        "color": [
+          0.31,
+          0.01,
+          0.013
+        ],
+        "trim": [
+          1,
+          0.04,
+          0.01
+        ],
+        "wind": 0.7
+      },
+      "wrist": [
+        [
+          0,
+          72
+        ],
+        [
+          95,
+          74
+        ],
+        [
+          109,
+          160
+        ]
+      ]
+    },
+    {
+      "name": "Sable",
+      "skin": "../assets/skins/sable.png",
+      "arms": "classic",
+      "position": [
+        [
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          30,
+          2,
+          1,
+          0
+        ],
+        [
+          44,
+          0.78,
+          1,
+          0
+        ],
+        [
+          91,
+          0.78,
+          1,
+          0
+        ],
+        [
+          106,
+          4,
+          1,
+          0
+        ]
+      ],
+      "bodyYaw": [
+        [
+          0,
+          -90
+        ]
+      ],
+      "clips": [
+        {
+          "clip": "guard",
+          "at": 0,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "sprint",
+          "at": 26,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "block",
+          "at": 44,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "slash",
+          "at": 56,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "guard",
+          "at": 78,
+          "blend": 3,
+          "hold": true
+        },
+        {
+          "clip": "knockdown",
+          "at": 91,
+          "blend": 3,
+          "hold": true
+        }
+      ],
+      "hold": {
+        "right": "sun_blade"
+      },
+      "wrist": 74
+    }
+  ],
+  "creatures": [],
+  "emitters": [
+    {
+      "preset": "trail_ice",
+      "actor": "Fuxion",
+      "bone": "tip"
+    },
+    {
+      "preset": "trail_gold",
+      "actor": "Sable",
+      "bone": "tip"
+    },
+    {
+      "preset": "arcs_ice",
+      "frame": 15,
+      "at": [
+        -1.46,
+        2,
+        0.12
+      ],
+      "scale": 0.3024
+    },
+    {
+      "preset": "impact",
+      "frame": 51,
+      "at": [
+        0,
+        2.28,
+        0.12
+      ],
+      "scale": 0.396
+    },
+    {
+      "preset": "gold_burst",
+      "frame": 68,
+      "at": [
+        0,
+        2.3,
+        0.12
+      ],
+      "scale": 0.36
+    },
+    {
+      "preset": "impact",
+      "frame": 69,
+      "at": [
+        0,
+        2.2,
+        0.12
+      ],
+      "scale": 0.46799999999999997
+    },
+    {
+      "preset": "thunderclap",
+      "frame": 92,
+      "at": [
+        0.57,
+        1.2,
+        0.12
+      ],
+      "scale": 0.5184
+    },
+    {
+      "preset": "quake",
+      "frame": 93,
+      "at": [
+        0.7,
+        1,
+        0.12
+      ],
+      "scale": 0.396
+    },
+    {
+      "preset": "ice_burst",
+      "frame": 96,
+      "at": [
+        0.7,
+        1.6,
+        0.12
+      ],
+      "scale": 0.432
+    }
+  ],
+  "shots": [
+    {
+      "id": "look",
+      "range": [
+        0,
+        26
+      ],
+      "path": [
+        [
+          -0.6,
+          2.68,
+          2.24,
+          -1.9,
+          2.52,
+          0,
+          46
+        ],
+        [
+          -0.96,
+          2.7,
+          1.87,
+          -1.9,
+          2.66,
+          0,
+          43
+        ]
+      ],
+      "handheld": 0.022,
+      "shake": []
+    },
+    {
+      "id": "rush",
+      "range": [
+        26,
+        45
+      ],
+      "path": [
+        [
+          0.1,
+          2,
+          8.6,
+          0,
+          2,
+          0,
+          63
+        ],
+        [
+          0.1,
+          1.6,
+          4.85,
+          0,
+          2,
+          0,
+          60
+        ]
+      ],
+      "handheld": 0.022,
+      "shake": []
+    },
+    {
+      "id": "counter",
+      "range": [
+        45,
+        76
+      ],
+      "path": [
+        [
+          -0.22,
+          2,
+          5.25,
+          0,
+          2.13,
+          0,
+          55
+        ],
+        [
+          0.63,
+          2.36,
+          5.0,
+          0,
+          2.14,
+          0,
+          55
+        ]
+      ],
+      "handheld": 0.022,
+      "shake": [
+        {
+          "frame": 51,
+          "strength": 0.11
+        },
+        {
+          "frame": 69,
+          "strength": 0.18
+        }
+      ]
+    },
+    {
+      "id": "strike",
+      "range": [
+        76,
+        104
+      ],
+      "path": [
+        [
+          -1.4,
+          1.7,
+          5.3,
+          0,
+          2.7,
+          0,
+          60
+        ],
+        [
+          0.35,
+          2.7,
+          5.6,
+          0.25,
+          2.08,
+          0,
+          56
+        ]
+      ],
+      "handheld": 0.022,
+      "shake": [
+        {
+          "frame": 92,
+          "strength": 0.18
+        }
+      ]
+    },
+    {
+      "id": "hero",
+      "range": [
+        104,
+        136
+      ],
+      "path": [
+        [
+          0.95,
+          1.66,
+          3.7,
+          -0.6,
+          2.04,
+          0,
+          46
+        ],
+        [
+          -0.18,
+          2.34,
+          3.1,
+          -0.6,
+          2.46,
+          0,
+          44
+        ]
+      ],
+      "handheld": 0.022,
+      "shake": [],
+      "out": [
+        "fade",
+        5
+      ]
+    }
+  ],
+  "look": {
+    "grain": 0.003,
+    "bloom": 0.105,
+    "bars": 0,
+    "exposure": 0.86,
+    "contrast": 0.16
+  }
+}

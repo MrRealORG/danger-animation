@@ -1,0 +1,349 @@
+{
+ "format": "danger.scene.1",
+ "title": "What the Sand Keeps",
+ "fps": 24,
+ "world": {
+  "seed": 7,
+  "dimension": "dunes"
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "actors": [
+  {
+   "name": "Sable",
+   "skin": "../assets/skins/sable.png",
+   "arms": "classic",
+   "position": [
+    [
+     0,
+     0,
+     1,
+     -22
+    ],
+    [
+     52,
+     0,
+     1,
+     0
+    ],
+    [
+     70,
+     0,
+     1,
+     1.4
+    ],
+    [
+     134,
+     0,
+     1,
+     1.4
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     0
+    ],
+    [
+     66,
+     0
+    ],
+    [
+     80,
+     180
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "sprint",
+     "at": 0,
+     "length": 50
+    },
+    {
+     "clip": "double_jump",
+     "at": 50,
+     "blend": 3
+    },
+    {
+     "clip": "iai_draw",
+     "at": 86,
+     "blend": 5,
+     "hold": true
+    }
+   ],
+   "hold": {
+    "right": "katana"
+   },
+   "wear": [
+    "sheathed_katana"
+   ],
+   "cape": {
+    "color": [
+     0.03,
+     0.03,
+     0.04
+    ],
+    "trim": [
+     0.8,
+     0.05,
+     0.06
+    ],
+    "wind": 0.8
+   },
+   "wrist": [
+    [
+     0,
+     74
+    ],
+    [
+     86,
+     74
+    ],
+    [
+     100,
+     96
+    ]
+   ]
+  }
+ ],
+ "creatures": [
+  {
+   "kind": "serpent",
+   "at": [
+    1,
+    0,
+    -16
+   ],
+   "yaw": 90,
+   "radius": 8,
+   "scale": 1.15,
+   "count": 26,
+   "rate": 1.25,
+   "phase": -0.4,
+   "roar": [
+    [
+     0,
+     0.2
+    ],
+    [
+     60,
+     0.3
+    ],
+    [
+     84,
+     1
+    ],
+    [
+     110,
+     1
+    ],
+    [
+     124,
+     0.2
+    ]
+   ]
+  }
+ ],
+ "emitters": [
+  {
+   "preset": "sand_burst",
+   "frame": 6,
+   "actor": "Sable",
+   "bone": "feet"
+  },
+  {
+   "preset": "sand_burst",
+   "frame": 20,
+   "actor": "Sable",
+   "bone": "feet"
+  },
+  {
+   "preset": "sand_burst",
+   "frame": 34,
+   "actor": "Sable",
+   "bone": "feet"
+  },
+  {
+   "preset": "footsteps",
+   "frame": 0,
+   "actor": "Sable",
+   "bone": "feet",
+   "until": 52
+  },
+  {
+   "preset": "quake",
+   "frame": 8,
+   "at": [
+    4,
+    1,
+    -26
+   ],
+   "scale": 1.8
+  },
+  {
+   "preset": "sand_burst",
+   "frame": 12,
+   "at": [
+    4,
+    1,
+    -26
+   ],
+   "scale": 3,
+   "count": 500
+  },
+  {
+   "preset": "sand_burst",
+   "frame": 58,
+   "at": [
+    2,
+    1,
+    -12
+   ],
+   "scale": 2.6,
+   "count": 500
+  },
+  {
+   "preset": "trail_gold",
+   "actor": "Sable",
+   "bone": "tip"
+  },
+  {
+   "preset": "shockwave",
+   "frame": 104,
+   "at": [
+    0,
+    1.2,
+    -3
+   ],
+   "speed": 22
+  },
+  {
+   "preset": "star_burst",
+   "frame": 105,
+   "at": [
+    0,
+    3.4,
+    -6
+   ],
+   "scale": 1.6
+  }
+ ],
+ "shots": [
+  {
+   "id": "chase",
+   "range": [
+    0,
+    50
+   ],
+   "path": [
+    [
+     -2.4,
+     1.2,
+     3.2,
+     0.2,
+     2.8,
+     -16,
+     56
+    ],
+    [
+     -3.4,
+     1.4,
+     7.4,
+     0.4,
+     3.0,
+     -8,
+     58
+    ]
+   ],
+   "handheld": 0.08,
+   "shake": [
+    {
+     "frame": 14,
+     "strength": 0.3
+    }
+   ],
+   "in": [
+    "fade",
+    10
+   ]
+  },
+  {
+   "id": "leap",
+   "range": [
+    50,
+    84
+   ],
+   "path": [
+    [
+     4.6,
+     1.2,
+     5.4,
+     0.4,
+     3.6,
+     -5,
+     60
+    ],
+    [
+     3.8,
+     1.6,
+     5.8,
+     0.2,
+     3.8,
+     -7,
+     60
+    ]
+   ],
+   "handheld": 0.08,
+   "shake": [
+    {
+     "frame": 60,
+     "strength": 0.4
+    }
+   ]
+  },
+  {
+   "id": "cut",
+   "range": [
+    84,
+    138
+   ],
+   "path": [
+    [
+     -2.6,
+     1.5,
+     6.0,
+     0.8,
+     3.8,
+     -7,
+     56
+    ],
+    [
+     -3.6,
+     2.0,
+     7.2,
+     1.0,
+     4.6,
+     -8,
+     60
+    ]
+   ],
+   "shake": [
+    {
+     "frame": 105,
+     "strength": 0.6,
+     "decay": 3
+    }
+   ],
+   "handheld": 0.05,
+   "out": [
+    "flash",
+    9
+   ]
+  }
+ ]
+}

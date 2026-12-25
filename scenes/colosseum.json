@@ -1,0 +1,444 @@
+{
+ "format": "danger.scene.1",
+ "title": "Champion",
+ "fps": 24,
+ "world": {
+  "seed": 7,
+  "dimension": "colosseum"
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "actors": [
+  {
+   "name": "Aurum",
+   "skin": "../assets/skins/aurum.png",
+   "arms": "classic",
+   "position": [
+    [
+     0,
+     -3.4,
+     1,
+     0
+    ],
+    [
+     44,
+     -1.5,
+     1,
+     0
+    ],
+    [
+     70,
+     -1.5,
+     1,
+     0
+    ],
+    [
+     84,
+     -0.8,
+     1,
+     0
+    ],
+    [
+     134,
+     -0.8,
+     1,
+     0
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     90
+    ],
+    [
+     100,
+     90
+    ],
+    [
+     112,
+     12
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "march",
+     "at": 0,
+     "length": 42
+    },
+    {
+     "clip": "shield_bash",
+     "at": 46,
+     "blend": 4
+    },
+    {
+     "clip": "overhead_slam",
+     "at": 74,
+     "blend": 4
+    },
+    {
+     "clip": "victory",
+     "at": 108,
+     "blend": 6,
+     "hold": true
+    }
+   ],
+   "hold": {
+    "right": "sun_blade",
+    "left": "tower_shield"
+   },
+   "wear": [
+    "crown"
+   ],
+   "cape": {
+    "color": [
+     0.05,
+     0.12,
+     0.42
+    ],
+    "trim": [
+     1,
+     0.72,
+     0.2
+    ],
+    "wind": 0.5
+   },
+   "wrist": [
+    [
+     0,
+     74
+    ],
+    [
+     104,
+     74
+    ],
+    [
+     116,
+     176
+    ]
+   ]
+  },
+  {
+   "name": "Sable",
+   "skin": "../assets/skins/sable.png",
+   "arms": "classic",
+   "position": [
+    [
+     0,
+     3.6,
+     1,
+     0
+    ],
+    [
+     44,
+     1.3,
+     1,
+     0
+    ],
+    [
+     62,
+     2.0,
+     1,
+     0
+    ],
+    [
+     86,
+     2.0,
+     1,
+     0
+    ],
+    [
+     96,
+     3.4,
+     1,
+     0
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     -90
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "strut",
+     "at": 0,
+     "length": 42
+    },
+    {
+     "clip": "block",
+     "at": 46,
+     "blend": 4
+    },
+    {
+     "clip": "dual_flurry",
+     "at": 58,
+     "speed": 1.6,
+     "blend": 3
+    },
+    {
+     "clip": "knockdown",
+     "at": 86,
+     "blend": 2,
+     "hold": true
+    }
+   ],
+   "hold": {
+    "right": "war_axe"
+   },
+   "wrist": 74
+  }
+ ],
+ "creatures": [
+  {
+   "kind": "golem",
+   "at": [
+    -13,
+    1,
+    -13
+   ],
+   "yaw": 40,
+   "scale": 0.9,
+   "color": [
+    0.42,
+    0.32,
+    0.2
+   ],
+   "glow": [
+    1,
+    0.7,
+    0.2
+   ]
+  },
+  {
+   "kind": "golem",
+   "at": [
+    13,
+    1,
+    -13
+   ],
+   "yaw": -40,
+   "scale": 0.9,
+   "color": [
+    0.42,
+    0.32,
+    0.2
+   ],
+   "glow": [
+    1,
+    0.7,
+    0.2
+   ]
+  }
+ ],
+ "emitters": [
+  {
+   "preset": "trail_gold",
+   "actor": "Aurum",
+   "bone": "tip"
+  },
+  {
+   "preset": "trail_red",
+   "actor": "Sable",
+   "bone": "tip"
+  },
+  {
+   "preset": "impact",
+   "frame": 54,
+   "at": [
+    0,
+    2.2,
+    0.2
+   ]
+  },
+  {
+   "preset": "impact",
+   "frame": 66,
+   "at": [
+    0,
+    2.4,
+    0.2
+   ]
+  },
+  {
+   "preset": "impact",
+   "frame": 72,
+   "at": [
+    0.2,
+    2.0,
+    0.2
+   ]
+  },
+  {
+   "preset": "quake",
+   "frame": 87,
+   "at": [
+    0.9,
+    1.1,
+    0
+   ],
+   "scale": 0.9
+  },
+  {
+   "preset": "firework_gold",
+   "frame": 100,
+   "at": [
+    -18,
+    8,
+    -26
+   ],
+   "height": 16
+  },
+  {
+   "preset": "firework_rainbow",
+   "frame": 108,
+   "at": [
+    14,
+    8,
+    -30
+   ],
+   "height": 18
+  },
+  {
+   "preset": "firework_gold",
+   "frame": 118,
+   "at": [
+    -4,
+    8,
+    -34
+   ],
+   "height": 20
+  },
+  {
+   "preset": "confetti",
+   "frame": 110,
+   "at": [
+    0,
+    6,
+    0
+   ],
+   "scale": 1.6
+  },
+  {
+   "preset": "gold_burst",
+   "frame": 116,
+   "actor": "Aurum",
+   "bone": "tip"
+  }
+ ],
+ "shots": [
+  {
+   "id": "face",
+   "range": [
+    0,
+    44
+   ],
+   "path": [
+    [
+     0,
+     1.2,
+     6.4,
+     0,
+     2.8,
+     -3,
+     54
+    ],
+    [
+     0,
+     1.6,
+     5.2,
+     0,
+     2.7,
+     -3,
+     52
+    ]
+   ],
+   "handheld": 0.04,
+   "in": [
+    "fade",
+    12
+   ]
+  },
+  {
+   "id": "clash",
+   "range": [
+    44,
+    86
+   ],
+   "path": [
+    [
+     3.4,
+     1.6,
+     4.4,
+     0.2,
+     2.3,
+     0,
+     52
+    ],
+    [
+     -1.6,
+     1.7,
+     4.8,
+     0.2,
+     2.2,
+     0,
+     52
+    ]
+   ],
+   "handheld": 0.07,
+   "shake": [
+    {
+     "frame": 54,
+     "strength": 0.35
+    },
+    {
+     "frame": 70,
+     "strength": 0.2
+    }
+   ]
+  },
+  {
+   "id": "crown",
+   "range": [
+    86,
+    138
+   ],
+   "path": [
+    [
+     2.8,
+     1.2,
+     4.6,
+     -0.6,
+     2.8,
+     -1,
+     54
+    ],
+    [
+     1.0,
+     1.0,
+     5.6,
+     -0.8,
+     5.4,
+     -6,
+     62
+    ]
+   ],
+   "handheld": 0.05,
+   "shake": [
+    {
+     "frame": 88,
+     "strength": 0.5
+    }
+   ],
+   "out": [
+    "fade",
+    14
+   ]
+  }
+ ]
+}

@@ -12,10 +12,10 @@ import clips,director,effects,materials,performance,rigs,shaders,stages,hdr,dime
 from PIL import Image, ImageFilter
 from math import sin,cos,radians,pi
 ROOT=Path(__file__).resolve().parent
-VERSION='1.0'
+VERSION='4.3'
 NATIVE=('world.cpp','fx.cpp')
-MODULES=('danger.py','director.py','clips.py','rigs.py','effects.py','shaders.py','stages.py','materials.py','performance.py')
-FILM=('hdr.py','blocks.py','dimensions.py','animations.py','creatures.py','particles.py','native/world02.cpp','native/dimensions.cpp')
+MODULES=('danger.py','night_tape.py','director.py','clips.py','rigs.py','effects.py','shaders.py','stages.py','materials.py','performance.py')
+FILM=('native/gpu.cu','native/cast_trace.inl','face_decals.py','cast_rigs.py','native/cast.hpp','animations_plus.py','particles_plus.py','items_plus.py','dimensions_plus.py','creature_bridge.py','native/creatures.mjs','hdr.py','blocks.py','dimensions.py','animations.py','creatures.py','particles.py','native/world02.cpp','native/dimensions.cpp')
 MATERIALS=materials.BASE
 def check(ok,msg):
     if not ok:raise ValueError(msg)
@@ -95,7 +95,7 @@ def readscene(path,override=None):
         p.setdefault('light',{'sun':[.4,.8,.4]});p.setdefault('pack',os.path.relpath(ROOT/'packs'/'Fidelity-104.zip',path.resolve().parent))
         p.setdefault('render',{'width':1280,'height':720,'samples':2,'shutter':180,'spatial':1})
     if modern:p.setdefault('light',{});p.setdefault('render',{});p['render']={**dict(width=1280,height=720,samples=2,shutter=180,spatial=1),**p['render']};p.setdefault('world',{});p['world'].setdefault('seed',1)
-    check(1<=p['fps']<=120 and len(p['actors'])<=64 and (p['actors'] or p.get('creatures') or modern),'Invalid frame rate or actor count')
+    check(1<=p['fps']<=120 and len(p['actors'])<=64 and (p['actors'] or p.get('creatures') or p.get('cast') or modern),'Invalid frame rate or actor count')
     end=0
     for shot in p['shots']:
         lo,hi=shot['range'];check(lo==end and isinstance(hi,int) and hi>lo,'Shots must cover consecutive frames');end=hi
@@ -129,6 +129,10 @@ def readscene(path,override=None):
     if film:p['_glow']=glow_layer(p['actors'],pixels)
     if p.get('pack'):p['_packpath']=str(path.parent/p['pack'])
     p['_media']=performance.prepare(p,path.parent)
+    if p.get('cast'):
+        import cast_rigs
+        check(film,'Cast requires a named HDR dimension')
+        cast_rigs.prepare(p,path.parent)
     return p,np.ascontiguousarray(pixels) if pixels else np.zeros((1,64,64,4),np.uint8),end
 def build_native():
     # -march=native ties the library to this processor, so the name includes its feature set.
@@ -209,6 +213,15 @@ def seek_world(e,f):
     while e.cursor<len(e.queue) and e.queue[e.cursor][0]<=f:
         apply(e,e.queue[e.cursor][1]);e.cursor+=1
 def evaluate(p,pixels,e,frame):
+    image=render_base(p,pixels,e,frame)
+    if 'nightTape' in p or any('nightTape' in shot for shot in p['shots']):
+        import night_tape
+        seconds=(frame+.5)/p['render'].get('fps',p['fps'])
+        shot=next((s for s in p['shots'] if seconds*p['fps']<s['range'][1]),p['shots'][-1])
+        return night_tape.apply(image,shot.get('nightTape',p.get('nightTape',0)),seconds)
+    return image
+
+def render_base(p,pixels,e,frame):
     if isinstance(e,hdr.Handle):return hdr.evaluate(p,pixels,e,frame)
     if p.get('shader') is not None:return director.evaluate(p,pixels,e,frame,seek_world,pose,track,rotation)
     e.environment(None,0)
@@ -288,7 +301,9 @@ def setup(args):
     for name in names[len(MATERIALS):]:
         check(all(k in tiles for k in materials.faces(name)),'Missing cube texture '+name)
     timeline(p)
+    if hdr.required():check(hdr.wants(p),'CUDA requires an HDR dimension or look, without a legacy shader block')
     signature=hashlib.sha256(json.dumps({k:v for k,v in p.items() if not k.startswith('_')},sort_keys=True).encode()+pixels.tobytes())
+    signature.update(b'cuda-strict' if hdr.required() else b'auto' if hdr.gpu_wanted() else b'cpu')
     for k,v in p['_media'].items():
         signature.update(k.encode())
         signature.update(v.tobytes()+str(v.shape).encode() if isinstance(v,np.ndarray) else json.dumps(v).encode())
@@ -323,6 +338,8 @@ def listing(kind):
 def catalogue():
     import animations,creatures,particles
     print('\n'.join(f'{k} ({len(v)}): '+', '.join(v) for k,v in {'particle presets':sorted(effects.PRESETS),'animation clips':clips.NAMES,'easings':list(clips.EASE),'creatures':list(rigs.CREATURES),'gear':rigs.GEAR,
+      'Roblox mouths':[str(i) for i in range(2,111,2)],
+      'NightTape modes ('+('local ZIP found' if (ROOT/'packs/NightTape-1.0.zip').exists() else 'requires local ZIP')+')':list('123456'),
       'looks':list(shaders.LOOKS),'skies':list(shaders.SKIES),'stages':list(stages.STAGES),'sigils':list(director.SIGILS),'impacts':list(director.IMPACTS),
       'dimensions':list(dimensions.REGISTRY),'film particles':sorted(particles.PRESETS),'film clips':list(animations.CLIPS),'film creatures':list(creatures.KINDS)}.items()))
 def bench(p,pixels,n):
@@ -334,7 +351,7 @@ def bench(p,pixels,n):
     emit(benchmark=f"{r['width']}x{r['height']}",device=device,samples=r['samples'],threads=int(os.environ['OMP_NUM_THREADS']),median_ms=round(float(np.median(times))*1000,1),fps=round(1/float(np.median(times)),2))
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('command',choices=['check','frame','render','encode','preview','list','bench','reel','dimensions','particles','clips','creatures'])
+    ap.add_argument('command',choices=['cast','check','frame','render','encode','preview','list','bench','reel','dimensions','particles','clips','creatures'])
     ap.add_argument('--scene',type=Path,default=ROOT/'scene.json');ap.add_argument('--skin',type=Path)
     ap.add_argument('--out',type=Path,default=Path('output'));ap.add_argument('--frame',type=int,default=0)
     ap.add_argument('--preset',choices=PRESETS);ap.add_argument('--res',help='WIDTHxHEIGHT e.g. 3840x2160')
@@ -343,11 +360,16 @@ def main():
     ap.add_argument('--audit',type=Path,help='Write a report of PNG hashes for the selected pack')
     ap.add_argument('--strict',action='store_true',help='Reject missing texture slots')
     ap.add_argument('--stream',action='store_true',help='Pipe RGB frames into FFmpeg and skip PNG writing')
+    ap.add_argument('--require-gpu',action='store_true',help='Require CUDA HDR tracing and accumulate shutter samples on device')
     ap.add_argument('--gpu',action='store_true',help='Trace on a CUDA GPU (same as DANGER_GPU=1); falls back to the CPU when none is found')
     ap.add_argument('--cpu',action='store_true',help='Force the CPU renderer even when DANGER_GPU is set')
     ap.add_argument('--threads',type=int,default=min(16,len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else os.cpu_count() or 4))
     for k in [*KEYS,'start','end']:ap.add_argument('--'+k,type=int)
     args=ap.parse_args()
+    if args.command=='cast':
+        import cast_rigs
+        print(json.dumps(list(cast_rigs.inventory()),indent=2))
+        return
     if args.command=='list':return catalogue()
     if args.command in ('dimensions','particles','clips','creatures'):return listing(args.command)
     if args.command=='reel':
@@ -356,6 +378,9 @@ def main():
         args.preset=args.preset or 'draft';args.stream=True
     check(1<=args.threads<=128,'Invalid thread count')
     os.environ['OMP_NUM_THREADS']=str(args.threads)
+    if args.require_gpu:
+        check(not args.cpu,'Choose either --require-gpu or --cpu')
+        os.environ['DANGER_REQUIRE_GPU']='1'
     if args.gpu:os.environ['DANGER_GPU']='1'
     if args.cpu:os.environ['DANGER_GPU']='0'
     p,pixels,n,dst=setup(args);r=p['render']

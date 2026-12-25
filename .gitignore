@@ -26,3 +26,8 @@ Thumbs.db
 __MACOSX/
 .vscode/
 .idea/
+
+node_modules/
+dist/
+
+/packs/NightTape-*.zip

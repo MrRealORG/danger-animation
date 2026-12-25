@@ -161,6 +161,7 @@ def expand(em,parent=None):
     name=em.get('preset')
     if name is not None and name not in PRESETS:raise ValueError('Unknown particle preset '+str(name)+'. Try python danger.py particles')
     d=dict(base);d.update(PRESETS.get(name,{}));d.update(em)
+    if d['kind'] in ('trail','bodytrail') and not d.get('actor'):raise ValueError('Trail requires an actor name')
     if d['kind']=='combo':
         out=[];share={k:v for k,v in em.items() if k not in ('preset','count')}
         for i,q in enumerate(d['parts']):
@@ -392,3 +393,4 @@ def collect(p,h,f,cam,shot,shutter):
         r=(field if em['kind']=='field' else emit if em['kind'] in ('stream','burst') else special)(p,em,t,max(shutter,1/240),cam,h)
         if len(r):out.append(r)
     return np.ascontiguousarray(np.concatenate(out),np.float32) if out else EMPTY
+import particles_plus  # 2.0 presets

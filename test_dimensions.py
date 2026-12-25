@@ -43,7 +43,7 @@ class Particles(unittest.TestCase):
         cam=np.array([4,2,9,0,2,0,50.])
         for name in particles.PRESETS:
             with self.subTest(name):
-                q=dict(self.p,ambience=[],emitters=[dict(preset=name,actor='Fuxion',bone='tip') if name.endswith('_trail') else dict(preset=name)]);q.pop('_emit',None);q.pop('_sites',None);total=0
+                q=dict(self.p,ambience=[],emitters=[dict(preset=name,actor='Fuxion',bone='tip') if particles.PRESETS[name].get('kind') in ('trail','bodytrail') else dict(preset=name)]);q.pop('_emit',None);q.pop('_sites',None);total=0
                 for f in (range(0,120,4) if name=='distant_lightning' else (1,3,8,20,44,88,103)):r=particles.collect(q,self.h,f,cam,{},1/48);self.assertTrue(np.isfinite(r).all());total+=len(r)
                 if name!='lava_pops':self.assertGreater(total,0)
     def test_seeking_is_exact(self):

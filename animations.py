@@ -268,10 +268,22 @@ def body(a,idx,f):
         o,M=b['arm'+k];part(o,M,[0,-1,0],[arm,6,4],A,A2,0,mirror=mir);o,M=b['fore'+k];part(o,M,[0,-3,0],[arm,6,4],A,A2,6,mirror=mir);o,M=b['elbow'+k];part(o,M,[0,0,0],[arm,4,4],A,None,4,mirror=mir,shrink=.03)
         o,M=b['leg'+k];part(o,M,[0,-3,0],[4,6,4],G,G2,0,mirror=mir,shrink=.01*(k=='L'));o,M=b['shin'+k];part(o,M,[0,-3,0],[4,6,4],G,G2,6,mirror=mir,foot=1,shrink=.01*(k=='L'));o,M=b['knee'+k];part(o,M,[0,0,0],[4,4,4],G,None,4,mirror=mir,shrink=.03)
     if a.get('cape'):rows+=cape(a,b,s,f,200+idx)
-    return rows+held(a,b,s,f,100+idx)
+    return rows+held(a,b,s,f,100+idx)+worn(a,b,s,f,400+idx)
+def worn(a,b,s,f,group):
+    """`wear`: list of names from items_plus.WEAR, attached to the head, the back or the feet."""
+    from items_plus import WEAR
+    out=[]
+    for name in a.get('wear') or []:
+        bone,motion,boxes=WEAR[name];o,M=b['torso'] if bone=='back' else b['head'] if bone=='head' else ((b['footR'][0]+b['footL'][0])/2,b['body'][1]);t=f/24
+        for side in ((-1,1) if motion=='wing' else (0,)):
+            R=M@rotation(y=side*(-.30-.42*sin(t*5.2)),z=side*(.10+.16*sin(t*5.2-.6))) if side else M;up=.5*sin(t*2.4) if motion=='bob' else 0
+            for x0,y0,z0,x1,y1,z1,c,e,g in boxes:
+                k=side or 1;out.append(plain(o+R@(np.array([(x0+x1)*k,y0+y1+2*up,z0+z1])/2*s),np.array([x1-x0,y1-y0,z1-z0])/2*s,R,c,e,g,group,.8))
+    return out
 def stage(p,pixels,f,e):
     """All actor, item and Blockbench prop rows for one instant, plus authored lights."""
     import performance
     rows=[r for i,a in enumerate(p['actors']) if not a.get('hidden') and a.get('from',0)<=f<a.get('until',1e9) for r in body(a,i,f)]
     for i,r in enumerate(performance.animate(p,pixels,f,e,track,rotation)):rows.append([*r[:15],0,0,1,1,1,1,0,r[28],0,0,0,300+i//12,1,1,1,0,0,.5,0,0,0])
     return rows,[list(map(float,l)) for l in e.lampdata.reshape(-1,7)] if len(e.lampdata) else []
+import animations_plus,items_plus  # 2.0 clips, items and wearables

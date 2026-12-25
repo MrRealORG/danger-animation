@@ -1,0 +1,330 @@
+{
+  "format": "danger.scene.1",
+  "fps": 24,
+  "world": {
+    "seed": 7,
+    "dimension": "blossom"
+  },
+  "actors": [],
+  "cast": [
+    {
+      "rig": "Alex2",
+      "position": [
+        [
+          0,
+          0,
+          1,
+          0.4
+        ]
+      ],
+      "rotation": [
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          24,
+          0,
+          0,
+          0
+        ],
+        [
+          47,
+          0,
+          -12,
+          0
+        ]
+      ],
+      "scale": 1,
+      "until": 48,
+      "from": 0,
+      "actions": [
+        [
+          0,
+          "idle"
+        ]
+      ],
+      "attachments": [
+        {
+          "rig": "mouth2",
+          "position": [
+            [
+              0,
+              0,
+              24.4,
+              8.3
+            ]
+          ],
+          "actions": [
+            [
+              0,
+              "m_2"
+            ],
+            [
+              9,
+              "m_8"
+            ],
+            [
+              13,
+              "m_4"
+            ],
+            [
+              18,
+              "m_2"
+            ],
+            [
+              24,
+              "m_10"
+            ],
+            [
+              30,
+              "m_1"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "rig": "alex",
+      "position": [
+        [
+          0,
+          -1.25,
+          1,
+          -0.1
+        ]
+      ],
+      "rotation": [
+        [
+          0,
+          0,
+          18,
+          0
+        ]
+      ],
+      "scale": 1,
+      "until": 48,
+      "from": 0,
+      "texture": "../cast/Yuzki/look.png",
+      "attachments": [
+        {
+          "rig": "Yuzki",
+          "rotation": [
+            [
+              0,
+              0,
+              180,
+              0
+            ]
+          ]
+        }
+      ],
+      "actions": [
+        [
+          0,
+          "idle"
+        ]
+      ]
+    },
+    {
+      "rig": "baby_steve",
+      "position": [
+        [
+          0,
+          1.25,
+          1,
+          0.1
+        ]
+      ],
+      "rotation": [
+        [
+          0,
+          0,
+          -22,
+          0
+        ]
+      ],
+      "scale": 1,
+      "until": 48,
+      "from": 0,
+      "texture": "../assets/fuxion.png",
+      "actions": [
+        [
+          0,
+          "idle"
+        ]
+      ]
+    },
+    {
+      "rig": "verity_ball",
+      "position": [
+        [
+          48,
+          -1.28,
+          2.25,
+          0
+        ],
+        [
+          95,
+          -1.28,
+          2.48,
+          0
+        ]
+      ],
+      "rotation": [
+        [
+          48,
+          0,
+          180,
+          0
+        ]
+      ],
+      "scale": 0.42,
+      "until": 96,
+      "from": 48
+    },
+    {
+      "rig": "verity_open",
+      "position": [
+        [
+          48,
+          0,
+          1,
+          0.45
+        ],
+        [
+          95,
+          0,
+          1,
+          1.25
+        ]
+      ],
+      "rotation": [
+        [
+          48,
+          0,
+          0,
+          0
+        ]
+      ],
+      "scale": 1.35,
+      "until": 96,
+      "from": 48
+    },
+    {
+      "rig": "verity_giant",
+      "position": [
+        [
+          48,
+          -2.3,
+          1,
+          -0.8
+        ]
+      ],
+      "rotation": [
+        [
+          48,
+          0,
+          100,
+          0
+        ]
+      ],
+      "scale": 1.75,
+      "until": 96,
+      "from": 48
+    },
+    {
+      "rig": "warden",
+      "position": [
+        [
+          48,
+          1.65,
+          1,
+          -0.4
+        ]
+      ],
+      "rotation": [
+        [
+          48,
+          0,
+          -20,
+          0
+        ]
+      ],
+      "scale": 1,
+      "until": 96,
+      "from": 48,
+      "actions": [
+        [
+          48,
+          "animation.warden.roar"
+        ]
+      ]
+    }
+  ],
+  "render": {
+    "width": 960,
+    "height": 540,
+    "samples": 1,
+    "spatial": 1,
+    "shutter": 160
+  },
+  "shots": [
+    {
+      "id": "warning",
+      "range": [
+        0,
+        48
+      ],
+      "path": [
+        [
+          0,
+          2.4,
+          4.5,
+          0,
+          2.15,
+          0,
+          39
+        ],
+        [
+          0.3,
+          2.7,
+          2.35,
+          0,
+          2.59,
+          0.4,
+          38
+        ]
+      ]
+    },
+    {
+      "id": "arrival",
+      "range": [
+        48,
+        96
+      ],
+      "path": [
+        [
+          0,
+          2.15,
+          5.4,
+          0,
+          2.65,
+          0,
+          43
+        ],
+        [
+          -0.28,
+          2.9,
+          3.15,
+          0,
+          3.21,
+          1.2,
+          37
+        ]
+      ]
+    }
+  ]
+}

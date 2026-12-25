@@ -89,6 +89,8 @@ def shard_ring(d,f,fps,g):
     for i in range(n):q=np.random.default_rng(i+d.get('seed',0));a=i*2*pi/n+t*d.get('spin',.8);h=q.uniform(-.8,.8)*d.get('height',1.4);w=q.uniform(.10,.30);A=rotation(q.uniform(0,6)+t*q.uniform(.5,2),q.uniform(0,6)+t,0);r.box(o,np.eye(3),(0,0,0),(1e-4,1e-4,1e-4),(0,0,0)) if k<.01 else r.rows.append(plain(o+np.array([cos(a)*R*k,h+.2*sin(t*2+i),sin(a)*R*k])*s,np.array([w,w*1.4,w])*s*min(1,k*2),A,d.get('color',(.05,.045,.06)) if i%3 else d.get('glow',(.7,.2,1.3)),0 if i%3 else 2.4,.1,g,.7))
     return r.rows
 KINDS=dict(dragon=dragon,whale=whale,crystal=crystal,jelly=jelly,car=car,golem=golem,shard_ring=shard_ring)
+from creature_bridge import draw as studio_rig
+for key in ['dragon', 'whale', 'crystal', 'jelly', 'car', 'golem', 'shard_ring', 'phoenix', 'serpent', 'spider', 'wolf', 'steed', 'stag', 'ghost', 'mech', 'drone', 'ufo', 'airship', 'manta', 'bats', 'butterflies', 'slime', 'turret', 'meteor', 'snowman', 'train', 'chest', 'gate', 'drums', 'throne', 'anvil']:KINDS.setdefault(key,studio_rig)
 def stage(p,f,start=0):
     rows=[];g=1000
     for d in p.get('creatures',[]):

@@ -1,0 +1,300 @@
+{
+ "format": "danger.scene.1",
+ "title": "Sky Regatta",
+ "fps": 24,
+ "world": {
+  "seed": 7,
+  "dimension": "skylands"
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "actors": [
+  {
+   "name": "Kori",
+   "skin": "../assets/skins/kori.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     -13,
+     13,
+     -30
+    ],
+    [
+     60,
+     -3,
+     6.5,
+     -8
+    ],
+    [
+     104,
+     4.5,
+     4.6,
+     1.5
+    ],
+    [
+     140,
+     15,
+     8,
+     9
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     24
+    ],
+    [
+     60,
+     34
+    ],
+    [
+     104,
+     52
+    ],
+    [
+     140,
+     62
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "glide",
+     "at": 0
+    }
+   ],
+   "plant": false,
+   "wear": [
+    "angel_wings"
+   ],
+   "hold": {
+    "right": "war_banner"
+   },
+   "wrist": [
+    [
+     0,
+     20
+    ]
+   ]
+  }
+ ],
+ "creatures": [
+  {
+   "kind": "airship",
+   "path": [
+    [
+     0,
+     26,
+     14,
+     -52
+    ],
+    [
+     142,
+     15,
+     13,
+     -24
+    ]
+   ],
+   "scale": 1.2
+  },
+  {
+   "kind": "airship",
+   "path": [
+    [
+     0,
+     -30,
+     17,
+     -50
+    ],
+    [
+     142,
+     -6,
+     18,
+     -36
+    ]
+   ],
+   "scale": 1.0,
+   "color": [
+    0.05,
+    0.2,
+    0.5
+   ]
+  },
+  {
+   "kind": "manta",
+   "path": [
+    [
+     0,
+     -26,
+     16,
+     -40
+    ],
+    [
+     70,
+     0,
+     12,
+     -22
+    ],
+    [
+     142,
+     30,
+     15,
+     -12
+    ]
+   ],
+   "scale": 1.2
+  },
+  {
+   "kind": "manta",
+   "path": [
+    [
+     10,
+     -32,
+     19,
+     -46
+    ],
+    [
+     80,
+     -5,
+     15,
+     -28
+    ],
+    [
+     152,
+     26,
+     18,
+     -18
+    ]
+   ],
+   "scale": 0.9,
+   "phase": 1
+  }
+ ],
+ "emitters": [
+  {
+   "preset": "rainbow_trail",
+   "frame": 0,
+   "actor": "Kori",
+   "bone": "feet",
+   "count": 260
+  },
+  {
+   "preset": "feather_burst",
+   "frame": 60,
+   "actor": "Kori",
+   "bone": "torso"
+  },
+  {
+   "preset": "feather_fall"
+  },
+  {
+   "preset": "firework_gold",
+   "frame": 108,
+   "at": [
+    22,
+    14,
+    -34
+   ],
+   "height": 14
+  }
+ ],
+ "shots": [
+  {
+   "id": "dive",
+   "range": [
+    0,
+    60
+   ],
+   "path": [
+    [
+     3.2,
+     3.8,
+     3.4,
+     -6,
+     8.4,
+     -18,
+     56
+    ],
+    [
+     4.6,
+     3.6,
+     4.2,
+     -2.4,
+     6.6,
+     -8,
+     54
+    ]
+   ],
+   "handheld": 0.05,
+   "in": [
+    "fade",
+    14
+   ]
+  },
+  {
+   "id": "pass",
+   "range": [
+    60,
+    104
+   ],
+   "path": [
+    [
+     -4.6,
+     2.2,
+     4.8,
+     0,
+     6.0,
+     -4,
+     58
+    ],
+    [
+     -1.6,
+     2.6,
+     7.4,
+     3.8,
+     5.2,
+     1,
+     56
+    ]
+   ],
+   "handheld": 0.06
+  },
+  {
+   "id": "fleet",
+   "range": [
+    104,
+    142
+   ],
+   "path": [
+    [
+     -3.0,
+     2.0,
+     9.6,
+     9,
+     9.6,
+     -8,
+     60
+    ],
+    [
+     -5.0,
+     3.0,
+     11.8,
+     10,
+     12.6,
+     -14,
+     62
+    ]
+   ],
+   "handheld": 0.04,
+   "out": [
+    "fade",
+    14
+   ]
+  }
+ ]
+}

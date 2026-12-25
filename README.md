@@ -1,3 +1,85 @@
+# Danger Animation 4.3 · Colab GPU renderer
+
+Open [the notebook](Danger-Animation-v4.3.ipynb) in Google Colab, select a GPU runtime, and run the cells in order. Upload the Colab runtime ZIP or the complete v4.3 project ZIP when prompted. Only upload a project whose code you trust. The optional NightTape ZIP goes in the same upload selection. Download your MP4 before disconnecting.
+
+The notebook compares two small CPU and CUDA renders, then previews one full-size frame. It stops on a large mean color difference or a nearly blank GPU frame. These checks catch gross failures and do not establish pixel identity. The default render preserves aspect ratio and scene FPS with a 1080-pixel short edge, four shutter samples, two spatial samples and H.264 CRF 15 encoding. Output is silent. Choose 2160 for UHD on a 16:9 scene.
+
+On Linux with CUDA, install requirements.txt, FFmpeg, g++ with OpenMP and Node 22+. Run these commands from the project root.
+
+```bash
+python colab_render.py verify
+python colab_render.py preview --scene scenes/expressions.json --frame 13
+python colab_render.py render --scene scenes/cast-show.json --size 1080 --fps 24
+```
+
+Use `--require-gpu` on the main CLI for strict CUDA ray tracing. It keeps shutter samples in GPU memory until the final sample and reads depth once. Cast triangles share CPU and CUDA intersection code. The older `--gpu` option allows CPU fallback. Legacy scenes with a shader block use the CPU. Posing, building the mesh acceleration structure, bokeh, and encoding still use CPU time. Hardware speed varies. Older benchmarks below predate imported rigs.
+
+## v4.2 faces and display effects
+
+## Face attachments
+
+Render a clean example with `python danger.py render --scene scenes/expressions.json --stream`. To switch expressions on Alex2, put this object in the actor's attachments array in place of mouth2.
+
+```json
+{"rig":"roblox","bone":"head","faces":[[0,18],[9,44],[17,72],[24,80]]}
+```
+
+Each pair selects a Part texture by frame number and even ID from 2 through 110. The 55 mouth overlays follow the head and omit the drawn eyes using texture coordinates. Original PNGs stay intact. The windows are hand fitted, so details joined to eyes can be clipped. Adjust the attachment position for other head sizes. Use `"fullFace":true` for the original expression on a blank skin, or the string `"Mogu2"` for the extra graphic. Check rights before republishing third-party assets.
+
+## NightTape 1.0
+
+The engine has 21 director looks and 14 sky presets. The optional NightTape pass runs after rendering on both the director and HDR paths. It uses the local pack's analog display shader, with six active modes. It does not import Minecraft's world lighting. Run `python danger.py list` to see available presets.
+
+1. Put your original NightTape-1.0.zip in packs/. It stays outside Git and the release ZIP. The adapter checks the display shader against the supplied 1.0 version.
+2. On Linux install an EGL/OpenGL 3.3 driver (Mesa works) and run `python -m pip install moderngl`.
+3. Run `python danger.py render --scene demos/night-tape.json --stream`. The first second is clean and the second uses mode 2.
+
+Set `"nightTape":2` at scene or shot level. Mode 0 turns it off. For finer control use `"nightTape":{"mode":2,"lines":48,"noise":55}`. Other integer controls include curve, pitch, snow, drift, fringe, tint, pixels and borders. The adapter reads shaders/lib/nightTape.glsl from the local ZIP. Credit to Night Tape and its [Complementary](https://www.complementary.dev/) base. See the pack's License.txt for its terms.
+
+## v4.1 cast
+
+Run the new cast scenes with the Python CLI after installing the dependencies below. The browser preview still shows the v4 scenes.
+
+```bash
+python danger.py cast
+python danger.py frame --scene scenes/villains.json --frame 16 --res 1280x720
+python danger.py render --scene scenes/cast-show.json --res 768x432 --samples 1 --stream
+```
+
+The four-second scene cuts from Alex, Yuzki and a small Fuxion to Verity and the Warden. [Villains](scenes/villains.json) is a standalone two-second shot with expression changes. See the [cast guide](CAST.md) and [machine-readable catalog](cast/catalog.json) for the imported characters, skins and actions.
+
+## v4 browser preview
+
+Open **Studio.html** in a current desktop browser and select **Last Spark**. The 9:16 scene features Fuxion and Sable at the Blossom Shrine. **Release.html** is the separate download page. For the exact 5.67-second sample with timed sound effects, use the CLI.
+
+## Render locally
+
+Install Python 3.10+, g++ with OpenMP and FFmpeg on Linux. Node 22+ runs the extended creature library. The worker is bundled in native/creatures.mjs and requires no npm install. CUDA is optional.
+
+```bash
+python -m pip install -r requirements.txt
+python last_spark.py
+python danger.py frame --scene scenes/last-spark.json --frame 51 --res 540x960
+OMP_NUM_THREADS=4 python -m unittest -q
+```
+
+The CLI creates Last-Spark.mp4 using 24 FPS and 540 × 960 pixels. Change the scene render dimensions to scale it up. The browser uses its own rendering and audio paths and can differ from the CLI. Use the CPU option if WebGPU is unavailable.
+
+## Changes in v4
+
+* The current main branch and CUDA branch are integrated with both uploaded projects. The legacy renderers and films remain available.
+* The expanded library contains 22 dimensions, 161 clips, 208 particle presets and 31 creature or prop types. A persistent Node worker shares the extended studio rigs with the CLI. Trails require an actor. The cache signature covers the new Python modules and bundled rigs.
+* Studio restores scene aspect ratios and offers 120 FPS export. Codec and GPU availability depend on the machine.
+* The release website has no temporary mirrors. Serve Danger-Animation-v4.zip alongside Release.html over HTTP to enable its download button. Otherwise it points to the repository releases page.
+
+## Rebuild the front ends
+
+Run `npm ci`, `npm run check` and `npm run build` inside **studio** and **site** separately. Copy their dist/index.html files to Studio.html and Release.html respectively. After editing browser rigs run `npm run bridge` inside studio. The WebAssembly binary is supplied. Rebuilding it requires ziglang and `bash core/build.sh`. The Python web exporter targets studio/src. Run generators on a development copy because they replace generated files.
+
+The source archive includes earlier showcase movies. Extract before uploading source to GitHub. The original reference guide below describes the 1.0 release and its older counts.
+
+---
+
 <div align="center">
 
 <img src="docs/brand/banner-1.0.jpg" alt="Danger Animation 1.0" width="100%">
@@ -9,7 +91,7 @@
 ### Code-driven voxel films, rendered on the CPU.
 
 <p>
-  <img alt="Version" src="https://img.shields.io/badge/version-v1.0-e0202b?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-v4.3-e0202b?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="C++ OpenMP" src="https://img.shields.io/badge/C%2B%2B-OpenMP-00599C?style=flat-square&logo=cplusplus&logoColor=white">
   <img alt="FFmpeg" src="https://img.shields.io/badge/FFmpeg-libx264-007808?style=flat-square&logo=ffmpeg&logoColor=white">

@@ -44,13 +44,14 @@ def pack(fields,data,f):
     return np.array(out,np.float32)
 
 # ------------------------------------------------------------------ native library
-def sources():return [ROOT/'native'/'world02.cpp',ROOT/'native'/'dimensions.cpp']
-def gpu_wanted():return os.environ.get('DANGER_GPU','').strip().lower() in ('1','true','yes','on')
+def sources():return [ROOT/'native'/'world02.cpp',ROOT/'native'/'dimensions.cpp',ROOT/'native'/'cast.hpp',ROOT/'native'/'cast_trace.inl']
+def required():return os.environ.get("DANGER_REQUIRE_GPU")=="1"
+def gpu_wanted():return required() or os.environ.get('DANGER_GPU','').strip().lower() in ('1','true','yes','on')
 def gpu_library():
     """CUDA build of the same library (native/gpu.cu). None when there is no nvcc or no usable GPU."""
     import shutil,sys
     nvcc=shutil.which('nvcc') or next((p for p in ('/usr/local/cuda/bin/nvcc','/usr/bin/nvcc') if os.path.exists(p)),None)
-    if not nvcc:print('[gpu] nvcc not found, using the CPU renderer',file=sys.stderr);return None
+    if not nvcc:print('[gpu] nvcc not found',file=sys.stderr);return None
     src=ROOT/'native'/'gpu.cu';ver=subprocess.run([nvcc,'--version'],capture_output=True,text=True).stdout
     key=hashlib.sha256(b''.join(s.read_bytes() for s in sources()+[src])+(platform.machine()+ver).encode()).hexdigest()[:12];lib=ROOT/f'dimensions-gpu-{key}.so'
     if not lib.exists():
@@ -59,19 +60,20 @@ def gpu_library():
         for arch in (['-arch=native'],['-arch=sm_75'],[]):
             r=subprocess.run(base[:1]+arch+base[1:],capture_output=True,text=True)
             if not r.returncode:break
-        else:print('[gpu] CUDA build failed, using the CPU renderer\n'+r.stderr[-3000:],file=sys.stderr);return None
+        else:print('[gpu] CUDA build failed\n'+r.stderr[-3000:],file=sys.stderr);return None
         temp.replace(lib)
     try:e=C.CDLL(str(lib))
     except OSError as ex:print(f'[gpu] could not load {lib.name}: {ex}',file=sys.stderr);return None
     e.gpu_name.restype=C.c_char_p
-    if not e.gpu_ok():print('[gpu] no CUDA device, using the CPU renderer',file=sys.stderr);return None
+    if not e.gpu_ok():print('[gpu] no CUDA device',file=sys.stderr);return None
     flag=lambda k:os.environ.get(k,'1').strip().lower() not in ('0','false','no','off')
     e.gpu_options.argtypes=[C.c_int,C.c_int];e.gpu_options.restype=None;e.gpu_options(int(flag('DANGER_GPU_BAKE')),int(flag('DANGER_GPU_POST')))
-    P,I=C.c_void_p,C.c_int;e.render_hdr_gpu.argtypes=[P,I,P,I,P,I,P,I,I,I,I,P,P];e.render_hdr_gpu.restype=I
+    P,I=C.c_void_p,C.c_int;e.render_hdr_gpu.argtypes=[P,I,P,I,P,I,P,I,I,I,I,P,P,I];e.render_hdr_gpu.restype=I
     print(f'[gpu] rendering on {e.gpu_name().decode()}',file=sys.stderr);return e
-def library():
-    e=gpu_library() if gpu_wanted() else None
+def library(cpu_only=False):
+    e=gpu_library() if not cpu_only and gpu_wanted() else None
     if e is not None:return bind(e,True)
+    if required() and not cpu_only:raise ValueError('CUDA unavailable. Select a GPU runtime with nvcc and check the build log.')
     cpu='';info=Path('/proc/cpuinfo')
     if info.exists():cpu=next((l for l in info.read_text().splitlines() if l.startswith(('flags','Features'))),'')
     key=hashlib.sha256(b''.join(s.read_bytes() for s in sources())+(platform.machine()+cpu).encode()).hexdigest()[:12];lib=ROOT/f'dimensions-{key}.so'
@@ -161,11 +163,12 @@ def transition(shot,f,post):
         elif name=='rift':post['swirl']+=w*1.1;post['whiteout']+=1.9*w**3;post['whiteoutColor']=[1.0,.42,1.5];post['zoom']+=w*.8
         elif name=='glitch':post['glitch']+=w
         elif name=='zoom':post['zoom']+=w*2.2;post['whiteout']+=.5*w**3
-def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z):
+def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z,batch=0):
     """Primary image. The GPU path traces the same rays; on a device error it carries on on the CPU."""
     g=glow.ctypes.data if glow is not None else None
     if getattr(e,'gpu',False):
-        if e.render_hdr_gpu(rig.ctypes.data,len(rig),pixels.ctypes.data,pixels.nbytes,g,glow.nbytes if glow is not None else 0,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data):return
+        if e.render_hdr_gpu(rig.ctypes.data,len(rig),pixels.ctypes.data,pixels.nbytes,g,glow.nbytes if glow is not None else 0,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data if not batch or batch&1 else None,batch):return
+        if required():raise ValueError('CUDA trace failed. Check GPU memory and the device log.')
         import sys;print('[gpu] device error, continuing on the CPU',file=sys.stderr);e.gpu=False
     e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data)
 def evaluate(p,pixels,h,frame,extra=None):
@@ -177,10 +180,13 @@ def evaluate(p,pixels,h,frame,extra=None):
     for n,i in enumerate(order):
         f=max(t0,min(t1-1e-6,center+((i+.5)/N-.5)*r['shutter']/360*ratio));h.seek(f);cam,roll=camera(p,shot,f);ctx=particles.Context(p,h,f,cam)
         env=pack(FIELDS,data|dict(time=f/p['fps'],flash=value(data['flash'],f)+ctx.flash),f);sun=pack([('sunDir',3),('sunColor',3)],data,f);h.light(env,sun)
+        import cast_rigs
+        cast_rigs.bind(e,p,f)
         rows,lamps=animations.stage(p,pixels,f,e);rows+=creatures.stage(p,f,len(rows));lamps=np.array(lamps+ctx.lamps,np.float32).reshape(-1,7);e.lights(len(lamps),lamps.ctypes.data)
         rig=np.array(rows,np.float32).reshape(-1,36);focus=shot.get('focus');focus=float(np.linalg.norm(cam[3:6]-cam[:3])) if focus is None else value(focus,f)
         view=np.array([*cam,roll,0,focus,(i+.5)/N,((i*7+3)%N+.5)/N],np.float32);glow=p.get('_glow');z=depth if not n else np.empty((H,W),np.float32)
-        trace(e,rig,pixels,glow,view,W,H,r['spatial'],i*r['spatial'],hdr,z)
+        batch=(4 | int(n==0) | (2 if n==N-1 else 0)) if required() else 0
+        trace(e,rig,pixels,glow,view,W,H,r['spatial'],i*r['spatial'],hdr,z,batch)
         if not n:keep=(f,cam,view,focus)
     hdr/=N;f,cam,view,focus=keep;blur=value(shot.get('blur',0),f)
     if blur:e.bokeh(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022)

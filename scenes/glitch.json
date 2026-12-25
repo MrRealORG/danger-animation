@@ -1,0 +1,376 @@
+{
+ "format": "danger.scene.1",
+ "title": "Desync",
+ "fps": 24,
+ "world": {
+  "seed": 7,
+  "dimension": "glitch"
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "actors": [
+  {
+   "name": "Volt",
+   "skin": "../assets/skins/volt.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     -4,
+     1.5,
+     -12
+    ],
+    [
+     46,
+     0,
+     1.5,
+     -1
+    ],
+    [
+     126,
+     0,
+     1.5,
+     -1
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     20
+    ],
+    [
+     40,
+     20
+    ],
+    [
+     52,
+     0
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "surf",
+     "at": 0,
+     "length": 44
+    },
+    {
+     "clip": "dual_flurry",
+     "at": 48,
+     "blend": 4
+    },
+    {
+     "clip": "hero_pose",
+     "at": 102,
+     "hold": true
+    }
+   ],
+   "plant": false,
+   "hold": {
+    "right": "light_saber",
+    "left": "light_saber"
+   },
+   "wear": [
+    "hoverboard",
+    "visor"
+   ],
+   "wrist": [
+    [
+     0,
+     120
+    ],
+    [
+     46,
+     120
+    ],
+    [
+     52,
+     80
+    ]
+   ]
+  },
+  {
+   "name": "Echo",
+   "skin": "../assets/skins/volt.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     3.4,
+     1,
+     -5
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     -20
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "robot",
+     "at": 0
+    }
+   ],
+   "tint": [
+    0.25,
+    0.9,
+    1.2
+   ],
+   "emit": 0.5,
+   "from": 52
+  },
+  {
+   "name": "Null",
+   "skin": "../assets/skins/vex.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     -3.6,
+     1,
+     -5.4
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     24
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "robot",
+     "at": 0,
+     "phase": 0.4
+    }
+   ],
+   "tint": [
+    1.3,
+    0.2,
+    1.0
+   ],
+   "emit": 0.5,
+   "from": 64
+  }
+ ],
+ "creatures": [
+  {
+   "kind": "gate",
+   "at": [
+    0,
+    1,
+    -15
+   ],
+   "radius": 5,
+   "scale": 1.1,
+   "glow": [
+    1.2,
+    0.2,
+    1.1
+   ]
+  },
+  {
+   "kind": "shard_ring",
+   "at": [
+    0,
+    5,
+    -15
+   ],
+   "radius": 9,
+   "count": 26,
+   "height": 5,
+   "glow": [
+    0.1,
+    0.9,
+    1.2
+   ],
+   "spin": 0.5
+  }
+ ],
+ "emitters": [
+  {
+   "preset": "trail_ice",
+   "actor": "Volt",
+   "bone": "tip"
+  },
+  {
+   "preset": "hologram_glitch",
+   "frame": 46,
+   "actor": "Volt",
+   "bone": "torso"
+  },
+  {
+   "preset": "pixel_burst",
+   "frame": 52,
+   "actor": "Echo",
+   "bone": "torso"
+  },
+  {
+   "preset": "pixel_burst",
+   "frame": 64,
+   "actor": "Null",
+   "bone": "torso"
+  },
+  {
+   "preset": "wave_void",
+   "frame": 88,
+   "at": [
+    0,
+    1,
+    -1
+   ],
+   "speed": 26
+  },
+  {
+   "preset": "hologram_glitch",
+   "frame": 89,
+   "actor": "Volt",
+   "bone": "feet"
+  },
+  {
+   "preset": "dash_ice",
+   "frame": 0,
+   "actor": "Volt",
+   "bone": "torso",
+   "until": 46
+  }
+ ],
+ "shots": [
+  {
+   "id": "ride",
+   "range": [
+    0,
+    46
+   ],
+   "path": [
+    [
+     2.6,
+     1.4,
+     6.4,
+     -1.8,
+     3.4,
+     -9,
+     60
+    ],
+    [
+     3.2,
+     1.6,
+     6.8,
+     -0.4,
+     4.0,
+     -10,
+     62
+    ]
+   ],
+   "handheld": 0.06,
+   "in": [
+    "glitch",
+    10
+   ]
+  },
+  {
+   "id": "blades",
+   "range": [
+    46,
+    96
+   ],
+   "path": [
+    [
+     -2.8,
+     1.4,
+     5.0,
+     0,
+     2.6,
+     -3,
+     56
+    ],
+    [
+     2.2,
+     1.8,
+     5.4,
+     0,
+     2.8,
+     -3,
+     56
+    ]
+   ],
+   "handheld": 0.05,
+   "shake": [
+    {
+     "frame": 88,
+     "strength": 0.35
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "range": [
+    96,
+    132
+   ],
+   "path": [
+    [
+     0,
+     1.3,
+     5.6,
+     0,
+     4.0,
+     -8,
+     64
+    ],
+    [
+     0,
+     2.2,
+     8.4,
+     0,
+     6.6,
+     -14,
+     66
+    ]
+   ],
+   "handheld": 0.04,
+   "out": [
+    "glitch",
+    12
+   ]
+  }
+ ],
+ "look": {
+  "glitch": [
+   [
+    0,
+    0.05
+   ],
+   [
+    44,
+    0.05
+   ],
+   [
+    48,
+    0.5
+   ],
+   [
+    54,
+    0.04
+   ],
+   [
+    86,
+    0.04
+   ],
+   [
+    89,
+    0.7
+   ],
+   [
+    96,
+    0.05
+   ]
+  ]
+ }
+}

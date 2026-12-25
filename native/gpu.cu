@@ -263,10 +263,15 @@ __device__ bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
 // ------------------------------------------------------------------ actors
 struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;};
 struct Group{V c,h;int a,b;};
-struct Scene{const Part*parts;int np;const Group*groups;int ng;const uint8_t*skins,*glow;V c,h;const V*feet;int nf;};
+#define CAST_INLINE __device__ inline
+#include "cast_trace.inl"
+#undef CAST_INLINE
+struct CastView{const CastTri* tri;const CastNode* tree;int count;const CastImage* art;};
+struct Scene{const Part*parts;int np;const Group*groups;int ng;const uint8_t*skins,*glow;V c,h;const V*feet;int nf;CastView cast;};
 __device__ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
- float t;int a=-1;bool found=false;
- if(!s.np||!slab(s.c-o,d,s.h,h.t,t,a))return false;
+ float t;int a=-1;const auto &m=s.cast;
+ bool found=m.count && intersect_cast(m.tri,m.tree,m.count,m.art,o,d,h,shadow);
+ if((found&&shadow)||!s.np||!slab(s.c-o,d,s.h,h.t,t,a))return found;
  auto px=[](float x,int k){return min(k-1,max(0,int(x*k)));};
  for(int gi=0;gi<s.ng;gi++){
   const Group&g=s.groups[gi];
@@ -697,6 +702,35 @@ static bool syncLight(){
  seenLight=genLight;return true;
 }
 // Per frame: skins, glow and surfaces (faces and props change every frame), lamps, environment.
+// CPU poses and sorts each shutter sample. Keep capacity across frames and
+// remap every texture pointer into the CUDA arena before launching any rays.
+static bool syncCast(dg::CastView& view){
+ static_assert(sizeof(dg::CastTri)==sizeof(hd::CastTri));
+ static_assert(sizeof(dg::CastNode)==sizeof(hd::CastNode));
+ static Buf<dg::CastTri> triangles;
+ static Buf<dg::CastNode> nodes;
+ static Buf<dg::CastImage> images;
+ static Buf<uint8_t> pixels;
+ view={};
+ if(hd::tree.empty())return true;
+ triangles.need(hd::tri.size());nodes.need(hd::tree.size());images.need(hd::art.size());
+ CK(cudaMemcpy(triangles.p,hd::tri.data(),hd::tri.size()*sizeof(hd::CastTri),cudaMemcpyHostToDevice));
+ CK(cudaMemcpy(nodes.p,hd::tree.data(),hd::tree.size()*sizeof(hd::CastNode),cudaMemcpyHostToDevice));
+ size_t bytes=0;
+ for(auto& im:hd::art)bytes+=size_t(im.w)*im.h*4;
+ pixels.need(bytes);
+ if(!pixels.p)return false;
+ std::vector<dg::CastImage> refs;
+ size_t offset=0;
+ for(auto& im:hd::art){
+  size_t n=size_t(im.w)*im.h*4;
+  CK(cudaMemcpy(pixels.p+offset,im.data,n,cudaMemcpyHostToDevice));
+  refs.push_back({pixels.p+offset,im.w,im.h});offset+=n;
+ }
+ CK(cudaMemcpy(images.p,refs.data(),refs.size()*sizeof(dg::CastImage),cudaMemcpyHostToDevice));
+ view={triangles.p,nodes.p,int(hd::tree.size()),images.p};
+ return true;
+}
 static bool syncFrame(const uint8_t*skins,size_t skinBytes,const uint8_t*glow,size_t glowBytes,const uint8_t*&dskins,const uint8_t*&dglow){
  std::vector<dg::Surface>ms(4096);std::vector<std::pair<const void*,size_t>>parts_;size_t total=0;std::vector<size_t>offs;
  auto add=[&](const void*p,size_t n){offs.push_back(total);parts_.push_back({p,n});total+=(n+255)&~size_t(255);return offs.back();};
@@ -804,7 +838,7 @@ extern "C" void gpu_options(int bakeOn,int postOn){gpu::gpuBake=bakeOn;gpu::gpuP
 extern "C" int gpu_ok(){return gpu::init()?1:0;}
 extern "C" const char*gpu_name(){return gpu::name;}
 // Same arguments as render_hdr plus the byte sizes of the skin and glow sheets.
-extern "C" int render_hdr_gpu(const float*rows,int count,const uint8_t*skins,int skinBytes,const uint8_t*glow,int glowBytes,const float*cam,int w,int h,int spp,int first,float*out,float*depth){
+extern "C" int render_hdr_gpu(const float*rows,int count,const uint8_t*skins,int skinBytes,const uint8_t*glow,int glowBytes,const float*cam,int w,int h,int spp,int first,float*out,float*depth,int batch){
  using namespace gpu;if(!init()||!syncGrid()||!syncTiles()||!syncLight())return 0;
  const uint8_t*dskins,*dglow;if(!syncFrame(skins,skinBytes,glow,glowBytes,dskins,dglow))return 0;
  // Same part and group layout as hd::render_hdr.
@@ -827,12 +861,19 @@ extern "C" int render_hdr_gpu(const float*rows,int count,const uint8_t*skins,int
  if(P.size())CK(cudaMemcpy(parts.p,P.data(),P.size()*sizeof(dg::Part),cudaMemcpyHostToDevice));
  if(G.size())CK(cudaMemcpy(groups.p,G.data(),G.size()*sizeof(dg::Group),cudaMemcpyHostToDevice));
  if(Fe.size())CK(cudaMemcpy(feet.p,Fe.data(),Fe.size()*sizeof(dg::V),cudaMemcpyHostToDevice));
- dg::Scene s{parts.p,int(P.size()),groups.p,int(G.size()),dskins,dglow,(mn+mx)*.5f,(mx-mn)*.5f,feet.p,int(Fe.size())};
+ dg::Scene s{parts.p,int(P.size()),groups.p,int(G.size()),dskins,dglow,(mn+mx)*.5f,(mx-mn)*.5f,feet.p,int(Fe.size()),{}};
+ if(!syncCast(s.cast))return 0;
  hd::Eye he=hd::aim(cam,h);dg::Eye e;memcpy(&e,&he,sizeof e);
- size_t N=size_t(w)*h;gpu::out.need(N*3);CK(cudaMemcpy(gpu::out.p,out,N*12,cudaMemcpyHostToDevice));if(depth)gpu::depth.need(N);
+ size_t N=size_t(w)*h;gpu::out.need(N*3);
+ // Strict mode keeps all shutter samples on device. Only the center
+ // sample supplies depth. Optional GPU mode preserves CPU failover.
+ if(!batch)CK(cudaMemcpy(gpu::out.p,out,N*12,cudaMemcpyHostToDevice));
+ else if(batch&1)CK(cudaMemset(gpu::out.p,0,N*12));
+ if(depth)gpu::depth.need(N);
  dim3 B(16,8),Gd((w+15)/16,(h+7)/8);
  dg::trace<<<Gd,B>>>(s,e,cam[8],cam[9],cam[10],cam[11],w,h,spp,first,gpu::out.p,depth?gpu::depth.p:nullptr);
  CK(cudaGetLastError());CK(cudaDeviceSynchronize());
- CK(cudaMemcpy(out,gpu::out.p,N*12,cudaMemcpyDeviceToHost));if(depth)CK(cudaMemcpy(depth,gpu::depth.p,N*4,cudaMemcpyDeviceToHost));
+ if(!batch||(batch&2))CK(cudaMemcpy(out,gpu::out.p,N*12,cudaMemcpyDeviceToHost));
+ if(depth)CK(cudaMemcpy(depth,gpu::depth.p,N*4,cudaMemcpyDeviceToHost));
  return 1;
 }

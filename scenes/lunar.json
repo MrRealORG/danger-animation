@@ -1,0 +1,327 @@
+{
+ "format": "danger.scene.1",
+ "title": "First Steps",
+ "fps": 24,
+ "world": {
+  "seed": 7,
+  "dimension": "lunar"
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "actors": [
+  {
+   "name": "Nova",
+   "skin": "../assets/skins/nova.png",
+   "arms": "classic",
+   "position": [
+    [
+     0,
+     -5,
+     1,
+     -9
+    ],
+    [
+     62,
+     0,
+     1,
+     -1
+    ],
+    [
+     140,
+     0,
+     1,
+     -1
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     28
+    ],
+    [
+     56,
+     28
+    ],
+    [
+     72,
+     -150
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "skip",
+     "at": 0,
+     "speed": 0.55,
+     "length": 62
+    },
+    {
+     "clip": "look_up",
+     "at": 70,
+     "blend": 6,
+     "hold": true
+    }
+   ],
+   "hold": {
+    "right": "flag_red"
+   },
+   "wear": [
+    "backpack"
+   ],
+   "wrist": [
+    [
+     0,
+     178
+    ],
+    [
+     60,
+     178
+    ]
+   ]
+  }
+ ],
+ "creatures": [
+  {
+   "kind": "ufo",
+   "path": [
+    [
+     40,
+     -60,
+     30,
+     -70
+    ],
+    [
+     74,
+     -16,
+     17,
+     -26
+    ],
+    [
+     88,
+     -6,
+     14,
+     -15
+    ],
+    [
+     144,
+     -5,
+     14.6,
+     -14
+    ]
+   ],
+   "scale": 1.35
+  },
+  {
+   "kind": "drone",
+   "path": [
+    [
+     0,
+     4,
+     4.4,
+     -6
+    ],
+    [
+     60,
+     3.2,
+     4.2,
+     -3
+    ],
+    [
+     144,
+     3.6,
+     4.6,
+     -4
+    ]
+   ],
+   "scale": 0.8
+  }
+ ],
+ "emitters": [
+  {
+   "preset": "sand_burst",
+   "frame": 10,
+   "actor": "Nova",
+   "bone": "feet",
+   "colors": [
+    [
+     0.7,
+     0.7,
+     0.74
+    ],
+    [
+     0.45,
+     0.45,
+     0.5
+    ]
+   ],
+   "count": 60
+  },
+  {
+   "preset": "sand_burst",
+   "frame": 36,
+   "actor": "Nova",
+   "bone": "feet",
+   "colors": [
+    [
+     0.7,
+     0.7,
+     0.74
+    ],
+    [
+     0.45,
+     0.45,
+     0.5
+    ]
+   ],
+   "count": 60
+  },
+  {
+   "preset": "beam_toxic",
+   "frame": 86,
+   "at": [
+    -6,
+    13.4,
+    -15
+   ],
+   "to": [
+    -6,
+    1,
+    -15
+   ],
+   "width": 1.1,
+   "life": 2.6,
+   "power": 3.4,
+   "light": {
+    "color": [
+     0.3,
+     1.2,
+     0.4
+    ],
+    "power": 12,
+    "radius": 18
+   }
+  },
+  {
+   "preset": "quake",
+   "frame": 90,
+   "at": [
+    -6,
+    1.1,
+    -15
+   ],
+   "scale": 0.7
+  },
+  {
+   "preset": "blue_jet",
+   "frame": 118,
+   "actor": "Nova",
+   "bone": "torso",
+   "until": 120,
+   "count": 40
+  }
+ ],
+ "shots": [
+  {
+   "id": "walk",
+   "range": [
+    0,
+    62
+   ],
+   "path": [
+    [
+     3.6,
+     1.3,
+     5.4,
+     -2.6,
+     2.4,
+     -7,
+     54
+    ],
+    [
+     2.4,
+     1.5,
+     5.0,
+     -0.6,
+     2.3,
+     -3,
+     50
+    ]
+   ],
+   "handheld": 0.04,
+   "in": [
+    "fade",
+    14
+   ]
+  },
+  {
+   "id": "visitor",
+   "range": [
+    62,
+    102
+   ],
+   "path": [
+    [
+     0.9,
+     1.1,
+     3.2,
+     -1.6,
+     5.4,
+     -14,
+     62
+    ],
+    [
+     1.5,
+     1.4,
+     3.6,
+     -2.0,
+     6.8,
+     -16,
+     64
+    ]
+   ],
+   "handheld": 0.05,
+   "shake": [
+    {
+     "frame": 88,
+     "strength": 0.2
+    }
+   ]
+  },
+  {
+   "id": "beam",
+   "range": [
+    102,
+    144
+   ],
+   "path": [
+    [
+     5.4,
+     1.8,
+     4.8,
+     -2.0,
+     4.6,
+     -9,
+     60
+    ],
+    [
+     6.4,
+     2.6,
+     5.6,
+     -2.4,
+     5.2,
+     -10,
+     60
+    ]
+   ],
+   "handheld": 0.05,
+   "out": [
+    "flash",
+    10
+   ]
+  }
+ ]
+}

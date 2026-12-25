@@ -1,0 +1,114 @@
+{
+  "format": "danger.scene.1",
+  "fps": 24,
+  "world": {
+    "seed": 7,
+    "dimension": "blossom"
+  },
+  "actors": [],
+  "cast": [
+    {
+      "rig": "Alex2",
+      "position": [
+        [
+          0,
+          0,
+          1,
+          0.4
+        ]
+      ],
+      "rotation": [
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          24,
+          0,
+          0,
+          0
+        ],
+        [
+          47,
+          0,
+          -12,
+          0
+        ]
+      ],
+      "scale": 1,
+      "until": 48,
+      "from": 0,
+      "actions": [
+        [
+          0,
+          "idle"
+        ]
+      ],
+      "attachments": [
+        {
+          "rig": "roblox",
+          "faces": [
+            [
+              0,
+              18
+            ],
+            [
+              10,
+              44
+            ],
+            [
+              20,
+              72
+            ],
+            [
+              30,
+              42
+            ],
+            [
+              40,
+              80
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "render": {
+    "width": 960,
+    "height": 540,
+    "samples": 1,
+    "spatial": 1,
+    "shutter": 160
+  },
+  "shots": [
+    {
+      "id": "expressions",
+      "range": [
+        0,
+        48
+      ],
+      "path": [
+        [
+          0,
+          2.76,
+          2.05,
+          0,
+          2.65,
+          0.4,
+          32
+        ],
+        [
+          0.2,
+          2.74,
+          1.95,
+          0,
+          2.65,
+          0.4,
+          32
+        ]
+      ]
+    }
+  ]
+}

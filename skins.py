@@ -67,6 +67,9 @@ def kori():
         s.fill('sleeve'+k,W,'top right front left back',y1=9,var=5);s.fill('sleeve'+k,P,'right front left back',y0=7,y1=9,var=10);s.dots('sleeve'+k,'right' if k=='R' else 'left',P,(1,3),(2,3),(1,4),(2,4),(3,2));s.dots('leg'+k,'front',P,(1,2),(2,5));s.dots('leg'+k,'right' if k=='R' else 'left',P,(1,4),(2,6),(1,1))
     return s
 CAST=dict(rime=rime,vex=vex,volt=volt,kori=kori)
+import sys
+if __name__=='__main__':sys.modules['skins']=sys.modules['__main__']
+import skins_plus  # 2.0 cast
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--out',type=Path,default=Path('assets/skins'));args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     for n,fn in CAST.items():Image.fromarray(fn().a).save(args.out/f'{n}.png');print(args.out/f'{n}.png')

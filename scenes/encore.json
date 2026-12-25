@@ -1,0 +1,455 @@
+{
+ "format": "danger.scene.1",
+ "title": "Encore",
+ "fps": 24,
+ "world": {
+  "seed": 7,
+  "dimension": "neon"
+ },
+ "render": {
+  "width": 1280,
+  "height": 720,
+  "samples": 2,
+  "shutter": 180,
+  "spatial": 1
+ },
+ "actors": [
+  {
+   "name": "Vex",
+   "skin": "../assets/skins/vex.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     -2.3,
+     1,
+     0.4
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     14
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "guitar",
+     "at": 0
+    },
+    {
+     "clip": "headbang",
+     "at": 74,
+     "length": 30
+    },
+    {
+     "clip": "guitar",
+     "at": 106
+    }
+   ],
+   "hold": {
+    "right": "guitar"
+   },
+   "wrist": 118,
+   "wear": [
+    "horns"
+   ]
+  },
+  {
+   "name": "Kori",
+   "skin": "../assets/skins/kori.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     0,
+     1,
+     1.4
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     0
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "sing",
+     "at": 0
+    },
+    {
+     "clip": "hype",
+     "at": 100,
+     "blend": 6,
+     "length": 28
+    },
+    {
+     "clip": "sing",
+     "at": 130
+    }
+   ],
+   "hold": {
+    "right": "microphone"
+   },
+   "wrist": 120,
+   "wear": [
+    "headphones"
+   ]
+  },
+  {
+   "name": "Volt",
+   "skin": "../assets/skins/volt.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     0,
+     1.0,
+     -2.6
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     0
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "drum",
+     "at": 0
+    }
+   ],
+   "hold": {
+    "right": "drumstick",
+    "left": "drumstick"
+   },
+   "wrist": 74,
+   "wear": [
+    "goggles"
+   ]
+  },
+  {
+   "name": "Fuxion",
+   "skin": "../assets/fuxion.png",
+   "arms": "slim",
+   "position": [
+    [
+     0,
+     2.4,
+     1,
+     0.4
+    ]
+   ],
+   "bodyYaw": [
+    [
+     0,
+     -14
+    ]
+   ],
+   "clips": [
+    {
+     "clip": "groove",
+     "at": 0
+    },
+    {
+     "clip": "headbang",
+     "at": 74
+    }
+   ],
+   "hold": {
+    "right": "guitar"
+   },
+   "wrist": 118
+  }
+ ],
+ "creatures": [
+  {
+   "kind": "drums",
+   "at": [
+    0,
+    1,
+    -1.5
+   ],
+   "yaw": 0,
+   "glow": [
+    1,
+    0.2,
+    0.6
+   ]
+  },
+  {
+   "kind": "car",
+   "path": [
+    [
+     0,
+     -12,
+     16,
+     -60
+    ],
+    [
+     148,
+     10,
+     20,
+     10
+    ]
+   ],
+   "neon": [
+    1,
+    0.1,
+    0.6
+   ]
+  },
+  {
+   "kind": "airship",
+   "path": [
+    [
+     0,
+     -30,
+     34,
+     -80
+    ],
+    [
+     148,
+     14,
+     32,
+     -60
+    ]
+   ],
+   "scale": 0.9,
+   "color": [
+    0.2,
+    0.02,
+    0.3
+   ],
+   "belly": [
+    0.05,
+    0.05,
+    0.08
+   ]
+  }
+ ],
+ "emitters": [
+  {
+   "preset": "note_stream",
+   "frame": 0,
+   "actor": "Kori",
+   "bone": "head"
+  },
+  {
+   "preset": "arcs_void",
+   "frame": 24,
+   "actor": "Vex",
+   "bone": "handR"
+  },
+  {
+   "preset": "arcs_ice",
+   "frame": 48,
+   "actor": "Fuxion",
+   "bone": "handR"
+  },
+  {
+   "preset": "sky_beam",
+   "frame": 0,
+   "at": [
+    -7,
+    1,
+    -8
+   ],
+   "colors": [
+    [
+     1.3,
+     0.2,
+     0.9
+    ],
+    [
+     0.8,
+     0.1,
+     0.7
+    ]
+   ]
+  },
+  {
+   "preset": "sky_beam",
+   "frame": 0,
+   "at": [
+    7,
+    1,
+    -8
+   ],
+   "colors": [
+    [
+     0.2,
+     0.9,
+     1.4
+    ],
+    [
+     0.1,
+     0.4,
+     1
+    ]
+   ]
+  },
+  {
+   "preset": "firework_rainbow",
+   "frame": 98,
+   "at": [
+    -9,
+    6,
+    -30
+   ],
+   "height": 18
+  },
+  {
+   "preset": "firework_ice",
+   "frame": 106,
+   "at": [
+    9,
+    6,
+    -34
+   ],
+   "height": 22
+  },
+  {
+   "preset": "thunderclap",
+   "frame": 100,
+   "at": [
+    0,
+    1.1,
+    -5
+   ]
+  },
+  {
+   "preset": "confetti",
+   "frame": 101,
+   "at": [
+    0,
+    6,
+    0
+   ],
+   "scale": 1.8
+  },
+  {
+   "preset": "steam_vent",
+   "frame": 98,
+   "at": [
+    -4,
+    1,
+    -3
+   ],
+   "until": 140
+  },
+  {
+   "preset": "steam_vent",
+   "frame": 98,
+   "at": [
+    4,
+    1,
+    -3
+   ],
+   "until": 140
+  }
+ ],
+ "shots": [
+  {
+   "id": "stage",
+   "range": [
+    0,
+    52
+   ],
+   "path": [
+    [
+     -3.6,
+     1.2,
+     6.4,
+     0,
+     2.8,
+     -2,
+     58
+    ],
+    [
+     -1.4,
+     1.0,
+     6.0,
+     0,
+     3.2,
+     -2,
+     60
+    ]
+   ],
+   "handheld": 0.06,
+   "in": [
+    "flash",
+    8
+   ]
+  },
+  {
+   "id": "voice",
+   "range": [
+    52,
+    98
+   ],
+   "path": [
+    [
+     1.9,
+     1.6,
+     4.2,
+     -0.2,
+     2.5,
+     1,
+     46
+    ],
+    [
+     1.0,
+     1.8,
+     3.8,
+     -0.1,
+     2.6,
+     1,
+     44
+    ]
+   ],
+   "handheld": 0.05,
+   "blur": 0.02
+  },
+  {
+   "id": "drop",
+   "range": [
+    98,
+    148
+   ],
+   "path": [
+    [
+     0,
+     1.0,
+     5.4,
+     0,
+     3.4,
+     -4,
+     60
+    ],
+    [
+     0,
+     2.6,
+     10.4,
+     0,
+     6.4,
+     -10,
+     64
+    ]
+   ],
+   "handheld": 0.06,
+   "shake": [
+    {
+     "frame": 100,
+     "strength": 0.4
+    }
+   ],
+   "out": [
+    "fade",
+    14
+   ]
+  }
+ ]
+}

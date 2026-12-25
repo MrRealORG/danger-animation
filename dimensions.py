@@ -552,3 +552,4 @@ def abyss(w):
     for i,(x,y,zz) in enumerate(w.spots('sand gravel rock mossy_cobblestone',240,6,3,11,74,lane=9)):
         t=int(q.integers(6,24));w.box(x,y+1,zz,x,min(y+t,50),zz,'kelp','air');w.put(x,min(y+t+1,51),zz,'kelp_top',True)
     w.clear(-6,1,-5,6,16,24);w.disc(0,0,4.8,0,'prismarine_bricks');w.g[np.abs(r-3.6)<.5,-LOW]=w.id('dark_prismarine');w.disc(0,0,.9,0,'sea_lantern')
+import dimensions_plus  # 2.0 dimensions
