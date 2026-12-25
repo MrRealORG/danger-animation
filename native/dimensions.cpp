@@ -44,6 +44,7 @@ struct Env{
  float sea;V seaTint;float seaClarity,submerged,caustics;
  V keyDir,keyColor,rimDir,rimColor;
  float bounce,reach,flash;V flashColor;float time,steps,gi;
+ float mistDensity,mistHeight,volAniso,rainStreak;
 };
 static Env env;
 extern "C" int env_size(){return sizeof(Env)/sizeof(float);}
@@ -155,25 +156,54 @@ bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
 const int ROW=36;
 struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;};
 struct Group{V c,h;int a,b;};
-struct Scene{vector<Part>parts;vector<Group>groups;const uint8_t*skins=nullptr,*glow=nullptr;V c{},h{};vector<V>feet;};
+struct Node7{V c,h;int a,b,next;};
+struct Scene{vector<Part>parts;vector<Group>groups;vector<Node7>nodes;vector<int>order;const uint8_t*skins=nullptr,*glow=nullptr;V c{},h{};vector<V>feet;};
 #include "cast.hpp"
+// Bounding tree over every actor, prop and furniture box. Ties resolve to the lowest row index,
+// so the picture matches the earlier linear walk.
+static void grow7(Scene&s,int a,int b){
+ V lo{1e8,1e8,1e8},hi=lo*(-1),cl=lo,ch=hi;
+ for(int q=a;q<b;q++){const Part&p=s.parts[s.order[q]];
+  V e{fabsf(p.ax[0].x)*p.h.x+fabsf(p.ax[1].x)*p.h.y+fabsf(p.ax[2].x)*p.h.z,fabsf(p.ax[0].y)*p.h.x+fabsf(p.ax[1].y)*p.h.y+fabsf(p.ax[2].y)*p.h.z,fabsf(p.ax[0].z)*p.h.x+fabsf(p.ax[1].z)*p.h.y+fabsf(p.ax[2].z)*p.h.z};
+  e=e+V{.0005f,.0005f,.0005f};V u=p.pos-e,v=p.pos+e;
+  lo={min(lo.x,u.x),min(lo.y,u.y),min(lo.z,u.z)};hi={max(hi.x,v.x),max(hi.y,v.y),max(hi.z,v.z)};
+  cl={min(cl.x,p.pos.x),min(cl.y,p.pos.y),min(cl.z,p.pos.z)};ch={max(ch.x,p.pos.x),max(ch.y,p.pos.y),max(ch.z,p.pos.z)};}
+ int n=s.nodes.size();s.nodes.push_back({(lo+hi)*.5f,(hi-lo)*.5f,a,b,0});
+ if(b-a>3){V w=ch-cl;int k=w.x>w.y?0:1;if(w.z>w.at(k))k=2;int m=(a+b)/2;
+  nth_element(s.order.begin()+a,s.order.begin()+m,s.order.begin()+b,[&](int i,int j){float x=s.parts[i].pos.at(k),y=s.parts[j].pos.at(k);return x<y||(x==y&&i<j);});
+  s.nodes[n].b=a;grow7(s,a,m);grow7(s,m,b);}
+ s.nodes[n].next=s.nodes.size();
+}
+static void tree7(Scene&s){s.order.resize(s.parts.size());for(size_t i=0;i<s.order.size();i++)s.order[i]=i;s.nodes.clear();s.nodes.reserve(s.order.size()*2+1);if(!s.order.empty())grow7(s,0,s.order.size());}
 bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
  float t;int a=-1;bool found=cast_hit(o,d,h,shadow);
  if((found&&shadow)||s.parts.empty()||!slab(s.c-o,d,s.h,h.t,t,a))return found;
  auto px=[](float x,int k){return min(k-1,max(0,int(x*k)));};
- for(const Group&g:s.groups){
-  if(!slab(g.c-o,d,g.h,h.t,t,a))continue;
-  for(int i=g.a;i<g.b;i++){
+ int best=1<<30;
+ auto inv=[](float x){return 1.f/(fabsf(x)<1e-12f?(x<0?-1e-12f:1e-12f):x);};
+ const V iv{inv(d.x),inv(d.y),inv(d.z)},av{fabsf(iv.x),fabsf(iv.y),fabsf(iv.z)};
+ // Entry distance of a node, or a negative number on a miss.
+ auto enter=[&](const Node7&g){float x=(g.c.x-o.x)*iv.x,y=(g.c.y-o.y)*iv.y,z=(g.c.z-o.z)*iv.z,X=g.h.x*av.x,Y=g.h.y*av.y,Z=g.h.z*av.z;
+  float lo=max(0.f,max(x-X,max(y-Y,z-Z))),hi=min(x+X,min(y+Y,z+Z));return lo<=hi*(1+2e-6f)&&lo<=h.t*(1+2e-6f)?lo:-1.f;};
+ int stack[64],top=0;if(enter(s.nodes[0])>=0)stack[top++]=0;
+ while(top){
+  const Node7&g=s.nodes[stack[--top]];
+  if(g.a==g.b){  // inner node: visit the nearer child first
+   int l=stack[top]+1,rr=s.nodes[l].next;float x=enter(s.nodes[l]),y=enter(s.nodes[rr]);
+   if(x>=0&&y>=0){if(x<=y){stack[top]=rr;stack[top+1]=l;}else{stack[top]=l;stack[top+1]=rr;}top+=2;}else if(x>=0)stack[top++]=l;else if(y>=0)stack[top++]=rr;
+   continue;}
+  if(enter(g)<0)continue;
+  for(int q=g.a;q<g.b;q++){int i=s.order[q];
    const Part&b=s.parts[i];V c=b.pos-o;
    V p={c.dot(b.ax[0]),c.dot(b.ax[1]),c.dot(b.ax[2])},r={d.dot(b.ax[0]),d.dot(b.ax[1]),d.dot(b.ax[2])};
-   a=-1;if(!slab(p,r,b.h,h.t,t,a)||a<0||t<1e-4f)continue;
+   a=-1;if(!slab(p,r,b.h,h.t*(1+1e-6f),t,a)||a<0||t<1e-4f||t>h.t||(t==h.t&&i>best))continue;
    V m=r*t-p;float x=.5f+m.x/(2*b.h.x),y=.5f-m.y/(2*b.h.y),z=.5f+m.z/(2*b.h.z);
    bool front=r.at(a)<0;V col,em{};
    if(b.tex<0){
     if(shadow)return true;
     // Untextured parts still get a 16 px grid of soft tone variation.
     int i0=floorf(m.x*16),j0=floorf(m.y*16),k0=floorf(m.z*16);if(a==0)i0=front;if(a==1)j0=front;if(a==2)k0=front;
-    col=b.tint*(.86f+.28f*cell(i0+i*31,j0,k0+a*17));em=col*b.emit;
+    col=b.u==7?b.tint:b.tint*(.86f+.28f*cell(i0+i*31,j0,k0+a*17));em=col*b.emit;
    }else if(b.tex>=64){
     const Surface&k=maps[b.tex];const float*q=k.uv+4*(2*a+front);if(q[2]==q[0]||q[3]==q[1])continue;
     float e=a==0?(front?1-z:z):a==2&&!front?1-x:x,f=a==1?(front?z:1-z):y;
@@ -190,7 +220,7 @@ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
     if(b.layer&&c[3]<100)continue;if(shadow)return true;col=linear(c)*b.tint;em=col*b.emit;
     if(s.glow){const uint8_t*g=s.glow+4*(b.skin*4096+v*64+u);em=em+linear(g)*(g[3]*6.f/255);}
    }
-   h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
+   best=i;h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
   }
  }
  return found;
@@ -368,13 +398,37 @@ V sky3(V o,V d,float jit){
 
 // ------------------------------------------------------------------ fog, volumetric glow and sun shafts
 inline float thick(float y){return env.density*expf(-max(0.f,y-env.base)/max(.5f,env.falloff));}
+inline float mistAt(V p){
+ if(env.mistDensity<=0)return 0;
+ float h=max(.25f,env.mistHeight>0?env.mistHeight:4.5f);
+ float band=expf(-max(0.f,p.y-env.base)/h);
+ if(band<.01f)return 0;
+ float drift=vn({p.x*.18f+env.time*.32f,p.y*.22f,p.z*.18f-env.time*.21f});
+ return env.mistDensity*band*(.45f+.95f*drift);
+}
 V fogged(V o,V d,float t,V c,float jit,bool open,int steps){
- float L=min(t,MARCH),T=1,prev=0,mu=sat(.5f+.5f*d.dot(env.sunDir)),ph=.18f+1.6f*powf(mu,7);V s{},in=env.fog+env.sunColor*(env.fogSun*powf(mu,5))+env.flashColor*(env.flash*.12f);
- bool lit=env.glow>0||env.shafts>0;
+ float L=min(t,MARCH),T=1,prev=0,cs=d.dot(env.sunDir),mu=sat(.5f+.5f*cs);
+ float gAn=clamp(env.volAniso,0.f,.88f);
+ float hg=gAn>1e-4f?((1-gAn*gAn)/powf(max(.08f,1+gAn*gAn-2*gAn*cs),1.5f)*.32f):(.18f+1.6f*powf(mu,7));
+ V s{},in=env.fog+env.sunColor*(env.fogSun*powf(mu,5))+env.flashColor*(env.flash*.12f);
+ bool lit=env.glow>0||env.shafts>0||env.rainStreak>0;
  for(int i=0;i<steps;i++){
   float u=(i+1.f)/steps,q=L*u*(.3f+.7f*u),ds=q-prev,m=prev+ds*jit;prev=q;V p=o+d*m;
-  float a=1-expf(-thick(p.y)*ds);V add{};
-  if(lit){float g[4];haze(p,g);add=V{g[0],g[1],g[2]}*(env.glow*ds);if(env.shafts>0)add=add+env.sunColor*(env.shafts*g[3]*ph*ds*expf(-max(0.f,p.y-env.base)/(env.falloff*3)));}
+  float den=thick(p.y)+mistAt(p);
+  float a=1-expf(-den*ds);V add{};
+  if(lit){
+   float g[4];haze(p,g);
+   if(env.glow>0)add=add+V{g[0],g[1],g[2]}*(env.glow*ds);
+   if(env.shafts>0)add=add+env.sunColor*(env.shafts*g[3]*hg*ds*expf(-max(0.f,p.y-env.base)/(env.falloff*3)));
+   if(env.rainStreak>0&&m>1.2f&&m<28.f){
+    float rx=floorf(p.x*5.5f),rz=floorf(p.z*5.5f),ry=floorf((p.y+env.time*24.f)*1.15f);
+    float drop=cell(int(rx),int(ry),int(rz)+41);
+    if(drop>.965f){
+     float gl=(.25f+g[3]*.75f+luma(V{g[0],g[1],g[2]})*.6f)*env.rainStreak*(1-m/28.f);
+     add=add+(env.skylight+env.sunColor*.35f+V{g[0],g[1],g[2]}*.7f)*(gl*.24f);
+    }
+   }
+  }
   s=s+(in*a+add)*T;T*=1-a;
  }
  if(open){float tau=d.y>.003f?thick(o.y+d.y*MARCH)*env.falloff/d.y:env.density*300,k=expf(-min(tau,30.f));s=s+in*(T*(1-k));T*=k;}
@@ -468,7 +522,7 @@ extern "C" void render_hdr(const float*rows,int count,const uint8_t*skins,const 
   if(b.foot)s.feet.push_back(b.pos-b.ax[1]*b.h.y);
   s.parts.push_back(b);
  }
- shut();s.c=(mn+mx)*.5f;s.h=(mx-mn)*.5f;Eye e=aim(cam,h);float lens=cam[8],focus=cam[9];
+ shut();s.c=(mn+mx)*.5f;s.h=(mx-mn)*.5f;tree7(s);Eye e=aim(cam,h);float lens=cam[8],focus=cam[9];
  #pragma omp parallel for schedule(dynamic,4)
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
   V sum{};float n0=ign(x,y),n1=ign(x+37,y+91);
@@ -480,6 +534,51 @@ extern "C" void render_hdr(const float*rows,int count,const uint8_t*skins,const 
    sum=sum+c;if(!k&&depth)depth[y*w+x]=t*d.dot(e.f);
   }
   float*q=out+3*(y*w+x);q[0]+=sum.x/spp;q[1]+=sum.y/spp;q[2]+=sum.z/spp;
+ }
+}
+extern "C" void render_hdr_adaptive(const float*rows,int count,const uint8_t*skins,const uint8_t*glow,const float*cam,int w,int h,int spp,int first,float*out,float*depth,float thresh){
+ if(spp<=1){render_hdr(rows,count,skins,glow,cam,w,h,1,first,out,depth);return;}
+ Scene s;s.skins=skins;s.glow=glow;V mn{1e5,1e5,1e5},mx{-1e5,-1e5,-1e5};int last=-1;
+ auto grow=[](V&a,V&b,V p,V q){a={min(a.x,p.x),min(a.y,p.y),min(a.z,p.z)};b={max(b.x,q.x),max(b.y,q.y),max(b.z,q.z)};};V ga,gb;
+ auto shut=[&]{if(!s.groups.empty()){Group&g=s.groups.back();g.b=s.parts.size();g.c=(ga+gb)*.5f;g.h=(gb-ga)*.5f;}};
+ for(int i=0;i<count;i++,rows+=ROW){
+  float*p=(float*)rows;Part b;b.pos=read(p);b.h=read(p+3);for(int j=0;j<3;j++)b.ax[j]=read(p+6+3*j);
+  b.u=p[15];b.v=p[16];b.w=p[17];b.l=p[18];b.d=p[19];b.layer=p[20];b.face=p[21];b.tex=p[22];b.mirror=p[23];b.voff=p[24];b.emit=p[25];
+  int grp=p[26];b.tint=read(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];
+  if(grp!=last){shut();s.groups.push_back({{},{},int(s.parts.size()),0});ga={1e5,1e5,1e5};gb={-1e5,-1e5,-1e5};last=grp;}
+  V e{fabsf(b.ax[0].x)*b.h.x+fabsf(b.ax[1].x)*b.h.y+fabsf(b.ax[2].x)*b.h.z,fabsf(b.ax[0].y)*b.h.x+fabsf(b.ax[1].y)*b.h.y+fabsf(b.ax[2].y)*b.h.z,fabsf(b.ax[0].z)*b.h.x+fabsf(b.ax[1].z)*b.h.y+fabsf(b.ax[2].z)*b.h.z};
+  e=e+V{.001f,.001f,.001f};grow(ga,gb,b.pos-e,b.pos+e);grow(mn,mx,b.pos-e,b.pos+e);
+  if(b.foot)s.feet.push_back(b.pos-b.ax[1]*b.h.y);
+  s.parts.push_back(b);
+ }
+ shut();s.c=(mn+mx)*.5f;s.h=(mx-mn)*.5f;tree7(s);Eye e=aim(cam,h);float lens=cam[8],focus=cam[9];
+ vector<float>base(size_t(w)*h*3),zb(size_t(w)*h);
+ #pragma omp parallel for schedule(dynamic,4)
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+  float n0=ign(x,y),n1=ign(x+37,y+91);int j=first;
+  float ox=fract(.5f+j*.7548776662f+cam[10]),oy=fract(.5f+j*.5698402910f+cam[11]);Rnd r{fract(n0+j*.61803399f),fract(n1+j*.75487767f)};
+  V d=e.f+e.r*((x+ox-w*.5f)*e.lens)+e.u*((h*.5f-y-oy)*e.lens),o=e.o;
+  if(lens>0){float a=6.2831853f*r.a,q=sqrtf(r.b)*lens;V off=e.r*(cosf(a)*q)+e.u*(sinf(a)*q);o=o+off;d=d*focus-off;}
+  d=d.unit();float t;V c=radiance(s,o,d,0,r,&t);float m=max(c.x,max(c.y,c.z));if(m>40)c=c*(40/m);if(!(m>=0))c={};
+  size_t idx=size_t(y)*w+x;base[idx*3]=c.x;base[idx*3+1]=c.y;base[idx*3+2]=c.z;zb[idx]=t*d.dot(e.f);if(depth)depth[idx]=zb[idx];
+ }
+ #pragma omp parallel for schedule(dynamic,4)
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+  size_t idx=size_t(y)*w+x;V c0{base[idx*3],base[idx*3+1],base[idx*3+2]};float z0=zb[idx],diff=0;
+  for(int dy=-1;dy<=1;dy+=2){int yy=clamp(y+dy,0,h-1);size_t i2=size_t(yy)*w+x;diff=max(diff,fabsf(luma(c0)-luma({base[i2*3],base[i2*3+1],base[i2*3+2]}))+fabsf(z0-zb[i2])*.15f);}
+  for(int dx=-1;dx<=1;dx+=2){int xx=clamp(x+dx,0,w-1);size_t i2=size_t(y)*w+xx;diff=max(diff,fabsf(luma(c0)-luma({base[i2*3],base[i2*3+1],base[i2*3+2]}))+fabsf(z0-zb[i2])*.15f);}
+  V sum=c0;int cnt=1;
+  if(diff>thresh){
+   float n0=ign(x,y),n1=ign(x+37,y+91);
+   for(int k=1;k<spp;k++){
+    int j=first+k;float ox=fract(.5f+j*.7548776662f+cam[10]),oy=fract(.5f+j*.5698402910f+cam[11]);Rnd r{fract(n0+j*.61803399f),fract(n1+j*.75487767f)};
+    V d=e.f+e.r*((x+ox-w*.5f)*e.lens)+e.u*((h*.5f-y-oy)*e.lens),o=e.o;
+    if(lens>0){float a=6.2831853f*r.a,q=sqrtf(r.b)*lens;V off=e.r*(cosf(a)*q)+e.u*(sinf(a)*q);o=o+off;d=d*focus-off;}
+    d=d.unit();float t;V c=radiance(s,o,d,0,r,&t);float m=max(c.x,max(c.y,c.z));if(m>40)c=c*(40/m);if(!(m>=0))c={};
+    sum=sum+c;cnt++;
+   }
+  }
+  float*q=out+3*idx;q[0]+=sum.x/cnt;q[1]+=sum.y/cnt;q[2]+=sum.z/cnt;
  }
 }
 
@@ -531,20 +630,28 @@ extern "C" void splat(const float*P,int n,const uint8_t*atlas,const float*stats,
 
 // ------------------------------------------------------------------ lens and post
 // Single pass gather after Dennis Gustafsson. Highlights open into discs.
-extern "C" void bokeh(float*img,const float*depth,int w,int h,float focus,float aperture,float limit){
- vector<float>src(img,img+size_t(w)*h*3);float R=limit*h;
+extern "C" void bokeh_v6(float*img,const float*depth,int w,int h,float focus,float aperture,float limit,float aspect){
+ vector<float>src(img,img+size_t(w)*h*3);float R=limit*h;float ax=aspect>0?aspect:1.f;
  auto coc=[&](float z){return min(R,fabsf(1-focus/max(z,.05f))*aperture*h);};
+ const int TS=8;int tw=(w+TS-1)/TS,th=(h+TS-1)/TS,tr=int(R*max(ax,1/ax)/TS)+2;vector<float>tm(tw*th,0.f),tn(tw*th,0.f),reachMap(tw*th,0.f);
+ #pragma omp parallel for
+ for(int j=0;j<th;j++)for(int i=0;i<tw;i++){float m=0;for(int y=j*TS;y<min(h,(j+1)*TS);y++)for(int x=i*TS;x<min(w,(i+1)*TS);x++)m=max(m,coc(depth[y*w+x]));tm[j*tw+i]=m;}
+ #pragma omp parallel for
+ for(int j=0;j<th;j++)for(int i=0;i<tw;i++){float m=0;for(int q=max(0,i-tr);q<=min(tw-1,i+tr);q++)m=max(m,tm[j*tw+q]);tn[j*tw+i]=m;}
+ #pragma omp parallel for
+ for(int j=0;j<th;j++)for(int i=0;i<tw;i++){float m=0;for(int q=max(0,j-tr);q<=min(th-1,j+tr);q++)m=max(m,tn[q*tw+i]);reachMap[j*tw+i]=m+.5f;}
  #pragma omp parallel for schedule(dynamic,8)
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
-  float z=depth[y*w+x],c0=coc(z);const float*p=&src[3*(size_t(y)*w+x)];V col{p[0],p[1],p[2]};float tot=1,step=max(.6f,R/14),rad=step;
-  for(float a=ign(x,y)*6.2831853f;rad<R;a+=2.39996323f){
-   int i=clamp(int(x+cosf(a)*rad+.5f),0,w-1),j=clamp(int(y+sinf(a)*rad+.5f),0,h-1);const float*q=&src[3*(size_t(j)*w+i)];float zz=depth[j*w+i],c=coc(zz);if(zz>z)c=min(c,c0*2);
+  float z=depth[y*w+x],c0=coc(z),stop=min(R,reachMap[(y/TS)*tw+x/TS]);const float*p=&src[3*(size_t(y)*w+x)];V col{p[0],p[1],p[2]};float tot=1,step=max(.6f,R/14),rad=step;
+  for(float a=ign(x,y)*6.2831853f;rad<stop;a+=2.39996323f){
+   int i=clamp(int(x+cosf(a)*rad/ax+.5f),0,w-1),j=clamp(int(y+sinf(a)*rad*ax+.5f),0,h-1);const float*q=&src[3*(size_t(j)*w+i)];float zz=depth[j*w+i],c=coc(zz);if(zz>z)c=min(c,c0*2);
    float m=ramp(rad-.5f,rad+.5f,c);V v{q[0],q[1],q[2]};col=col+mix(col*(1/tot),v,m);tot+=1;rad+=step*step/rad*1.0f;
   }
   float*o=img+3*(size_t(y)*w+x);o[0]=col.x/tot;o[1]=col.y/tot;o[2]=col.z/tot;
  }
 }
-struct Post{float exposure,bloom,knee,vignette,aberration,grain,saturation,contrast;V lift,gamma,gain;float flash;V flashColor;float fade,swirl,glitch,shimmer,waveX,waveY,waveR,waveW,waveS,streak,bars,time,zoom;};
+extern "C" void bokeh(float*img,const float*depth,int w,int h,float focus,float aperture,float limit){bokeh_v6(img,depth,w,h,focus,aperture,limit,1.f);}
+struct Post{float exposure,bloom,knee,vignette,aberration,grain,saturation,contrast;V lift,gamma,gain;float flash;V flashColor;float fade,swirl,glitch,shimmer,waveX,waveY,waveR,waveW,waveS,streak,bars,time,zoom;float halation,vibrance,bokehAspect,radialBlur;V splitShadow,splitHigh;};
 extern "C" int post_size(){return sizeof(Post)/sizeof(float);}
 struct Pic{int w=0,h=0;vector<float>p;};
 Pic shrink(const Pic&a,bool first,float knee){
@@ -590,7 +697,16 @@ extern "C" void finish(const float*hdr,const float*depth,int w,int h,const float
    }
   }
   #pragma omp parallel for
-  for(int y=0;y<h;y++)for(int x=0;x<w;x++){V b=tap(m[0],(x+.5f)*m[0].w/w,(y+.5f)*m[0].h/h)*g.bloom;float*o=&full.p[3*(size_t(y)*w+x)];o[0]+=b.x;o[1]+=b.y;o[2]+=b.z;}
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+   V b=tap(m[0],(x+.5f)*m[0].w/w,(y+.5f)*m[0].h/h);
+   float*o=&full.p[3*(size_t(y)*w+x)];
+   o[0]+=b.x*g.bloom;o[1]+=b.y*g.bloom;o[2]+=b.z*g.bloom;
+   if(g.halation>0&&m.size()>2){
+    V h2=tap(m[2],(x+.5f)*m[2].w/w,(y+.5f)*m[2].h/h);
+    float hl=max(0.f,luma(h2)-.05f)*g.halation;
+    o[0]+=hl*1.35f;o[1]+=hl*.32f;o[2]+=hl*.06f;
+   }
+  }
  }
  float asp=float(w)/h;int band=g.bars>0?max(0,int((h-w/g.bars)*.5f)):0,tick=int(g.time*24);
  #pragma omp parallel for
@@ -601,21 +717,65 @@ extern "C" void finish(const float*hdr,const float*depth,int w,int h,const float
   if(g.waveS>0){float dx=(u-g.waveX)*asp,dy=v-g.waveY,r=sqrtf(dx*dx+dy*dy),k=(r-g.waveR)/g.waveW;if(fabsf(k)<1){float b=(1-k*k);b*=b*g.waveS;u-=dx/max(r,.01f)*b/asp;v-=dy/max(r,.01f)*b;ab+=b*.25f;}}
   if(g.swirl>0){float r=sqrtf(u*u*asp*asp+v*v),a=g.swirl*6*expf(-r*2.6f),c=cosf(a),s=sinf(a),x0=u*asp,k=1-.45f*g.swirl*expf(-r*2);u=(x0*c-v*s)/asp*k;v=(x0*s+v*c)*k;ab+=.02f*g.swirl;}
   if(g.glitch>0){int b=int((v+.5f)*26+7*cell(tick,3,1));float q=cell(b,tick,9);if(q<g.glitch*.55f)u+=(cell(b,tick,4)-.5f)*.16f*g.glitch;ab+=.012f*g.glitch;}
-  auto get=[&](float k){float U=(.5f+u*(1+k))*w,W=(.5f+v*(1+k))*h;if(g.zoom<=0)return tap(full,U,W);V s{};for(int i=0;i<9;i++){float z=1-g.zoom*.16f*i/9;s=s+tap(full,(.5f+u*(1+k)*z)*w,(.5f+v*(1+k)*z)*h);}return s*(1/9.f);};
+  float zamt=g.zoom+g.radialBlur;
+  auto get=[&](float k){float U=(.5f+u*(1+k))*w,W=(.5f+v*(1+k))*h;if(zamt<=0)return tap(full,U,W);V s{};for(int i=0;i<9;i++){float z=1-zamt*.16f*i/9;s=s+tap(full,(.5f+u*(1+k)*z)*w,(.5f+v*(1+k)*z)*h);}return s*(1/9.f);};
   V c=get(0);if(ab>1e-5f){float k=ab*(.4f+3*r2);c.x=get(k).x;c.z=get(-k).z;}
   c=c*(g.exposure*(1-g.vignette*ramp(.06f,.62f,r2)));if(g.flash>0)c=c+g.flashColor*(g.flash*(1.2f-r2));c=c*(1-g.fade);
   c=filmic(c);c={sat(c.x),sat(c.y),sat(c.z)};auto enc=[](float q){return GAM[int(q*4096)];};c={enc(c.x),enc(c.y),enc(c.z)};
   c=c*g.gain+g.lift*V{1-c.x,1-c.y,1-c.z};c={powf(sat(c.x),1/g.gamma.x),powf(sat(c.y),1/g.gamma.y),powf(sat(c.z),1/g.gamma.z)};
-  float l=luma(c);c=mix({l,l,l},c,g.saturation);auto con=[&](float q){q=sat(q);return q+(q*q*(3-2*q)-q)*g.contrast;};c={con(c.x),con(c.y),con(c.z)};
+  float l=luma(c);
+  if(fabsf(g.vibrance)>1e-4f){float mx=max(c.x,max(c.y,c.z)),mn=min(c.x,min(c.y,c.z)),sc=mx-mn;float vb=1+g.vibrance*(1-sc);c=mix({l,l,l},c,max(0.f,vb));}
+  c=mix({l,l,l},c,g.saturation);
+  if(luma(g.splitShadow)+luma(g.splitHigh)>1e-4f||fabsf(g.splitShadow.x)+fabsf(g.splitShadow.y)+fabsf(g.splitShadow.z)+fabsf(g.splitHigh.x)+fabsf(g.splitHigh.y)+fabsf(g.splitHigh.z)>1e-4f){
+   float sw=(1-l)*(1-l),hw=l*l;
+   c={sat(c.x+g.splitShadow.x*sw+g.splitHigh.x*hw),sat(c.y+g.splitShadow.y*sw+g.splitHigh.y*hw),sat(c.z+g.splitShadow.z*sw+g.splitHigh.z*hw)};
+  }
+  auto con=[&](float q){q=sat(q);return q+(q*q*(3-2*q)-q)*g.contrast;};c={con(c.x),con(c.y),con(c.z)};
   float n=cell(x,y,tick*13+5)+cell(x,y,tick*17+11)-1,am=g.grain*(1.1f-l)+.5f/255;for(int k=0;k<3;k++)o[k]=uint8_t(clamp((c.at(k)+n*am)*255+.5f,0.f,255.f));
  }
 }
 extern "C" void probe(float x,float y,float z,float*o){volume({x,y,z},o);}
+extern "C" float raycast_solid(float ox,float oy,float oz,float dx,float dy,float dz,float maxd){
+ float len=sqrtf(dx*dx+dy*dy+dz*dz);if(len<1e-6f||maxd<=0)return maxd;
+ dx/=len;dy/=len;dz/=len;
+ int ix=int(floorf(ox)),iy=int(floorf(oy)),iz=int(floorf(oz));
+ int sx=dx>0?1:-1,sy=dy>0?1:-1,sz=dz>0?1:-1;
+ float tx=fabsf(dx)>1e-6f?((ix+(dx>0?1:0)-ox)/dx):1e9f;
+ float ty=fabsf(dy)>1e-6f?((iy+(dy>0?1:0)-oy)/dy):1e9f;
+ float tz=fabsf(dz)>1e-6f?((iz+(dz>0?1:0)-oz)/dz):1e9f;
+ float dtx=fabsf(dx)>1e-6f?fabsf(1.f/dx):1e9f;
+ float dty=fabsf(dy)>1e-6f?fabsf(1.f/dy):1e9f;
+ float dtz=fabsf(dz)>1e-6f?fabsf(1.f/dz):1e9f;
+ float t=0;
+ for(int step=0;step<256&&t<maxd;step++){
+  if(inside(ix,iy,iz)){int b=field[ix+S][iz+S][iy+16];if(b&&(kinds[b]==CUBE||kinds[b]==BOXES))return t;}
+  if(tx<ty&&tx<tz){t=tx;tx+=dtx;ix+=sx;}
+  else if(ty<tz){t=ty;ty+=dty;iy+=sy;}
+  else{t=tz;tz+=dtz;iz+=sz;}
+ }
+ return maxd;
+}
 }
 
 namespace hd {
 // Reconstruct a visible character matte from central-sample camera-space depth.
 // Works with CPU and CUDA depth buffers and keeps foreground geometry opaque.
+// Limb tag and surface normal per pixel for v7 ink contours. Smaller overshoot wins where boxes overlap.
+extern "C" void part_normals(const float* parts,const int* tags,int count,const float* cam,int w,int h,const float* depth,int* id,float* nrm) {
+    Eye e=aim(cam,h);
+    #pragma omp parallel for schedule(static)
+    for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
+        int i=y*w+x;float z=depth[i],best=1e9f;id[i]=0;
+        V p=e.o+(e.f+e.r*((x+.5f-w*.5f)*e.lens)+e.u*((h*.5f-y-.5f)*e.lens))*z;
+        float eps=min(.022f,z*e.lens*.84f+.001f);
+        for(int k=0;k<count;k++){
+            float *b=(float*)parts+k*ROW;V delta=p-read(b);float gap=-1e9f;int ax=0;float sg=1;
+            for(int j=0;j<3;j++){float q=delta.dot(read(b+6+3*j)),d=fabsf(q)-b[3+j];if(d>gap){gap=d;ax=j;sg=q<0?-1.f:1.f;}}
+            if(gap>eps)continue;
+            float score=fabsf(gap);if(score<best){best=score;id[i]=tags[k];V n=read(b+6+3*ax)*sg;nrm[3*i]=n.x;nrm[3*i+1]=n.y;nrm[3*i+2]=n.z;}
+        }
+    }
+}
 extern "C" void subject_matte(const float* parts,int count,const float* cam,
                              int w,int h,const float* depth,unsigned char* mask) {
     Eye e=aim(cam,h);

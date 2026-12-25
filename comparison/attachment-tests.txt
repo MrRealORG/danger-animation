@@ -1,0 +1,114 @@
+test_face_regions (test_assets.ImportTests.test_face_regions) ... ok
+test_litematica (test_assets.ImportTests.test_litematica) ... ok
+test_order (test_assets.ImportTests.test_order) ... ok
+test_particle_occlusion (test_assets.ImportTests.test_particle_occlusion) ... ok
+test_tiles (test_assets.ImportTests.test_tiles) ... ok
+test_expression_sandbox (test_cast.CastTests.test_expression_sandbox) ... ok
+test_mouth_follows_head (test_cast.CastTests.test_mouth_follows_head) ... ok
+test_uploaded_library (test_cast.CastTests.test_uploaded_library) ... ok
+test_villains_seek (test_cast.CastTests.test_villains_seek) ... ok
+test_original_scenes_keep_the_original_renderer (test_dimensions.Films.test_original_scenes_keep_the_original_renderer) ... ok
+test_reel_and_score (test_dimensions.Films.test_reel_and_score) ... ok
+test_scenes_load (test_dimensions.Films.test_scenes_load) ... ok
+test_timed_edits_relight_and_rewind (test_dimensions.Films.test_timed_edits_relight_and_rewind) ... ok
+test_every_preset_emits_finite_rows (test_dimensions.Particles.test_every_preset_emits_finite_rows) ... ok
+test_particles_respect_depth (test_dimensions.Particles.test_particles_respect_depth) ... ok
+test_seeking_is_exact (test_dimensions.Particles.test_seeking_is_exact) ... ok
+test_clips_are_finite_and_stay_on_the_floor (test_dimensions.Performance.test_clips_are_finite_and_stay_on_the_floor) ... ok
+test_creatures (test_dimensions.Performance.test_creatures) ... ok
+test_flips_end_upright (test_dimensions.Performance.test_flips_end_upright) ... ok
+test_unknown_names_are_reported (test_dimensions.Performance.test_unknown_names_are_reported) ... ok
+test_bundled_pack_covers_every_material (test_dimensions.Worlds.test_bundled_pack_covers_every_material) ... ok
+test_every_dimension_has_a_clear_stage (test_dimensions.Worlds.test_every_dimension_has_a_clear_stage) ... ok
+test_worlds_follow_the_seed (test_dimensions.Worlds.test_worlds_follow_the_seed) ... ok
+test_effect_scenes (test_effects.Effects.test_effect_scenes) ... ok
+test_every_clip_and_ease (test_effects.Effects.test_every_clip_and_ease) ... ok
+test_every_particle_preset (test_effects.Effects.test_every_particle_preset) ... ok
+test_feet_stay_on_the_ground (test_effects.Effects.test_feet_stay_on_the_ground) ... ok
+test_films_load_and_render (test_effects.Effects.test_films_load_and_render) ... ok
+test_gear_and_creatures (test_effects.Effects.test_gear_and_creatures) ... ok
+test_looks_and_skies (test_effects.Effects.test_looks_and_skies) ... ok
+test_readme_example (test_effects.Effects.test_readme_example) ... ok
+test_seek_is_exact (test_effects.Effects.test_seek_is_exact) ... ok
+test_sparse_grid_tracks_edits (test_effects.Effects.test_sparse_grid_tracks_edits) ... ok
+test_stages_fit_the_grid (test_effects.Effects.test_stages_fit_the_grid) ... ok
+test_bad_timeline (test_engine.Render.test_bad_timeline) ... ok
+test_cut_and_resume (test_engine.Render.test_cut_and_resume) ... ok
+test_eye_blink (test_engine.Render.test_eye_blink) ... ok
+test_map (test_engine.Render.test_map) ... ok
+test_second_layer (test_engine.Render.test_second_layer) ... ok
+test_skin_swap (test_engine.Render.test_skin_swap) ... ok
+test_two_characters (test_engine.Render.test_two_characters) ... ok
+test_bad_inputs (test_faces.Decals.test_bad_inputs) ... ok
+test_modes (test_faces.Decals.test_modes) ... skipped 'local NightTape ZIP required'
+test_off (test_faces.Decals.test_off) ... ok
+test_windows (test_faces.Decals.test_windows) ... ok
+test_depth_only_on_central_sample (test_gpu.GPU.test_depth_only_on_central_sample) ... ok
+test_no_silent_fallback (test_gpu.GPU.test_no_silent_fallback) ... ok
+test_optional_fallback (test_gpu.GPU.test_optional_fallback) ... [gpu] device error, continuing on the CPU
+ok
+test_analog (test_v5.Cinema.test_analog) ... ok
+test_characters (test_v5.Cinema.test_characters) ... ok
+test_curves (test_v5.Cinema.test_curves) ... ok
+test_every_rig_is_finite (test_v5.Cinema.test_every_rig_is_finite) ... ok
+test_manual_audio (test_v5.Cinema.test_manual_audio) ... ok
+test_notebook (test_v5.Cinema.test_notebook) ... ok
+test_override_cast (test_v5.Cinema.test_override_cast) ... ok
+test_seek_accessories_and_breaks (test_v5.Cinema.test_seek_accessories_and_breaks) ... ok
+test_subject_and_shot (test_v5.Cinema.test_subject_and_shot) ... ok
+test_01_all_28_camera_modes_and_13_curves (test_v6.DangerV6Tests.test_01_all_28_camera_modes_and_13_curves) ... ok
+test_02_dynamic_camera_collision_avoidance (test_v6.DangerV6Tests.test_02_dynamic_camera_collision_avoidance) ... ok
+test_03_two_bone_ik_and_look_at (test_v6.DangerV6Tests.test_03_two_bone_ik_and_look_at) ... ok
+test_04_16_emotions_and_verlet_hair_cloth_collision (test_v6.DangerV6Tests.test_04_16_emotions_and_verlet_hair_cloth_collision) ... ok
+test_05_multi_tier_voxel_destruction_physics (test_v6.DangerV6Tests.test_05_multi_tier_voxel_destruction_physics) ... ok
+test_06_all_28_cfx_presets_and_2_new_shaders (test_v6.DangerV6Tests.test_06_all_28_cfx_presets_and_2_new_shaders) ... ok
+test_07_character_presets_and_vfx_stacks (test_v6.DangerV6Tests.test_07_character_presets_and_vfx_stacks) ... ok
+test_08_micro_dsl_compiler_and_token_savings (test_v6.DangerV6Tests.test_08_micro_dsl_compiler_and_token_savings) ... ok
+test_09_adaptive_fast_supersampling_and_notebook (test_v6.DangerV6Tests.test_09_adaptive_fast_supersampling_and_notebook) ... ok
+test_every_new_move (test_v7.Camera.test_every_new_move) ... ok
+test_hard_lock_within_two_pixels (test_v7.Camera.test_hard_lock_within_two_pixels) ... ok
+test_optical_zoom_is_fixed_and_dolly_moves (test_v7.Camera.test_optical_zoom_is_fixed_and_dolly_moves) ... ok
+test_transfer_soft_and_spline (test_v7.Camera.test_transfer_soft_and_spline) ... ok
+test_v6_modes_unchanged_in_v7 (test_v7.Camera.test_v6_modes_unchanged_in_v7) ... ok
+test_errors_are_useful (test_v7.Compiler.test_errors_are_useful) ... ok
+test_json_round_trip (test_v7.Compiler.test_json_round_trip) ... ok
+test_ownership_modes (test_v7.Compiler.test_ownership_modes) ... ok
+test_patch_and_undo (test_v7.Compiler.test_patch_and_undo) ... ok
+test_presets (test_v7.Compiler.test_presets) ... ok
+test_requested_grammar (test_v7.Compiler.test_requested_grammar) ... ok
+test_schema_and_prompts (test_v7.Compiler.test_schema_and_prompts) ... ok
+test_contact_trigger_once (test_v7.Effects.test_contact_trigger_once) ... ok
+test_glitch_no_wrap_and_face_safe (test_v7.Effects.test_glitch_no_wrap_and_face_safe) ... ok
+test_ink_durations_at_30_and_60 (test_v7.Effects.test_ink_durations_at_30_and_60) ... ok
+test_shake_ends_exactly_and_is_capped (test_v7.Effects.test_shake_ends_exactly_and_is_capped) ... ok
+test_neutral_return_and_smooth (test_v7.Face.test_neutral_return_and_smooth) ... ok
+test_parts_stay_inside_head (test_v7.Face.test_parts_stay_inside_head) ... ok
+test_source_png_untouched_and_one_owner (test_v7.Face.test_source_png_untouched_and_one_owner) ... ok
+test_visemes_and_override (test_v7.Face.test_visemes_and_override) ... ok
+test_can_contact (test_v7.Film.test_can_contact) ... ok
+test_counts_cues_and_cast (test_v7.Film.test_counts_cues_and_cast) ... ok
+test_original_scene_still_matches (test_v7.Film.test_original_scene_still_matches)
+The untouched v5 film renders the same through the v7 engine as through its own engine. ... ok
+test_all_shipped_scenes_load (test_v7.Output.test_all_shipped_scenes_load) ... ok
+test_determinism_across_seek_and_threads (test_v7.Output.test_determinism_across_seek_and_threads) ... ok
+test_resume_after_crash (test_v7.Output.test_resume_after_crash) ... ok
+test_scene_text_is_data (test_v7.Output.test_scene_text_is_data) ... ok
+test_sizes_and_fit (test_v7.Output.test_sizes_and_fit) ... ok
+test_acceptance_shot (test_v7.Rig.test_acceptance_shot) ... ok
+test_channel_lock_pin_and_parent_switch (test_v7.Rig.test_channel_lock_pin_and_parent_switch) ... ok
+test_child_scales_once (test_v7.Rig.test_child_scales_once) ... ok
+test_curved_limb_keeps_joints (test_v7.Rig.test_curved_limb_keeps_joints) ... ok
+test_lock_release_never_pops (test_v7.Rig.test_lock_release_never_pops) ... ok
+test_seek_order (test_v7.Rig.test_seek_order) ... ok
+test_v7_wrapper_matches_v6_pose (test_v7.Rig.test_v7_wrapper_matches_v6_pose)
+Attaching v7 with no directions must not move a single vertex. ... ok
+test_auto_never_overshoots (test_v7.Timeline.test_auto_never_overshoots) ... ok
+test_exact_keys_curves_and_extrapolation (test_v7.Timeline.test_exact_keys_curves_and_extrapolation) ... ok
+test_noise_and_units (test_v7.Timeline.test_noise_and_units) ... ok
+test_rotation (test_v7.Timeline.test_rotation) ... ok
+test_time_maps (test_v7.Timeline.test_time_maps) ... ok
+
+----------------------------------------------------------------------
+Ran 106 tests in 153.945s
+
+OK (skipped=1)

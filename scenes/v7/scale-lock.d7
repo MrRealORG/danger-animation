@@ -1,0 +1,21 @@
+# Acceptance shot: grow 0.75x -> 1.35x around planted feet, head 1.12x, mouth +15%, can +25% around the grip, then return.
+film title="Scaling and locks" fps=30 frames=96 size=1080x1080 dimension=void
+look ambient=(.13,.12,.125) keyColor=(.38,.34,.30) rimColor=(.8,.9,1.15) rimDir=(.7,.35,-.6) density=.002 fog=(.06,.08,.12) horizon=(.08,.1,.15) zenith=(.03,.04,.07) nadir=(.03,.03,.05) contrast=.1
+block smooth_stone at=(-7,-1,-7) to=(6,-1,6)
+light at=(-2,3.6,2.6) color=(1,.86,.7) power=7 radius=11
+light at=(2.6,2.6,-1.5) color=(.45,.65,1) power=6 radius=9
+actor GamerGG19 at=(0,0,0) yaw=12 face=pixel blink=.8 pivot=feet
+object can kind=can at=(-.17,1.02,.42) pivot=grip
+curve customA bezier(.3,0,.1,1)
+0..96    camera orbit GamerGG19.head angle=-24..30 radius=4.5 height=.1 fov=46 ease=soft lock=torso anchor=(.5,.52)
+0..96    GamerGG19.scale keys=[0:75%,12:75%,44:135%,58:135%,92:100%] pivot=feet
+14..92   GamerGG19.head.scale keys=[14:1.0,44:1.12,58:1.12,92:1.0]
+14..92   GamerGG19.face.mouth.width keys=[14:100%,44:115%,58:115%,92:100%]
+14..92   can.scale keys=[14:100%,44:125%,58:125%,92:100%] pivot=grip
+# The can owns its path (prop drives hand). The offset is keyed so it stays in reach as he grows.
+0..96    can.position keys=[0:(-.21,.80,.28),12:(-.21,.80,.28),44:(-.36,1.42,.50),58:(-.36,1.42,.50),92:(-.27,1.05,.38)]
+0..96    lock GamerGG19.handR to=can.grip blend=0
+0..96    lock GamerGG19.footR to=ground blend=0
+0..96    lock GamerGG19.footL to=ground blend=0
+0..96    lock GamerGG19.eyes to=can.top head=.35 blend=6
+30..70   GamerGG19.face.mouth.corners lift=.6

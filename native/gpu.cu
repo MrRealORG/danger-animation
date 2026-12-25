@@ -94,6 +94,7 @@ struct Env{
  float sea;V seaTint;float seaClarity,submerged,caustics;
  V keyDir,keyColor,rimDir,rimColor;
  float bounce,reach,flash;V flashColor;float time,steps,gi;
+ float mistDensity,mistHeight,volAniso,rainStreak;
 };
 static_assert(sizeof(Env)==sizeof(hd::Env),"Env layout");
 typedef uint16_t Column[D][H];typedef uint8_t BrickColumn[D/8][H/8];typedef Tile TileSet[4];
@@ -285,7 +286,7 @@ __device__ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
    if(b.tex<0){
     if(shadow)return true;
     int i0=floorf(m.x*16),j0=floorf(m.y*16),k0=floorf(m.z*16);if(a==0)i0=front;if(a==1)j0=front;if(a==2)k0=front;
-    col=b.tint*(.86f+.28f*cell(i0+i*31,j0,k0+a*17));em=col*b.emit;
+    col=b.u==7?b.tint:b.tint*(.86f+.28f*cell(i0+i*31,j0,k0+a*17));em=col*b.emit;
    }else if(b.tex>=64){
     const Surface&k=maps[b.tex];if(!k.uv)continue;const float*q=k.uv+4*(2*a+front);if(q[2]==q[0]||q[3]==q[1])continue;
     float e=a==0?(front?1-z:z):a==2&&!front?1-x:x,f=a==1?(front?z:1-z):y;
@@ -430,13 +431,35 @@ __device__ V sky3(V o,V d,float jit){
 
 // ------------------------------------------------------------------ fog
 DFN float thick(float y){return env.density*expf(-max(0.f,y-env.base)/max(.5f,env.falloff));}
+__device__ float mistAt(V p){
+ if(env.mistDensity<=0)return 0;
+ float h=max(.25f,env.mistHeight>0?env.mistHeight:4.5f);
+ float band=expf(-max(0.f,p.y-env.base)/h);
+ if(band<.01f)return 0;
+ float drift=vn({p.x*.18f+env.time*.32f,p.y*.22f,p.z*.18f-env.time*.21f});
+ return env.mistDensity*band*(.45f+.95f*drift);
+}
 __device__ V fogged(V o,V d,float t,V c,float jit,bool open,int steps){
- float L=min(t,MARCH),T=1,prev=0,mu=sat(.5f+.5f*d.dot(env.sunDir)),ph=.18f+1.6f*powf(mu,7);V s{},in=env.fog+env.sunColor*(env.fogSun*powf(mu,5))+env.flashColor*(env.flash*.12f);
- bool lit=env.glow>0||env.shafts>0;
+ float L=min(t,MARCH),T=1,prev=0,cs=d.dot(env.sunDir),mu=sat(.5f+.5f*cs);
+ float gAn=clamp(env.volAniso,0.f,.88f);
+ float hg=gAn>1e-4f?((1-gAn*gAn)/powf(max(.08f,1+gAn*gAn-2*gAn*cs),1.5f)*.32f):(.18f+1.6f*powf(mu,7));
+ V s{},in=env.fog+env.sunColor*(env.fogSun*powf(mu,5))+env.flashColor*(env.flash*.12f);
+ bool lit=env.glow>0||env.shafts>0||env.rainStreak>0;
  for(int i=0;i<steps;i++){
   float u=(i+1.f)/steps,q=L*u*(.3f+.7f*u),ds=q-prev,m=prev+ds*jit;prev=q;V p=o+d*m;
-  float a=1-expf(-thick(p.y)*ds);V add{};
-  if(lit){float g[4];haze(p,g);add=V{g[0],g[1],g[2]}*(env.glow*ds);if(env.shafts>0)add=add+env.sunColor*(env.shafts*g[3]*ph*ds*expf(-max(0.f,p.y-env.base)/(env.falloff*3)));}
+  float a=1-expf(-(thick(p.y)+mistAt(p))*ds);V add{};
+  if(lit){
+   float g[4];haze(p,g);
+   if(env.glow>0)add=add+V{g[0],g[1],g[2]}*(env.glow*ds);
+   if(env.shafts>0)add=add+env.sunColor*(env.shafts*g[3]*hg*ds*expf(-max(0.f,p.y-env.base)/(env.falloff*3)));
+   if(env.rainStreak>0&&m>1.2f&&m<28.f){
+    float rx=floorf(p.x*5.5f),rz=floorf(p.z*5.5f),ry=floorf((p.y+env.time*24.f)*1.15f);
+    if(cell(int(rx),int(ry),int(rz)+41)>.965f){
+     float gl=(.25f+g[3]*.75f+luma(V{g[0],g[1],g[2]})*.6f)*env.rainStreak*(1-m/28.f);
+     add=add+(env.skylight+env.sunColor*.35f+V{g[0],g[1],g[2]}*.7f)*(gl*.24f);
+    }
+   }
+  }
   s=s+(in*a+add)*T;T*=1-a;
  }
  if(open){float tau=d.y>.003f?thick(o.y+d.y*MARCH)*env.falloff/d.y:env.density*300,k=expf(-min(tau,30.f));s=s+in*(T*(1-k));T*=k;}
@@ -563,7 +586,7 @@ __global__ void k_half(){
 
 // ------------------------------------------------------------------ lens post (same passes as hd::finish)
 __device__ float GAM[4097];
-struct Post{float exposure,bloom,knee,vignette,aberration,grain,saturation,contrast;V lift,gamma,gain;float flash;V flashColor;float fade,swirl,glitch,shimmer,waveX,waveY,waveR,waveW,waveS,streak,bars,time,zoom;};
+struct Post{float exposure,bloom,knee,vignette,aberration,grain,saturation,contrast;V lift,gamma,gain;float flash;V flashColor;float fade,swirl,glitch,shimmer,waveX,waveY,waveR,waveW,waveS,streak,bars,time,zoom;float halation,vibrance,bokehAspect,radialBlur;V splitShadow,splitHigh;};
 static_assert(sizeof(Post)==sizeof(hd::Post),"Post layout");
 struct Pic{int w,h;float*p;};
 __global__ void k_shrink(Pic a,Pic b,bool first,float knee){
@@ -609,12 +632,20 @@ __global__ void k_grade(Pic full,const float*depth,Post g,uint8_t*out){
  if(g.waveS>0){float dx=(u-g.waveX)*asp,dy=v-g.waveY,r=sqrtf(dx*dx+dy*dy),k=(r-g.waveR)/g.waveW;if(fabsf(k)<1){float b=(1-k*k);b*=b*g.waveS;u-=dx/max(r,.01f)*b/asp;v-=dy/max(r,.01f)*b;ab+=b*.25f;}}
  if(g.swirl>0){float r=sqrtf(u*u*asp*asp+v*v),a=g.swirl*6*expf(-r*2.6f),c=cosf(a),s=sinf(a),x0=u*asp,k=1-.45f*g.swirl*expf(-r*2);u=(x0*c-v*s)/asp*k;v=(x0*s+v*c)*k;ab+=.02f*g.swirl;}
  if(g.glitch>0){int b=int((v+.5f)*26+7*cell(tick,3,1));float q=cell(b,tick,9);if(q<g.glitch*.55f)u+=(cell(b,tick,4)-.5f)*.16f*g.glitch;ab+=.012f*g.glitch;}
- auto get=[&](float k){float U=(.5f+u*(1+k))*w,W=(.5f+v*(1+k))*h;if(g.zoom<=0)return tap(full,U,W);V s{};for(int i=0;i<9;i++){float z=1-g.zoom*.16f*i/9;s=s+tap(full,(.5f+u*(1+k)*z)*w,(.5f+v*(1+k)*z)*h);}return s*(1/9.f);};
+ float zamt=g.zoom+g.radialBlur;
+ auto get=[&](float k){float U=(.5f+u*(1+k))*w,W=(.5f+v*(1+k))*h;if(zamt<=0)return tap(full,U,W);V s{};for(int i=0;i<9;i++){float z=1-zamt*.16f*i/9;s=s+tap(full,(.5f+u*(1+k)*z)*w,(.5f+v*(1+k)*z)*h);}return s*(1/9.f);};
  V c=get(0);if(ab>1e-5f){float k=ab*(.4f+3*r2);c.x=get(k).x;c.z=get(-k).z;}
  c=c*(g.exposure*(1-g.vignette*ramp(.06f,.62f,r2)));if(g.flash>0)c=c+g.flashColor*(g.flash*(1.2f-r2));c=c*(1-g.fade);
  c=filmic(c);c={sat(c.x),sat(c.y),sat(c.z)};auto enc=[](float q){return GAM[int(q*4096)];};c={enc(c.x),enc(c.y),enc(c.z)};
  c=c*g.gain+g.lift*V{1-c.x,1-c.y,1-c.z};c={powf(sat(c.x),1/g.gamma.x),powf(sat(c.y),1/g.gamma.y),powf(sat(c.z),1/g.gamma.z)};
- float l=luma(c);c=mix({l,l,l},c,g.saturation);auto con=[&](float q){q=sat(q);return q+(q*q*(3-2*q)-q)*g.contrast;};c={con(c.x),con(c.y),con(c.z)};
+ float l=luma(c);
+ if(fabsf(g.vibrance)>1e-4f){float mx=max(c.x,max(c.y,c.z)),mn=min(c.x,min(c.y,c.z));c=mix({l,l,l},c,max(0.f,1+g.vibrance*(1-(mx-mn))));}
+ c=mix({l,l,l},c,g.saturation);
+ if(fabsf(g.splitShadow.x)+fabsf(g.splitShadow.y)+fabsf(g.splitShadow.z)+fabsf(g.splitHigh.x)+fabsf(g.splitHigh.y)+fabsf(g.splitHigh.z)>1e-4f){
+  float sw=(1-l)*(1-l),hw=l*l;
+  c={sat(c.x+g.splitShadow.x*sw+g.splitHigh.x*hw),sat(c.y+g.splitShadow.y*sw+g.splitHigh.y*hw),sat(c.z+g.splitShadow.z*sw+g.splitHigh.z*hw)};
+ }
+ auto con=[&](float q){q=sat(q);return q+(q*q*(3-2*q)-q)*g.contrast;};c={con(c.x),con(c.y),con(c.z)};
  float n=cell(x,y,tick*13+5)+cell(x,y,tick*17+11)-1,am=g.grain*(1.1f-l)+.5f/255;for(int k=0;k<3;k++)o[k]=uint8_t(clamp((c.at(k)+n*am)*255+.5f,0.f,255.f));
 }
 
@@ -725,7 +756,7 @@ static bool syncCast(dg::CastView& view){
  for(auto& im:hd::art){
   size_t n=size_t(im.w)*im.h*4;
   CK(cudaMemcpy(pixels.p+offset,im.data,n,cudaMemcpyHostToDevice));
-  refs.push_back({pixels.p+offset,im.w,im.h});offset+=n;
+  refs.push_back({pixels.p+offset,im.w,im.h,im.ink});offset+=n;
  }
  CK(cudaMemcpy(images.p,refs.data(),refs.size()*sizeof(dg::CastImage),cudaMemcpyHostToDevice));
  view={triangles.p,nodes.p,int(hd::tree.size()),images.p};

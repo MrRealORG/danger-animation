@@ -222,7 +222,10 @@ def bind(e,p,f,hidden=None):
             if rig is None:rig,img=img
             sockets={}
             arr=pose(item,rig,f,p['fps'],parent,sockets)
-            if arr is not None:e.cast_add(arr.ctypes.data,len(arr),img.ctypes.data,img.shape[1],img.shape[0])
+            if arr is not None and item.get('performance'):
+                import ghostfilm
+                arr=np.ascontiguousarray(ghostfilm.apparition(arr,item,f),np.float32)
+            if arr is not None:e.cast_add(arr.ctypes.data,len(arr),img.ctypes.data,img.shape[1],img.shape[0]*(-1 if item.get('performance') or item.get('silhouette') else 1))
             for child,data in zip(item.get('attachments',[]),children):
                 add(child,data,sockets[child.get('bone','head')])
     for item,data in zip(p['cast'],p['_cast']):

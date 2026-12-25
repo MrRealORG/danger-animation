@@ -1,0 +1,256 @@
+{
+ "media": [
+  {
+   "file": "wrong-floor-v7-1080p30.mp4",
+   "poster": "wrong-floor-v7-1080p30.jpg",
+   "title": "Wrong Floor, v7 cut",
+   "detail": "1080 \u00d7 1080, 30 fps, 809 frames, original sound"
+  },
+  {
+   "file": "face-closeup.mp4",
+   "poster": "face-closeup.jpg",
+   "title": "Face close-up",
+   "detail": "Smirk, laugh, suspicion, shock and visemes"
+  },
+  {
+   "file": "scale-lock.mp4",
+   "poster": "scale-lock.jpg",
+   "title": "Scaling and locks",
+   "detail": "75% to 135% to 100% around planted feet, hand on the can"
+  },
+  {
+   "file": "action-flight.mp4",
+   "poster": "action-flight.jpg",
+   "title": "Impact and flight",
+   "detail": "Finishing hit at frame 48, launch, near miss, landing. Contains black and white flashes"
+  },
+  {
+   "file": "camera-fov.mp4",
+   "poster": "camera-fov.jpg",
+   "title": "Lens, lock and transfer",
+   "detail": "FOV 54, 29, 60, 46, then focus moves to the can, then a dolly zoom"
+  },
+  {
+   "file": "wrong-floor-v7-60fps-proof.mp4",
+   "poster": "wrong-floor-v7-60fps-proof.jpg",
+   "title": "60 fps proof",
+   "detail": "1,618 frames at 240 \u00d7 240 to verify timing"
+  },
+  {
+   "file": "uhd-native-sample.mp4",
+   "poster": "uhd-native-sample.jpg",
+   "title": "Native UHD sample",
+   "detail": "2160 \u00d7 2160, a short piece of the close-up"
+  }
+ ],
+ "bench": [
+  {
+   "label": "Film, sofa",
+   "size": 1080,
+   "samples": 2,
+   "spatial": 2,
+   "frames": [
+    20,
+    60,
+    100,
+    112
+   ],
+   "old": {
+    "median_ms": 4073,
+    "p95_ms": 4484,
+    "peak_mb": 229,
+    "evaluations": 8
+   },
+   "new": {
+    "median_ms": 1784,
+    "p95_ms": 1860,
+    "peak_mb": 230,
+    "evaluations": 8
+   },
+   "speedup": 2.28,
+   "mean_abs_difference": 0.0,
+   "max_difference": 1
+  },
+  {
+   "label": "Film, TV creature",
+   "size": 1080,
+   "samples": 2,
+   "spatial": 2,
+   "frames": [
+    210,
+    240,
+    265,
+    285
+   ],
+   "old": {
+    "median_ms": 5235,
+    "p95_ms": 6266,
+    "peak_mb": 229,
+    "evaluations": 8
+   },
+   "new": {
+    "median_ms": 2530,
+    "p95_ms": 2935,
+    "peak_mb": 229,
+    "evaluations": 8
+   },
+   "speedup": 2.07,
+   "mean_abs_difference": 0.0,
+   "max_difference": 1
+  },
+  {
+   "label": "Film, group shot",
+   "size": 1080,
+   "samples": 2,
+   "spatial": 2,
+   "frames": [
+    410,
+    430,
+    450,
+    465
+   ],
+   "old": {
+    "median_ms": 3984,
+    "p95_ms": 4077,
+    "peak_mb": 229,
+    "evaluations": 8
+   },
+   "new": {
+    "median_ms": 1770,
+    "p95_ms": 1833,
+    "peak_mb": 229,
+    "evaluations": 8
+   },
+   "speedup": 2.25,
+   "mean_abs_difference": 0.0,
+   "max_difference": 1
+  },
+  {
+   "label": "Voltage, fast action",
+   "size": 720,
+   "samples": 2,
+   "spatial": 2,
+   "frames": [
+    30,
+    120,
+    215,
+    300
+   ],
+   "old": {
+    "median_ms": 1746,
+    "p95_ms": 2410,
+    "peak_mb": 198,
+    "evaluations": 8
+   },
+   "new": {
+    "median_ms": 1395,
+    "p95_ms": 1757,
+    "peak_mb": 198,
+    "evaluations": 8
+   },
+   "speedup": 1.25,
+   "mean_abs_difference": 0.0,
+   "max_difference": 3
+  },
+  {
+   "label": "Cast show, imported rigs",
+   "size": 720,
+   "samples": 2,
+   "spatial": 2,
+   "frames": [
+    20,
+    60,
+    100
+   ],
+   "old": {
+    "median_ms": 1957,
+    "p95_ms": 2562,
+    "peak_mb": 264,
+    "evaluations": 6
+   },
+   "new": {
+    "median_ms": 1935,
+    "p95_ms": 2511,
+    "peak_mb": 265,
+    "evaluations": 6
+   },
+   "speedup": 1.01,
+   "mean_abs_difference": 0.0,
+   "max_difference": 0
+  }
+ ],
+ "archive": {
+  "megabytes": 45.1,
+  "sha256": "443ba9c415f2c9745463716e9e0662ab5ccdd5d345e93a63d31f4fdecdbab20f"
+ },
+ "docs": [
+  {
+   "file": "START_HERE.md",
+   "about": "Install and commands"
+  },
+  {
+   "file": "AI-DIRECTOR.md",
+   "about": "The language, for you or another AI"
+  },
+  {
+   "file": "V7.md",
+   "about": "How each system behaves"
+  },
+  {
+   "file": "MIGRATION.md",
+   "about": "Moving from v6"
+  },
+  {
+   "file": "BENCHMARKS.md",
+   "about": "Measurements"
+  },
+  {
+   "file": "STATUS.md",
+   "about": "Tested, untested, remaining"
+  },
+  {
+   "file": "danger7.schema.json",
+   "about": "JSON Schema"
+  }
+ ],
+ "benchNote": "Same machine, scenes, samples and size, warm, median of 6 to 8 frames: Intel Xeon 2.60 GHz, 4 threads, no GPU. The film rows compare against the film's own v5-based engine, the last two against v6.0.",
+ "status": [
+  {
+   "title": "Implemented and tested",
+   "items": [
+    "One typed track system: seven channel types, Bezier, Hermite, monotone auto tangents, springs, bounce, weighted and custom curves, repeat, ping-pong, offsets, multi-turn spins, quaternion rotation.",
+    "Integrated time ramps per film, shot, actor, bone, face, camera, prop and effects, with reverse, freeze and optional duration preservation.",
+    "Independent size for every body part, XYZ or uniform, with pivots and no double scaling. Curved limbs. Acceptance shot: soles and grip within 0.01 block at every half frame, the body in frame throughout.",
+    "Locks for hands, feet, hips, eyes, facing and single channels, with smooth release, parent switching and cycle rejection.",
+    "Face rig with one owner per region, checked on five skins. Laughs, expressions, visemes, blinks, gaze.",
+    "Camera: all v6 modes, thirteen new ones, FOV and focal tracks, exact dolly zoom, hard, soft and predictive locks, target transfer, constant-speed splines, rack focus. Hard lock error stayed under 0.05 px at 1080 with an orbit, scaling, roll and shake combined.",
+    "Ink impact frames, glitches, overlays, capped shake, contact triggers, reduced-flash and reduced-shake options.",
+    "Compiler with line, legal range and suggestion; JSON Schema; undoable patches; presets; offline prompt matcher for a small vocabulary in English and Roman Urdu.",
+    "Renderer: checkpoints, verified frame counts, audio gain and offset, reframe, crop and pad. Output is byte-identical across seek order and 1 or 4 threads.",
+    "Wrong Floor: 809 frames at 30 fps, 1,618 at 60 fps, all five hit cues start on their source frame.",
+    "86 automated tests pass, including the 18 original v5 and v6 tests. One CUDA test is skipped. Every shipped scene loads."
+   ]
+  },
+  {
+   "title": "Implemented, not tested",
+   "items": [
+    "CUDA. native/gpu.cu was updated for the new material flag and silhouette flag, but it was never compiled here. The CPU speedups do not apply to it.",
+    "The Colab notebook. Its commands are the ones tested locally, but it was not run in Colab.",
+    "NVENC. It is used only if a test encode succeeds. Only libx264 was exercised.",
+    "Complete renders at 2160 or portrait 4K. A short native 2160 x 2160 sample was rendered and verified.",
+    "120 fps and HEVC were exercised only on small test clips."
+   ]
+  },
+  {
+   "title": "Remaining",
+   "items": [
+    "Joint limits are not enforced on hand-keyed poses. Only gaze is clamped.",
+    "Fingers are simple boxes with one curl value per hand.",
+    "Decals, hair strands and cloth panels have a size control but no separate pivot or softness tracks.",
+    "Tiled rendering, dynamic acceleration-structure refits and batched CUDA work were not built. Profiling pointed at ray traversal and bokeh, which were fixed instead.",
+    "The browser preview approximates lighting, laughs and effects. It opens self-contained .d7 scenes, not base projects such as the film. The headless render is the reference.",
+    "prompt matches keywords. It does not understand free text."
+   ]
+  }
+ ]
+}

@@ -7,7 +7,7 @@ static vector<CastNode> tree;
 static vector<CastImage> art;
 extern "C" void reset_cast(){tri.clear();tree.clear();art.clear();}
 extern "C" void cast_add(float* data,int count,const uint8_t* pixels,int w,int h){
- int id=art.size();art.push_back({pixels,w,h});
+ int id=art.size();art.push_back({pixels,w,h<0?-h:h,h<0});
  for(int j=0;j<count;j++,data+=15){
   V a=read(data),b=read(data+3),c=read(data+6);
   CastTri t{a,b,c,(a+b+c)*(1.f/3),{},id};

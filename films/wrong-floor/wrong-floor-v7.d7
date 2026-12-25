@@ -1,0 +1,35 @@
+# Wrong Floor • v7 cut. Same 809 source frames, shots, cameras, cast, cues and audio as the original.
+# The untouched v5 reference lives in ./original. Only GamerGG19's face and his can are migrated.
+base original/scenes/ghost.json
+film title="Wrong Floor (v7)"
+actor GamerGG19 face=pixel
+object can kind=can with=GamerGG19
+
+# ---- the drink. The can owns its path and the hand follows its grip (prop drives hand).
+0..45    attach can to=GamerGG19.handR.fk offset=(.098,.0,.078) rotation=(-10,9,-7) space=world
+74       attach can to=GamerGG19.mouth at=top offset=(0,-.012,.004) rotation=(-46,4,-6) glide=true
+160      attach can to=GamerGG19.mouth at=top offset=(0,-.012,.004) rotation=(-46,4,-6) blend=0
+177      attach can to=GamerGG19.handR.fk offset=(.098,.0,.078) rotation=(-10,9,-7) space=world glide=true
+0..322   lock GamerGG19.handR to=can.grip blend=0
+74..160  can.rotation.x keys=[74:0,86:-9,98:-12,108:-3,117:-5,154:-2,160:0]
+
+# ---- performance
+0..43    GamerGG19.face calm strength=1.4
+23       GamerGG19.face blink
+65       GamerGG19.face blink
+114      GamerGG19.face blink
+163      GamerGG19.face blink
+298      GamerGG19.face blink
+0..40    GamerGG19.face.mouth.corners keys=[0:0,12:.12,40:.1]
+62..120  GamerGG19.face.jaw.open keys=[62:0,72:.24,98:.24,110:.08,120:.08]
+62..120  GamerGG19.face.mouth.round keys=[62:0,72:.75,104:.75,116:.2,120:.2]
+76..116  GamerGG19.face relief strength=.8
+154..178 GamerGG19.face suspicion strength=.75 attack=4
+160..178 GamerGG19.face.jaw.open keys=[160:.05,174:.62] mode=add
+160..178 GamerGG19.face.brows.lift keys=[160:0,172:.42] mode=add
+160..178 GamerGG19.face.gaze.x keys=[160:0,165:.9,178:.9]
+288..322 GamerGG19.face.jaw.open keys=[288:.1,295:.18,304:.5,312:.42,321:.7]
+288..322 GamerGG19.face.mouth.corners keys=[288:-.2,304:-.5,321:-.4]
+288..322 GamerGG19.face.brows.lift keys=[288:.1,303:.5,321:.6]
+303..321 GamerGG19.face.gaze.x keys=[303:0,308:.8,314:.8,318:-.9]
+288..322 GamerGG19.face.pupil.size keys=[288:1,304:.72,321:.66]

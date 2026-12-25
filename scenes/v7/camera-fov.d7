@@ -1,0 +1,25 @@
+# Optical zoom, eye lock during an orbit, focus transfer to the can, then an exact dolly zoom.
+film title="Lens, lock and transfer" fps=30 frames=168 size=1080x1080 dimension=void
+look ambient=(.12,.11,.12) keyColor=(.36,.33,.30) rimColor=(.7,.8,1.05) rimDir=(.7,.35,-.6) density=.002 fog=(.06,.08,.12) horizon=(.08,.1,.15) zenith=(.03,.04,.07) nadir=(.03,.03,.05) contrast=.1
+block smooth_stone at=(-7,-1,-9) to=(6,-1,6)
+block oak_planks at=(-5,0,-8) to=(-4,3,-8)
+block oak_planks at=(3,0,-6) to=(4,2,-6)
+light at=(-2,3.6,2.8) color=(1,.86,.7) power=6 radius=11
+actor GamerGG19 at=(0,0,0) yaw=0 face=pixel blink=.7
+object can kind=can at=(-.27,1.06,.40) pivot=grip
+0..168   lock GamerGG19.handR to=can.grip blend=0
+# 1. The eye point never moves. Only the lens does.
+0..48    camera static GamerGG19.eyes eye=(.5,1.72,3.4) lock=eyes anchor=(.5,.41)
+0..48    camera.fov keys=[0:54,14:29,31:60,48:46] curve=bezier
+# 2. Rock-solid eye lock through an orbit, then the same lock glides to the can.
+48..112  camera orbit GamerGG19.head angle=-30..42 radius=2.7 height=.08 fov=46 blend=6 lock=eyes anchor=(.5,.41)
+84..112  camera lock can.center anchor=(.5,.5) blend=12
+84..112  camera.fov keys=[84:46,108:27]
+0        focus GamerGG19.eyes
+84       focus can.center blend=12
+0..168   camera.aperture keys=[0:0,60:.004,84:.012,112:.012,120:.002]
+48..80   GamerGG19.face smirk
+# 3. Dolly zoom: the camera travels, the subject holds its size, the background stretches.
+112..168 camera dollyzoom GamerGG19.head fov=26..74 radius=5.2 angle=10 ease=smooth
+112..168 camera.fov keys=[112:26,164:74] curve=soft
+118..164 GamerGG19.face shock strength=.9

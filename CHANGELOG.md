@@ -1,3 +1,14 @@
+## 6.0 — Cinematic Engine, Shaders, IK, Collision Avoidance & AI Micro-DSL
+
+- **Camera v6.0 (`camera5.py`)**: 10 new cinematic modes (`spiral`, `dutch`, `pendulum`, `steadicam`, `jib`, `crash_zoom`, `reveal`, `dolly_arc`, `spline`, `match` — 28 total), 8 new Bezier timing curves (13 total), native C++ voxel DDA **Dynamic Camera Collision Avoidance (`avoid: true`)**, and auto rack-focus tracking (`focusTrack`).
+- **Inverse Kinematics & Pro Action Clips (`ik6.py`, `animations.py`)**: Analytical 2-bone IK solver for arms & legs with pole vectors and actor-bone targets, terrain-aware voxel foot IK (`terrainIK`), head/torso `lookAt` constraints, and 12 new action clips (`lightning_catch`, `hero_landing`, `power_burst`, `wall_run`, `dash_strike`, `deflect`, `stagger_back`, `shockwave_brace`, `sword_draw`, `aerial_slam`, `recoil`, `relief_exhale`).
+- **16 Facial Emotions & Verlet Hair/Cloth Physics (`cfx.py`)**: 10 new acting emotions (`relief`, `smirk`, `fear`, `determined`, `awe`, `pain`, `joy`, `suspicious`, `exhausted`, `berserk`), natural blinking, gaze, curved mouths, cheek blush, sweat drops; sub-stepped multi-strand Verlet hair & styled clothing (`cloak`, `scarf`, `coat`, `tattered`) with rotational centrifugal flare and body collision rejection.
+- **Volumetric Lighting, Destruction Physics & 28 VFX Presets (`native/dimensions.cpp`, `native/gpu.cu`, `cfx.py`)**: Henyey-Greenstein anisotropic god-rays (`volAniso`), animated ground mist (`mistDensity`), volumetric rain streaks (`rainStreak`), multi-tier real voxel-bouncing & anti-gravity swirl fractures, and 18 new video-editing / action CFX presets (`impact_frame`, `kinetic_blur`, `anamorphic_flare`, `halftone_manga`, `energy_ripple`, `crimson_overdrive`, `prism_burn`, `prism_split`, `god_rays`, `rain_lens`, `ember_storm`, `vignette_pulse`, `freeze_echo`, `flash_cut`, `film_weave`, `cyber_scan`, `time_echo`, `letterbox_anim`).
+- **2 Brand-New Built-In Shaders (`shaders6.py` + `shaders/*.glsl`)**: **CineGlow 6.0** (35mm physical film halation, anamorphic streaks, depth mist) and **CelForge 6.0** (depth+luma Sobel ink outlines, cel quantization, Arcane painterly shifts, manga cross-hatching / Spider-Verse halftones), plus 8 ACES grading LUT presets & anamorphic bokeh (`bokehAspect`).
+- **CPU & CUDA Acceleration**: 2-pass **Adaptive Spatial Supersampling (`--fast`)** delivering 2.18x measured CPU speedup at 4x spatial samples, synced `native/gpu.cu`, and `Danger-Animation-v6.0.ipynb`.
+- **AI Micro-DSL v6.0 (`micro6.py`) & Presets (`presets6.py`)**: 8 character presets, 12 coordinated `vfxStacks`, and `danger.micro.6` compact format reducing LLM scene tokens by ~75%+.
+- **100% Backward Compatible**: All v0.2, v0.3, v1.0, v4.x, and v5.0 scenes, CLI flags, and manual `--music` workflow remain intact.
+
 # Changelog
 
 ## 5.0

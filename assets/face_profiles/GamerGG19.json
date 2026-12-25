@@ -1,0 +1,6 @@
+{
+  "about": "Green two-tone irises beside a white outer column. The bangs reach the brow row, so brows sit on the hair layer.",
+  "eyeY": [1, 3], "eyeX": [1, 3], "browY": 3.34, "browDepth": 4.56, "mouth": [0, 0.46], "mouthWidth": 2.15, "underHair": [4],
+  "brow": [72, 42, 12], "lip": [150, 82, 72], "cleanBrow": false,
+  "landmarks": {"noseBridge": [0, 2], "chin": [0, 0], "hairlineOverlayRows": [0, 5]}
+}

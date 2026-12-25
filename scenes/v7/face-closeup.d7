@@ -1,0 +1,11 @@
+# Close-up. Every line can be edited; `python danger7.py compile` shows the keys it creates.
+film title="Face close-up" fps=30 frames=150 size=1080x1080 dimension=void
+look ambient=(.10,.09,.095) keyColor=(.40,.35,.31) rimColor=(.5,.58,.8) rimDir=(.7,.35,-.6) keyDir=(-.45,.4,.8) density=.002 vignette=.3 fog=(.06,.08,.12) horizon=(.07,.09,.14) zenith=(.03,.04,.07) nadir=(.03,.03,.05) contrast=.1 saturation=1.02
+actor GamerGG19 at=(0,0,0) yaw=0 face=pixel
+0..150   camera static GamerGG19.head eye=(.30,1.72,1.45) fov=30 lock=eyes anchor=(.5,.46)
+0..20    GamerGG19.face calm
+18..38   GamerGG19.face smirk
+40..90   GamerGG19.face laugh strength=.8 speed=1.1 seed=7
+92..108  GamerGG19.face suspicion
+108..124 GamerGG19.face shock
+124..148 GamerGG19.face viseme keys=[125:M,128:A,132:E,136:O,140:F,144:rest]

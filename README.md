@@ -1,3 +1,11 @@
+# Danger Animation 7.0
+
+Start with [START_HERE.md](START_HERE.md). Direct with [AI-DIRECTOR.md](AI-DIRECTOR.md). Behavior is in [V7.md](V7.md), upgrades in [MIGRATION.md](MIGRATION.md), verified results in [STATUS.md](STATUS.md) and [BENCHMARKS.md](BENCHMARKS.md).
+
+Everything below documents the earlier versions, which still work.
+
+---
+
 # Danger Animation 5.0
 
 [Camera and effects guide](V5.md) · [Timeline](Studio.html) · [Aftershock film](films/Aftershock/README.md) · [Directing prompt](CAMERA-VFX-PROMPT.md) · [Colab](Danger-Animation-v5.0.ipynb)

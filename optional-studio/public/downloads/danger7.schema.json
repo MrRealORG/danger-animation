@@ -1,0 +1,1029 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "danger.scene.7",
+ "title": "Danger Animation 7 project",
+ "type": "object",
+ "required": [
+  "format"
+ ],
+ "properties": {
+  "format": {
+   "enum": [
+    "danger.scene.7",
+    "danger.scene.1"
+   ]
+  },
+  "direct": {
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   ]
+  },
+  "fps": {
+   "type": "number",
+   "minimum": 1,
+   "maximum": 120
+  },
+  "actors": {
+   "type": "array",
+   "maxItems": 64
+  },
+  "shots": {
+   "type": "array",
+   "minItems": 1
+  },
+  "v7": {
+   "type": "object",
+   "required": [
+    "version"
+   ],
+   "properties": {
+    "version": {
+     "const": 7
+    },
+    "markers": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "curves": {
+     "type": "object"
+    },
+    "tracks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "path",
+       "keys"
+      ],
+      "properties": {
+       "path": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "scalar",
+         "vector",
+         "rotation",
+         "color",
+         "bool",
+         "enum",
+         "event"
+        ]
+       },
+       "mode": {
+        "enum": [
+         "replace",
+         "add",
+         "multiply"
+        ]
+       },
+       "axis": {
+        "enum": [
+         0,
+         1,
+         2
+        ]
+       },
+       "keys": {
+        "type": "array",
+        "items": {
+         "oneOf": [
+          {
+           "type": "array",
+           "minItems": 2,
+           "maxItems": 3,
+           "description": "[source frame, value, ease?]"
+          },
+          {
+           "type": "object",
+           "required": [
+            "t",
+            "v"
+           ],
+           "properties": {
+            "t": {
+             "type": "number"
+            },
+            "v": {},
+            "ease": {
+             "$ref": "#/$defs/ease"
+            },
+            "in": {},
+            "out": {}
+           }
+          }
+         ]
+        },
+        "minItems": 1
+       },
+       "range": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "blend": {
+        "type": "number",
+        "minimum": 0
+       },
+       "weight": {},
+       "layer": {
+        "type": "string"
+       },
+       "before": {
+        "enum": [
+         "hold",
+         "repeat",
+         "pingpong",
+         "offset",
+         "linear"
+        ]
+       },
+       "after": {
+        "enum": [
+         "hold",
+         "repeat",
+         "pingpong",
+         "offset",
+         "linear"
+        ]
+       },
+       "offset": {
+        "type": "number"
+       },
+       "rate": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "time": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "domain",
+       "range",
+       "keys"
+      ],
+      "properties": {
+       "domain": {
+        "type": "string",
+        "pattern": "^(global|camera|effects|(shot|actor|bone|face|prop):.+)$"
+       },
+       "range": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "preserveDuration": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "locks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "type",
+       "actor",
+       "range"
+      ],
+      "properties": {
+       "type": {
+        "enum": [
+         "world",
+         "channel"
+        ]
+       },
+       "range": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      }
+     }
+    },
+    "camera": {
+     "type": "array"
+    },
+    "cameraLocks": {
+     "type": "array"
+    },
+    "events": {
+     "type": "array"
+    },
+    "objects": {
+     "type": "array"
+    },
+    "follow": {
+     "type": "array"
+    },
+    "reducedFlash": {
+     "type": "boolean"
+    },
+    "reducedShake": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "ease": {
+   "oneOf": [
+    {
+     "enum": [
+      "linear",
+      "ease",
+      "soft",
+      "in",
+      "out",
+      "inout",
+      "snap",
+      "whip",
+      "anticipate",
+      "overshoot",
+      "expo_in",
+      "expo_out",
+      "hold",
+      "auto",
+      "smooth",
+      "spring",
+      "bounce"
+     ]
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 4,
+     "maxItems": 4
+    },
+    {
+     "type": "object"
+    }
+   ]
+  }
+ },
+ "x-properties": [
+  {
+   "path": "ACTOR.position",
+   "type": "vector",
+   "default": null,
+   "min": -10000.0,
+   "max": 10000.0,
+   "unit": "blocks",
+   "about": "World position of the feet"
+  },
+  {
+   "path": "ACTOR.yaw",
+   "type": "scalar",
+   "default": 0,
+   "min": -36000,
+   "max": 36000,
+   "unit": "deg",
+   "about": "Body facing"
+  },
+  {
+   "path": "ACTOR.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.visible",
+   "type": "bool",
+   "default": true,
+   "min": null,
+   "max": null,
+   "unit": "",
+   "about": "Render visibility, independent of scale"
+  },
+  {
+   "path": "ACTOR.held.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.tint",
+   "type": "color",
+   "default": [
+    1,
+    1,
+    1
+   ],
+   "min": 0,
+   "max": 4,
+   "unit": "rgb",
+   "about": "Skin tint"
+  },
+  {
+   "path": "ACTOR.emit",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 8,
+   "unit": "power",
+   "about": "Self illumination"
+  },
+  {
+   "path": "ACTOR.hair.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.cloth.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.wear.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.BONE.rotation",
+   "type": "rotation",
+   "default": [
+    0,
+    0,
+    0
+   ],
+   "min": -3600,
+   "max": 3600,
+   "unit": "deg",
+   "about": "Additive FK rotation x,y,z"
+  },
+  {
+   "path": "ACTOR.BONE.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.BONE.offset",
+   "type": "vector",
+   "default": [
+    0,
+    0,
+    0
+   ],
+   "min": -8,
+   "max": 8,
+   "unit": "px",
+   "about": "Local offset"
+  },
+  {
+   "path": "ACTOR.LIMB.bend",
+   "type": "scalar",
+   "default": 0,
+   "min": -4,
+   "max": 4,
+   "unit": "px",
+   "about": "Curve the whole limb forward/back at bendAt"
+  },
+  {
+   "path": "ACTOR.LIMB.bendSide",
+   "type": "scalar",
+   "default": 0,
+   "min": -4,
+   "max": 4,
+   "unit": "px",
+   "about": "Curve sideways"
+  },
+  {
+   "path": "ACTOR.LIMB.bendAt",
+   "type": "scalar",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 0.9,
+   "unit": "0..1",
+   "about": "Curve position, shoulder/hip 0 to wrist/ankle 1"
+  },
+  {
+   "path": "ACTOR.LIMB.taper",
+   "type": "scalar",
+   "default": 0,
+   "min": -0.6,
+   "max": 0.8,
+   "unit": "0..0.8",
+   "about": "Narrow toward the end"
+  },
+  {
+   "path": "ACTOR.LIMB.twist",
+   "type": "scalar",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "unit": "deg",
+   "about": "Twist along the limb"
+  },
+  {
+   "path": "ACTOR.LIMB.stretch",
+   "type": "scalar",
+   "default": 1,
+   "min": 0.4,
+   "max": 2.5,
+   "unit": "x",
+   "about": "Length"
+  },
+  {
+   "path": "ACTOR.LIMB.volume",
+   "type": "scalar",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Keep volume when stretched"
+  },
+  {
+   "path": "ACTOR.face.jaw.open",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Jaw drop. 0 is a clean closed mouth"
+  },
+  {
+   "path": "ACTOR.face.jaw.rotate",
+   "type": "scalar",
+   "default": 0,
+   "min": -14,
+   "max": 14,
+   "unit": "deg",
+   "about": "Sideways jaw rotation"
+  },
+  {
+   "path": "ACTOR.face.mouth.width",
+   "type": "scalar",
+   "default": 1,
+   "min": 0.3,
+   "max": 1.8,
+   "unit": "x",
+   "about": "Lip width"
+  },
+  {
+   "path": "ACTOR.face.mouth.round",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Lip rounding for O and U"
+  },
+  {
+   "path": "ACTOR.face.mouth.cornerL",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "-1..1",
+   "about": "Left corner: smile +, frown -"
+  },
+  {
+   "path": "ACTOR.face.mouth.cornerR",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "-1..1",
+   "about": "Right corner"
+  },
+  {
+   "path": "ACTOR.face.mouth.teeth",
+   "type": "scalar",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Upper teeth visibility while open"
+  },
+  {
+   "path": "ACTOR.face.mouth.lowerTeeth",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Lower teeth visibility"
+  },
+  {
+   "path": "ACTOR.face.mouth.tongue",
+   "type": "scalar",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Tongue height"
+  },
+  {
+   "path": "ACTOR.face.mouth.press",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Lips pressed together (M, B, P)"
+  },
+  {
+   "path": "ACTOR.face.mouth.bite",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Lower lip under the teeth (F, V)"
+  },
+  {
+   "path": "ACTOR.face.mouth.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.face.mouth.x",
+   "type": "scalar",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "unit": "px",
+   "about": "Offset"
+  },
+  {
+   "path": "ACTOR.face.mouth.y",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "px",
+   "about": "Offset"
+  },
+  {
+   "path": "ACTOR.face.cheek",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Cheek lift"
+  },
+  {
+   "path": "ACTOR.face.eyes.scale",
+   "type": "scalar",
+   "default": 1,
+   "min": 0.3,
+   "max": 1.6,
+   "unit": "x",
+   "about": "Eye size, kept inside the face"
+  },
+  {
+   "path": "ACTOR.face.gaze.x",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "-1..1",
+   "about": "Look to the character's left (+)"
+  },
+  {
+   "path": "ACTOR.face.gaze.y",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "-1..1",
+   "about": "Look up (+)"
+  },
+  {
+   "path": "ACTOR.face.pupil.size",
+   "type": "scalar",
+   "default": 1,
+   "min": 0.4,
+   "max": 1.8,
+   "unit": "x",
+   "about": "Iris size"
+  },
+  {
+   "path": "ACTOR.face.iris.glow",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 8,
+   "unit": "power",
+   "about": "Iris emission"
+  },
+  {
+   "path": "ACTOR.face.catchlight",
+   "type": "scalar",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "unit": "0..2",
+   "about": "Eye highlight"
+  },
+  {
+   "path": "ACTOR.face.blush",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Cheek color"
+  },
+  {
+   "path": "ACTOR.face.brow.separation",
+   "type": "scalar",
+   "default": 0,
+   "min": -0.6,
+   "max": 0.6,
+   "unit": "px",
+   "about": "Distance between brows"
+  },
+  {
+   "path": "ACTOR.face.browL.inner",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "px",
+   "about": "Inner end height"
+  },
+  {
+   "path": "ACTOR.face.browL.outer",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "px",
+   "about": "Outer end height"
+  },
+  {
+   "path": "ACTOR.face.browL.angle",
+   "type": "scalar",
+   "default": 0,
+   "min": -35,
+   "max": 35,
+   "unit": "deg",
+   "about": "Tilt. + lowers the inner end"
+  },
+  {
+   "path": "ACTOR.face.browL.bend",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "px",
+   "about": "Arch"
+  },
+  {
+   "path": "ACTOR.face.browL.compress",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 0.6,
+   "unit": "0..0.6",
+   "about": "Shorten"
+  },
+  {
+   "path": "ACTOR.face.browL.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.face.lidL.close",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Upper lid. 1 is shut"
+  },
+  {
+   "path": "ACTOR.face.lidL.squint",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Lower lid"
+  },
+  {
+   "path": "ACTOR.face.browR.inner",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "px",
+   "about": "Inner end height"
+  },
+  {
+   "path": "ACTOR.face.browR.outer",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "px",
+   "about": "Outer end height"
+  },
+  {
+   "path": "ACTOR.face.browR.angle",
+   "type": "scalar",
+   "default": 0,
+   "min": -35,
+   "max": 35,
+   "unit": "deg",
+   "about": "Tilt. + lowers the inner end"
+  },
+  {
+   "path": "ACTOR.face.browR.bend",
+   "type": "scalar",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "unit": "px",
+   "about": "Arch"
+  },
+  {
+   "path": "ACTOR.face.browR.compress",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 0.6,
+   "unit": "0..0.6",
+   "about": "Shorten"
+  },
+  {
+   "path": "ACTOR.face.browR.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "ACTOR.face.lidR.close",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Upper lid. 1 is shut"
+  },
+  {
+   "path": "ACTOR.face.lidR.squint",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Lower lid"
+  },
+  {
+   "path": "OBJECT.position",
+   "type": "vector",
+   "default": [
+    0,
+    0,
+    0
+   ],
+   "min": -10000.0,
+   "max": 10000.0,
+   "unit": "blocks",
+   "about": "Grip position, or offset from its parent"
+  },
+  {
+   "path": "OBJECT.rotation",
+   "type": "rotation",
+   "default": [
+    0,
+    0,
+    0
+   ],
+   "min": -3600,
+   "max": 3600,
+   "unit": "deg",
+   "about": "x,y,z"
+  },
+  {
+   "path": "OBJECT.scale",
+   "type": "scalar",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20,
+   "unit": "x",
+   "about": "Size multiplier. 125%, 1.25x or 1.25"
+  },
+  {
+   "path": "OBJECT.visible",
+   "type": "bool",
+   "default": true,
+   "min": null,
+   "max": null,
+   "unit": "",
+   "about": "Visibility"
+  },
+  {
+   "path": "OBJECT.emit",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 20,
+   "unit": "power",
+   "about": "Glow"
+  },
+  {
+   "path": "camera.fov",
+   "type": "scalar",
+   "default": null,
+   "min": 5,
+   "max": 140,
+   "unit": "deg",
+   "about": "Vertical field of view"
+  },
+  {
+   "path": "camera.focal",
+   "type": "scalar",
+   "default": null,
+   "min": 4,
+   "max": 600,
+   "unit": "mm",
+   "about": "Focal length on camera.sensor (vertical)"
+  },
+  {
+   "path": "camera.sensor",
+   "type": "scalar",
+   "default": 24,
+   "min": 4,
+   "max": 70,
+   "unit": "mm",
+   "about": "Sensor HEIGHT. 24 is full frame"
+  },
+  {
+   "path": "camera.roll",
+   "type": "scalar",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "unit": "deg",
+   "about": "Bank"
+  },
+  {
+   "path": "camera.position",
+   "type": "vector",
+   "default": null,
+   "min": -10000.0,
+   "max": 10000.0,
+   "unit": "blocks",
+   "about": "Eye point"
+  },
+  {
+   "path": "camera.target",
+   "type": "vector",
+   "default": null,
+   "min": -10000.0,
+   "max": 10000.0,
+   "unit": "blocks",
+   "about": "Look-at point"
+  },
+  {
+   "path": "camera.offset",
+   "type": "vector",
+   "default": [
+    0,
+    0,
+    0
+   ],
+   "min": -100,
+   "max": 100,
+   "unit": "blocks",
+   "about": "Move in camera space: right, up, forward"
+  },
+  {
+   "path": "camera.anchor",
+   "type": "vector",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0,
+   "max": 1,
+   "unit": "screen",
+   "about": "Where the lock target sits. 0,0 is top left"
+  },
+  {
+   "path": "camera.distance",
+   "type": "scalar",
+   "default": 1,
+   "min": 0.05,
+   "max": 20,
+   "unit": "x",
+   "about": "Multiply eye-to-target distance"
+  },
+  {
+   "path": "camera.focus",
+   "type": "scalar",
+   "default": null,
+   "min": 0.05,
+   "max": 500,
+   "unit": "blocks",
+   "about": "Focus distance"
+  },
+  {
+   "path": "camera.aperture",
+   "type": "scalar",
+   "default": null,
+   "min": 0,
+   "max": 0.2,
+   "unit": "blocks",
+   "about": "Lens radius for depth of field"
+  },
+  {
+   "path": "camera.bob",
+   "type": "scalar",
+   "default": 0,
+   "min": 0,
+   "max": 3,
+   "unit": "x",
+   "about": "Walk bob"
+  },
+  {
+   "path": "camera.handheld",
+   "type": "scalar",
+   "default": null,
+   "min": 0,
+   "max": 1,
+   "unit": "blocks",
+   "about": "Handheld drift"
+  },
+  {
+   "path": "camera.shake",
+   "type": "scalar",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "unit": "x",
+   "about": "Shake master"
+  },
+  {
+   "path": "camera.strength",
+   "type": "scalar",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "unit": "0..1",
+   "about": "Lock strength"
+  }
+ ]
+}

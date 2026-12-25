@@ -1,0 +1,19 @@
+{
+  "format": "danger.micro.6",
+  "title": "Danger v6.0 • Micro-DSL Token Showcase",
+  "fps": 30,
+  "dim": "aftershock",
+  "res": "540x960",
+  "shader": "cineglow:3",
+  "grade": "blockbuster",
+  "cast": {
+    "Hero": "GamerGG19 @0,1,0->0,1,0.8@90 yaw=28->-12@90 cloth=cloak terrainIK | 0:guard 28:lightning_catch 56:power_burst | mood 0:focus 28:shock 52:rage 72:awake | look Mira | blink 1.0",
+    "Mira": "Mira @1.2,1,3.2 yaw=-150 hair=3 | 0:idle 54:shockwave_brace 88:relief_exhale | mood 0:neutral 28:fear 56:awe 90:relief | look Hero"
+  },
+  "shots": [
+    "0-30 rail [-1.8,1.3,4.8] [-0.6,1.6,4.0] [0.4,1.8,2.8] [1.0,1.9,2.3] aim Mira avoid | focus Mira | cfx rain_lens",
+    "30-56 vertigo Hero r=4.6->2.1 fast avoid | rack Mira->Hero | cfx anamorphic_flare",
+    "56-92 spiral Hero 0..145 r=4.2->3.1 h=-0.4..1.0 slow=0.45 avoid | vfx lightning_awakening | break -2,1,1@56 1,1,1@58",
+    "92-120 push Mira r=2.6->1.45 ease avoid | shader cineglow:1 | cfx god_rays film_weave"
+  ]
+}

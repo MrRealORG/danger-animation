@@ -1,0 +1,4 @@
+0..10   $A.head.rotation.y keys=[0:0,8:-24,10:-24]
+10..26  $A.head.rotation.y keys=[10:-24,16:30~out,26:0]
+12..34  $A.face shock strength=.85
+11      $A.face blink

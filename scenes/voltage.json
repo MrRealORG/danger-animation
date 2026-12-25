@@ -1,0 +1,968 @@
+{
+  "format": "danger.scene.1",
+  "title": "Voltage \u2022 Aftershock Station v6.0",
+  "fps": 30,
+  "world": {
+    "seed": 16,
+    "dimension": "aftershock",
+    "operations": [
+      {
+        "op": "place",
+        "block": "brick",
+        "at": [
+          -2,
+          1,
+          1
+        ]
+      },
+      {
+        "op": "place",
+        "block": "stone_bricks",
+        "at": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "op": "place",
+        "block": "stone_bricks",
+        "at": [
+          2,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "look": {
+    "mistDensity": 0.032,
+    "mistHeight": 3.8,
+    "volAniso": 0.72,
+    "shafts": 0.35,
+    "rainStreak": 0.85,
+    "halation": 0.34,
+    "vibrance": 0.16,
+    "bokehAspect": 1.35
+  },
+  "grade": "storm_slate",
+  "cineglow": {
+    "mode": 2,
+    "strength": 0.85,
+    "flare": 0.55
+  },
+  "render": {
+    "width": 540,
+    "height": 960,
+    "samples": 2,
+    "shutter": 160,
+    "spatial": 1,
+    "adaptive": true
+  },
+  "actors": [
+    {
+      "character": "GamerGG19",
+      "name": "GamerGG19",
+      "position": [
+        [
+          0,
+          -0.4,
+          1,
+          -1.2
+        ],
+        [
+          97,
+          -0.4,
+          1,
+          -1.2
+        ],
+        [
+          134,
+          0.0,
+          1,
+          0.0
+        ],
+        [
+          210,
+          0.0,
+          1,
+          0.0
+        ],
+        [
+          242,
+          0.0,
+          1.65,
+          0.0
+        ],
+        [
+          292,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          360,
+          0.0,
+          1.0,
+          0.2
+        ]
+      ],
+      "bodyYaw": [
+        [
+          0,
+          24
+        ],
+        [
+          97,
+          14
+        ],
+        [
+          134,
+          4
+        ],
+        [
+          210,
+          0
+        ],
+        [
+          292,
+          -12
+        ],
+        [
+          360,
+          8
+        ]
+      ],
+      "clips": [
+        {
+          "clip": "guard",
+          "at": 0
+        },
+        {
+          "clip": "run",
+          "at": 97,
+          "length": 36,
+          "blend": 4
+        },
+        {
+          "clip": "lightning_catch",
+          "at": 134,
+          "blend": 4
+        },
+        {
+          "clip": "power_burst",
+          "at": 210,
+          "blend": 5
+        },
+        {
+          "clip": "hero_landing",
+          "at": 268,
+          "blend": 5
+        },
+        {
+          "clip": "relief_exhale",
+          "at": 324,
+          "blend": 6
+        }
+      ],
+      "emotions": [
+        [
+          0,
+          "focus"
+        ],
+        [
+          64,
+          "determined"
+        ],
+        [
+          134,
+          "shock"
+        ],
+        [
+          176,
+          "focus"
+        ],
+        [
+          204,
+          "rage"
+        ],
+        [
+          216,
+          "awake"
+        ],
+        [
+          305,
+          "relief"
+        ]
+      ],
+      "blinkRate": 1.0,
+      "lookAt": {
+        "actor": "Mira",
+        "bone": "head",
+        "weight": [
+          [
+            0,
+            0.85
+          ],
+          [
+            130,
+            0.85
+          ],
+          [
+            140,
+            0.0
+          ],
+          [
+            320,
+            0.0
+          ],
+          [
+            332,
+            0.9
+          ]
+        ]
+      },
+      "ik": {
+        "handR": {
+          "target": [
+            [
+              134,
+              0.35,
+              2.35,
+              0.45
+            ],
+            [
+              156,
+              0.25,
+              2.45,
+              0.55
+            ],
+            [
+              210,
+              0.2,
+              2.25,
+              0.35
+            ],
+            [
+              240,
+              0.1,
+              1.15,
+              0.65
+            ]
+          ],
+          "weight": [
+            [
+              130,
+              0
+            ],
+            [
+              136,
+              0.92
+            ],
+            [
+              244,
+              0.92
+            ],
+            [
+              256,
+              0
+            ]
+          ]
+        }
+      },
+      "terrainIK": true,
+      "cloth": {
+        "style": "cloak",
+        "wind": 0.65,
+        "gust": 0.35,
+        "collide": true,
+        "color": [
+          0.015,
+          0.037,
+          0.024
+        ],
+        "trim": [
+          0.95,
+          0.12,
+          0.05
+        ]
+      }
+    },
+    {
+      "character": "Mira",
+      "name": "Mira",
+      "position": [
+        [
+          0,
+          1.15,
+          1,
+          3.4
+        ],
+        [
+          40,
+          1.15,
+          1,
+          3.1
+        ],
+        [
+          90,
+          1.35,
+          1,
+          2.8
+        ],
+        [
+          210,
+          1.45,
+          1,
+          2.9
+        ],
+        [
+          360,
+          1.25,
+          1,
+          3.0
+        ]
+      ],
+      "bodyYaw": [
+        [
+          0,
+          -148
+        ],
+        [
+          64,
+          -158
+        ],
+        [
+          160,
+          -140
+        ],
+        [
+          327,
+          -150
+        ]
+      ],
+      "clips": [
+        {
+          "clip": "idle",
+          "at": 0
+        },
+        {
+          "clip": "shockwave_brace",
+          "at": 212,
+          "length": 62,
+          "blend": 5
+        },
+        {
+          "clip": "relief_exhale",
+          "at": 324,
+          "blend": 6
+        }
+      ],
+      "emotions": [
+        [
+          0,
+          "neutral"
+        ],
+        [
+          36,
+          "shock"
+        ],
+        [
+          72,
+          "fear"
+        ],
+        [
+          158,
+          "awe"
+        ],
+        [
+          215,
+          "shock"
+        ],
+        [
+          295,
+          "awe"
+        ],
+        [
+          327,
+          "relief"
+        ]
+      ],
+      "blinkRate": 1.1,
+      "lookAt": {
+        "actor": "GamerGG19",
+        "bone": "head",
+        "weight": 0.85
+      },
+      "hair": {
+        "wind": 0.7,
+        "gust": 0.32,
+        "strands": 3,
+        "collide": true
+      }
+    }
+  ],
+  "shots": [
+    {
+      "range": [
+        0,
+        34
+      ],
+      "camera": {
+        "mode": "rail",
+        "target": "Mira",
+        "bone": "head",
+        "points": [
+          [
+            -1.6,
+            1.55,
+            -0.4
+          ],
+          [
+            -0.8,
+            1.75,
+            0.2
+          ],
+          [
+            -0.1,
+            1.95,
+            0.8
+          ],
+          [
+            0.25,
+            2.15,
+            1.3
+          ]
+        ],
+        "fov": [
+          48,
+          38
+        ],
+        "curve": [
+          0.18,
+          0.75,
+          0.28,
+          1
+        ],
+        "avoid": true
+      },
+      "blur": 0.024,
+      "focus": {
+        "target": "Mira",
+        "bone": "head"
+      }
+    },
+    {
+      "range": [
+        34,
+        64
+      ],
+      "camera": {
+        "mode": "first",
+        "target": "GamerGG19",
+        "aim": "Mira",
+        "fov": [
+          50,
+          38
+        ],
+        "curve": "out"
+      },
+      "blur": 0.022,
+      "focus": {
+        "target": "Mira",
+        "bone": "head"
+      }
+    },
+    {
+      "range": [
+        64,
+        97
+      ],
+      "camera": {
+        "mode": "shoulder",
+        "target": "Mira",
+        "aim": "GamerGG19",
+        "side": 0.62,
+        "height": 0.14,
+        "radius": [
+          1.35,
+          0.88
+        ],
+        "curve": "ease",
+        "avoid": true
+      },
+      "blur": 0.034,
+      "focusTrack": [
+        [
+          66,
+          "Mira",
+          "handR"
+        ],
+        [
+          90,
+          "GamerGG19",
+          "head"
+        ]
+      ]
+    },
+    {
+      "range": [
+        97,
+        134
+      ],
+      "camera": {
+        "mode": "chase",
+        "target": "GamerGG19",
+        "bone": "torso",
+        "radius": [
+          2.8,
+          2.2
+        ],
+        "height": -0.05,
+        "lag": 5,
+        "fov": 52,
+        "avoid": true
+      }
+    },
+    {
+      "range": [
+        134,
+        158
+      ],
+      "camera": {
+        "mode": "truck",
+        "target": "GamerGG19",
+        "bone": "torso",
+        "angle": [
+          28,
+          -14
+        ],
+        "side": [
+          -0.9,
+          0.2
+        ],
+        "radius": [
+          4.4,
+          3.8
+        ],
+        "height": [
+          0.25,
+          0.5
+        ],
+        "fov": [
+          50,
+          44
+        ],
+        "curve": "whip",
+        "avoid": true
+      },
+      "shake": [
+        {
+          "frame": 144,
+          "strength": 0.18,
+          "decay": 9
+        }
+      ]
+    },
+    {
+      "range": [
+        158,
+        196
+      ],
+      "camera": {
+        "mode": "vertigo",
+        "target": "GamerGG19",
+        "bone": "head",
+        "radius": [
+          4.6,
+          1.9
+        ],
+        "height": 0.05,
+        "fov": 44,
+        "curve": "dramatic",
+        "avoid": true
+      },
+      "blur": 0.028,
+      "focus": {
+        "target": "GamerGG19",
+        "bone": "head"
+      }
+    },
+    {
+      "range": [
+        196,
+        210
+      ],
+      "camera": {
+        "mode": "lock",
+        "eye": [
+          0.3,
+          2.15,
+          2.45
+        ],
+        "target": "GamerGG19",
+        "bone": "head",
+        "fov": 38
+      }
+    },
+    {
+      "range": [
+        210,
+        255
+      ],
+      "camera": {
+        "mode": "orbit",
+        "target": "GamerGG19",
+        "bone": "torso",
+        "angle": [
+          10,
+          -115
+        ],
+        "radius": [
+          4.3,
+          3.6
+        ],
+        "height": [
+          -0.55,
+          0.55
+        ],
+        "bank": [
+          -6,
+          4
+        ],
+        "fov": 50,
+        "curve": "out",
+        "avoid": true
+      },
+      "timeCurve": [
+        0.16,
+        0.44,
+        0.72,
+        0.8
+      ],
+      "shake": [
+        {
+          "frame": 212,
+          "strength": 0.22,
+          "decay": 8
+        }
+      ],
+      "cineglow": {
+        "mode": 3,
+        "strength": 1.0
+      }
+    },
+    {
+      "range": [
+        255,
+        292
+      ],
+      "camera": {
+        "mode": "crane",
+        "target": "GamerGG19",
+        "bone": "torso",
+        "angle": [
+          -30,
+          12
+        ],
+        "radius": [
+          4.4,
+          3.2
+        ],
+        "height": [
+          2.2,
+          5.4
+        ],
+        "fov": 52,
+        "curve": "ease",
+        "avoid": true
+      },
+      "shake": [
+        {
+          "frame": 260,
+          "strength": 0.16,
+          "decay": 7
+        }
+      ]
+    },
+    {
+      "range": [
+        292,
+        327
+      ],
+      "camera": {
+        "mode": "flyby",
+        "target": [
+          0,
+          2.2,
+          1.5
+        ],
+        "angle": [
+          -65,
+          58
+        ],
+        "radius": [
+          4.2,
+          2.8
+        ],
+        "height": [
+          0.2,
+          1.6
+        ],
+        "fov": [
+          50,
+          40
+        ],
+        "curve": "out",
+        "avoid": true
+      }
+    },
+    {
+      "range": [
+        327,
+        360
+      ],
+      "camera": {
+        "mode": "push",
+        "target": "Mira",
+        "bone": "head",
+        "angle": [
+          -152,
+          -162
+        ],
+        "radius": [
+          3.0,
+          2.1
+        ],
+        "height": 0.08,
+        "fov": [
+          42,
+          36
+        ],
+        "curve": "ease",
+        "avoid": true
+      },
+      "blur": 0.015,
+      "focus": {
+        "target": "Mira",
+        "bone": "head"
+      },
+      "cineglow": {
+        "mode": 1,
+        "strength": 0.75
+      }
+    }
+  ],
+  "fractures": [
+    {
+      "at": [
+        -2,
+        1,
+        1
+      ],
+      "frame": 212,
+      "count": 28,
+      "tiers": 2,
+      "worldCollide": true,
+      "power": 9.5,
+      "emit": 0.35
+    },
+    {
+      "at": [
+        1,
+        1,
+        1
+      ],
+      "frame": 214,
+      "count": 26,
+      "tiers": 2,
+      "worldCollide": true,
+      "color": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "power": 10
+    },
+    {
+      "at": [
+        2,
+        1,
+        0
+      ],
+      "frame": 258,
+      "count": 32,
+      "tiers": 2,
+      "worldCollide": true,
+      "gravity": -1.6,
+      "swirl": 2.4,
+      "emit": 0.65,
+      "color": [
+        0.18,
+        0.26,
+        0.22
+      ]
+    }
+  ],
+  "emitters": [
+    {
+      "preset": "red_lightning",
+      "at": [
+        0.2,
+        2.2,
+        0.3
+      ],
+      "frame": 144
+    },
+    {
+      "preset": "shockwave",
+      "at": [
+        0,
+        1.05,
+        0
+      ],
+      "frame": 212
+    },
+    {
+      "preset": "blast_sparks",
+      "at": [
+        0,
+        1.25,
+        0
+      ],
+      "frame": 213
+    },
+    {
+      "preset": "aura",
+      "actor": "GamerGG19",
+      "frame": 212,
+      "until": 286,
+      "colors": [
+        [
+          1,
+          0.06,
+          0.02
+        ]
+      ]
+    },
+    {
+      "preset": "shockwave",
+      "at": [
+        0,
+        1.1,
+        1.8
+      ],
+      "frame": 260,
+      "colors": [
+        [
+          0.18,
+          1.0,
+          0.45
+        ]
+      ]
+    }
+  ],
+  "cfx": [
+    {
+      "preset": "rain_lens",
+      "start": 0,
+      "end": 196,
+      "power": 0.48
+    },
+    {
+      "preset": "mono",
+      "start": 196,
+      "end": 208
+    },
+    {
+      "preset": "silhouette",
+      "actor": "GamerGG19",
+      "start": 208,
+      "end": 210
+    },
+    {
+      "preset": "impact_frame",
+      "start": 210,
+      "end": 212,
+      "power": 1.0
+    },
+    {
+      "preset": "crimson_overdrive",
+      "actor": "GamerGG19",
+      "start": 212,
+      "end": 286,
+      "power": [
+        [
+          212,
+          1.1
+        ],
+        [
+          248,
+          0.92
+        ],
+        [
+          286,
+          0.0
+        ]
+      ]
+    },
+    {
+      "preset": "energy_ripple",
+      "start": 212,
+      "end": 236,
+      "color": [
+        1.0,
+        0.08,
+        0.03
+      ],
+      "power": 0.95
+    },
+    {
+      "preset": "punch",
+      "start": 212,
+      "end": 220,
+      "power": [
+        [
+          212,
+          0.72
+        ],
+        [
+          220,
+          0
+        ]
+      ]
+    },
+    {
+      "preset": "split",
+      "start": 254,
+      "end": 258,
+      "power": 0.55
+    },
+    {
+      "preset": "god_rays",
+      "start": 292,
+      "end": 360,
+      "color": [
+        0.32,
+        1.0,
+        0.55
+      ],
+      "power": [
+        [
+          292,
+          0.7
+        ],
+        [
+          360,
+          0.35
+        ]
+      ]
+    },
+    {
+      "preset": "film_weave",
+      "start": 327,
+      "end": 360,
+      "power": 0.38
+    }
+  ]
+}

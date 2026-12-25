@@ -1,0 +1,3 @@
+0..48  $A.face laugh strength=.75 seed=11
+0..48  $A.torso.rotation.z keys=[0:0,14:3,30:-2.5,48:0]
+2      $A.face blink

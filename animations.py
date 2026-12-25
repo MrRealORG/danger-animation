@@ -173,6 +173,78 @@ def _(S,C,u):return P(root=(0,-.68,0),spin=(-90,0,0),head=(6,24,0),torso=(1.5*S,
 @cycle('lean',60,'rest','Arms folded')
 def _(S,C,u):return P(torso=(-4+S,0,0),head=(4,8*C,0),aR=(-58,50,0),aL=(-52,-50,0),f=94,lR=(-14,0,0),lL=(6,0,0),sR=20)
 
+
+# ---- v6.0 pro cinematic Minecraft action clips (12)
+keys('lightning_catch',30,'fight v6','Step forward and catch lightning in raised right hand',
+ (0,guard),
+ (.28,P(torso=(14,-18,0),head=(-10,16,0),aR=(-148,-12,-14),aL=(-48,18,12),fR=24,fL=72,lR=(-28,0,-6),lL=(18,0,6),sR=34,sL=18),'outQuad'),
+ (.52,P(torso=(-10,22,0),head=(-24,-14,0),aR=(-164,8,-18),aL=(22,0,34),fR=12,fL=42,lR=(-38,0,-8),lL=(26,0,8),sR=44,sL=12),'outExpo'),
+ (.80,P(torso=(-6,18,0),head=(-18,-12,0),aR=(-158,6,-16),aL=(18,0,28),fR=18,fL=48,lR=(-32,0,-7),lL=(22,0,7),sR=38,sL=14)),
+ (1,P(torso=(8,10,0),head=(-6,-8,0),aR=(-110,4,-12),aL=(-32,0,18),fR=28,fL=62,lR=(-22,0,-6),lL=(16,0,6),sR=24,sL=14)))
+
+keys('hero_landing',26,'move fight v6','Superhero three-point slam landing with recoil rise',
+ (0,P(root=(0,1.2,0),torso=(10,0,0),aR=(-150,0,-22),aL=(-140,0,26),f=18,l=(-18,0,4),s=26)),
+ (.28,P(root=(0,-.05,0),torso=(52,-18,0),head=(-38,14,0),aR=(-64,12,-4),aL=(72,0,44),fR=4,fL=26,lR=(-102,0,-14),lL=(-16,0,22),sR=118,sL=86),'inExpo'),
+ (.68,P(torso=(48,-16,0),head=(-40,12,0),aR=(-62,10,-4),aL=(66,0,38),fR=6,fL=24,lR=(-98,0,-12),lL=(-14,0,20),sR=114,sL=84)),
+ (1,guard,'outCubic'))
+
+keys('power_burst',32,'magic fight v6','Draw energy inward then erupt outward in a shockwave',
+ (0,guard),
+ (.32,P(torso=(26,0,0),head=(16,0,0),a=(-52,38,10),f=98,l=(-38,0,8),s=68),'inQuad'),
+ (.50,P(root=(0,.38,0),torso=(-24,0,0),head=(-32,0,0),a=(-18,0,76),f=14,l=(16,0,18),s=12),'outExpo'),
+ (.82,P(root=(0,.45,0),torso=(-18,0,0),head=(-26,0,0),a=(-24,0,68),f=18,l=(12,0,14),s=16)),
+ (1,P(root=(0,.22,0),torso=(-6,0,0),head=(-8,0,0),a=(-12,0,38),f=22,l=(4,0,6),s=14)))
+
+@cycle('wall_run',16,'move v6','Angled parkour wall sprint')
+def _(S,C,u):return P(root=(0,.22+.08*abs(C),0),spin=(0,0,24),torso=(20,10*S,-10),head=(-12,-8*S,-12),aR=(48*S,0,-24),aL=(-48*S,0,28),f=72,lR=(-54*S-8,0,-10),lL=(54*S-8,0,10),sR=18+76*max(0,C),sL=18+76*max(0,-C))
+
+keys('dash_strike',22,'fight blade v6','Low explosive dash into horizontal cleave',
+ (0,guard),
+ (.24,P(torso=(36,-44,0),head=(-26,38,0),aR=(48,0,-16),aL=(-58,20,14),fR=54,fL=72,lR=(-48,0,-8),lL=(34,0,8),sR=78,sL=24),'inQuad'),
+ (.54,P(root=(0,.12,0),torso=(22,58,0),head=(-14,-44,0),aR=(-88,68,-10),aL=(36,0,36),fR=6,fL=24,lR=(32,0,-10),lL=(-46,0,10),sR=14,sL=64),'outExpo'),
+ (1,guard,'outQuad'))
+
+keys('deflect',18,'fight blade v6','Cross-guard blade parry with knockback absorption',
+ (0,guard),
+ (.26,P(torso=(-10,-32,0),head=(6,28,0),aR=(-102,48,-12),aL=(-78,-36,10),fR=52,fL=68,lR=(24,0,-8),lL=(-28,0,8),sR=22,sL=34),'outExpo'),
+ (.62,P(torso=(-6,-24,0),head=(4,20,0),aR=(-96,42,-10),aL=(-72,-30,10),fR=48,fL=62,lR=(20,0,-8),lL=(-24,0,8),sR=18,sL=28)),
+ (1,guard))
+
+keys('stagger_back',20,'fight react v6','Heavy hit recoil and footing recovery',
+ (0,REST),
+ (.28,P(torso=(-28,-18,8),head=(-22,12,-10),aR=(-68,0,-44),aL=(-42,0,48),f=36,lR=(-18,0,-8),lL=(26,0,8),sR=28,sL=16),'outExpo'),
+ (.68,P(torso=(-14,-8,4),head=(-10,6,-4),aR=(-38,0,-26),aL=(-24,0,28),f=44,lR=(-12,0,-6),lL=(18,0,6),sR=24,sL=18)),
+ (1,guard))
+
+keys('shockwave_brace',26,'react v6','Shield face with crossed arms against blast wind',
+ (0,REST),
+ (.25,P(torso=(22,-14,0),head=(10,16,-8),aR=(-118,46,-8),aL=(-106,-42,8),fR=88,fL=92,lR=(-34,0,-10),lL=(26,0,10),sR=52,sL=22),'outCubic'),
+ (.76,P(torso=(26,-16,0),head=(12,18,-10),aR=(-122,48,-8),aL=(-110,-44,8),fR=92,fL=96,lR=(-38,0,-10),lL=(30,0,10),sR=56,sL=24)),
+ (1,REST))
+
+keys('sword_draw',24,'fight blade v6','Quick-draw iaido stance unsheathing blade',
+ (0,REST),
+ (.35,P(torso=(18,-36,0),head=(-10,32,0),aR=(-28,54,0),aL=(-36,-24,8),fR=84,fL=64,l=(-28,0,6),s=48),'inOutCubic'),
+ (.62,P(torso=(8,44,0),head=(-4,-36,0),aR=(-84,-34,-36),aL=(22,0,24),fR=8,fL=34,lR=(20,0,-8),lL=(-32,0,8),sR=14,sL=38),'outExpo'),
+ (1,guard))
+
+keys('aerial_slam',30,'fight move v6','Leap skyward and drive weapon straight into ground',
+ (0,guard),
+ (.24,crouch),
+ (.52,P(root=(0,1.45,0),torso=(-16,0,0),head=(-20,0,0),aR=(-176,0,-12),aL=(-164,0,14),fR=22,fL=28,l=(-32,0,6),s=58),'outQuad'),
+ (.74,P(root=(0,-.04,0),torso=(48,14,0),head=(-26,-10,0),aR=(-52,24,-6),aL=(46,0,34),fR=10,fL=22,lR=(-88,0,-12),lL=(-18,0,14),sR=104,sL=64),'inExpo'),
+ (1,guard,'outQuad'))
+
+keys('recoil',16,'fight react v6','Sharp backward jolt from energy discharge',
+ (0,guard),
+ (.25,P(torso=(-22,12,0),head=(-16,-10,0),aR=(-124,0,-24),aL=(-20,0,38),fR=26,fL=42,lR=(-20,0,-6),lL=(24,0,6),sR=34,sL=16),'outExpo'),
+ (1,guard,'outQuad'))
+
+keys('relief_exhale',36,'rest react v6','Drop shoulders, tilt head gently and breathe out in relief',
+ (0,P(torso=(10,0,0),head=(4,0,0),a=(-24,0,14),f=52,l=(-8,0,3),s=14)),
+ (.45,P(torso=(-4,0,0),head=(-10,6,4),a=(4,0,7),f=14,l=(-2,0,2),s=6),'smooth'),
+ (1,P(torso=(1,0,0),head=(-2,2,0),a=(0,0,4),f=8,l=(0,0,2),s=4),'smooth'))
+
 # ------------------------------------------------------------------ evaluation
 def smooth(x):x=max(0.,min(1.,x));return x*x*(3-2*x)
 def blend(a,b,w):
@@ -201,8 +273,11 @@ def active(a,f):
     if 'walk' in a:m=blend(m,CLIPS['walk'].fn((f/19)%1),min(1,track(a['walk'],f)[0]))
     return m
 def where(a,f):return track(a['position'],f)-np.array(a['position'][0][1:])
-def skeleton(a,f):
-    """World transforms for every bone. Returns {bone:(origin, matrix)} and the block scale."""
+def skeleton(a,f,p=None,e=None,_no_ik=False):
+    """World transforms for every bone (with v6.0 2-bone IK, Terrain Foot IK & Look-At)."""
+    if a.get("_v7") is not None:
+        import rig7
+        return rig7.skeleton(a,f,p,e,not _no_ik)
     m=active(a,f);s=a.get('scale',1)/16;arm=3 if a.get('arms')=='slim' else 4;Y=rotation(y=radians(track(a.get('bodyYaw',[[0,0]]),f)[0]))
     LR,LL=turn(m[8]),turn(m[9]);KR,KL=LR@turn(m[10]),LL@turn(m[11]);low=0.
     for A,B in ((LR,KR),(LL,KL)):
@@ -213,7 +288,10 @@ def skeleton(a,f):
     at=lambda v:c+R0@((np.array(v,float)-[0,13,0])*s);hip=at([0,12,0]);T=R0@turn(m[2]);b={'body':(hip,R0),'torso':(hip,T),'head':(hip+T@[0,12*s,0],T@turn(m[3]))}
     for k,sx in (('R',-1),('L',1)):
         o=hip+T@(np.array([sx*(4+arm/2),10,0])*s);A=T@turn(m[I['arm'+k]]);e=o+A@[0,-4*s,0];B=A@turn(m[I['fore'+k]]);b['arm'+k]=(o,A);b['fore'+k]=(e,B);b['hand'+k]=(e+B@[0,-5*s,0],B);b['elbow'+k]=(e,A@turn(m[I['fore'+k]]/2))
-        o=at([sx*2,12,0]);A=R0@(LR if k=='R' else LL);e=o+A@[0,-6*s,0];B=R0@(KR if k=='R' else KL);b['leg'+k]=(o,A);b['shin'+k]=(e,B);b['foot'+k]=(e+B@[0,-6*s,0],B);b['knee'+k]=(e,A@turn(m[I['shin'+k]]/2))
+        o=at([sx*2,12,0]);A=R0@(LR if k=='R' else LL);el=o+A@[0,-6*s,0];B=R0@(KR if k=='R' else KL);b['leg'+k]=(o,A);b['shin'+k]=(el,B);b['foot'+k]=(el+B@[0,-6*s,0],B);b['knee'+k]=(el,A@turn(m[I['shin'+k]]/2))
+    if not _no_ik and (a.get('ik') or a.get('lookAt') or a.get('terrainIK')):
+        import ik6
+        ik6.apply(a,b,s,f,p,e)
     return b,s,m
 def plain(center,half,M,tint,emit=0,gloss=0,group=0,rim=.6):return [*center,*half,*M.T.ravel(),0,0,1,1,1,0,0,-1,0,0,emit,group,*tint,0,0,rim,gloss,0,0]
 
@@ -256,8 +334,11 @@ def cape(a,b,s,f,group):
         if i==2:out.append(plain((o+e)/2+R1@[0,0,-.32*s],np.array([1.5*s,1.5*s,.10*s]),R1@rotation(z=radians(45)),trim,2.2,0,group,.5))
         o=e
     return out
-def body(a,idx,f):
-    b,s,_=skeleton(a,f);arm=3 if a.get('arms')=='slim' else 4;old=bool(a.get('_legacy'));coat=a.get('layer',True) and not old;rows=[];rim=a.get('rim',1);tint=a.get('tint',[1,1,1]);glow=a.get('emit',0)
+def body(a,idx,f,p=None,e=None):
+    if a.get('_v7') is not None:
+        import rig7
+        return rig7.body(a,idx,f,p,e)
+    b,s,_=skeleton(a,f,p,e);arm=3 if a.get('arms')=='slim' else 4;old=bool(a.get('_legacy'));coat=a.get('layer',True) and not old;rows=[];rim=a.get('rim',1);tint=a.get('tint',[1,1,1]);glow=a.get('emit',0)
     def part(o,M,off,dims,uv,uv2,voff=0,head=False,mirror=False,foot=0,shrink=0):
         for k,w in enumerate((uv,uv2)):
             if w is None or (k and not coat and not(head and old)):continue
@@ -267,7 +348,7 @@ def body(a,idx,f):
         left=k=='L' and not old;mir=k=='L' and old;A=(32,48) if left else (40,16);A2=(48,48) if left else (40,32);G=(16,48) if left else (0,16);G2=(0,48) if left else (0,32)
         o,M=b['arm'+k];part(o,M,[0,-1,0],[arm,6,4],A,A2,0,mirror=mir);o,M=b['fore'+k];part(o,M,[0,-3,0],[arm,6,4],A,A2,6,mirror=mir);o,M=b['elbow'+k];part(o,M,[0,0,0],[arm,4,4],A,None,4,mirror=mir,shrink=.03)
         o,M=b['leg'+k];part(o,M,[0,-3,0],[4,6,4],G,G2,0,mirror=mir,shrink=.01*(k=='L'));o,M=b['shin'+k];part(o,M,[0,-3,0],[4,6,4],G,G2,6,mirror=mir,foot=1,shrink=.01*(k=='L'));o,M=b['knee'+k];part(o,M,[0,0,0],[4,4,4],G,None,4,mirror=mir,shrink=.03)
-    if a.get('hair') or a.get('cloth') or a.get('emotions'):
+    if a.get('hair') or a.get('cloth') or a.get('emotions') or a.get('blinkRate'):
         import cfx
         rows+=cfx.accessories(a,b,s,idx,f)
     if a.get('cape'):rows+=cape(a,b,s,f,200+idx)
@@ -286,7 +367,15 @@ def worn(a,b,s,f,group):
 def stage(p,pixels,f,e,hidden=None):
     """All actor, item and Blockbench prop rows for one instant, plus authored lights."""
     import performance
-    rows=[r for i,a in enumerate(p['actors']) if a.get('name')!=hidden and not a.get('hidden') and a.get('from',0)<=f<a.get('until',1e9) for r in body(a,i,f)]
+    ghost=None
+    if p.get('ghost'):import ghostfilm as ghost
+    rows=[r for i,a in enumerate(p['actors']) if (ghost is None or ghost.visible(a,f)) and a.get('name')!=hidden and not a.get('hidden') and a.get('from',0)<=f<a.get('until',1e9) for r in body(a,i,f,p,e)]
     for i,r in enumerate(performance.animate(p,pixels,f,e,track,rotation)):rows.append([*r[:15],0,0,1,1,1,1,0,r[28],0,0,0,300+i//12,1,1,1,0,0,.5,0,0,0])
-    return rows,[list(map(float,l)) for l in e.lampdata.reshape(-1,7)] if len(e.lampdata) else []
+    lamps=[list(map(float,l)) for l in e.lampdata.reshape(-1,7)] if len(e.lampdata) else []
+    if ghost is not None:
+        extra,lamps=ghost.build(p,f);rows+=extra
+    if p.get('_v7') is not None:
+        import objects7
+        rows+=objects7.rows(p['_v7'],f,p,e);lamps+=[list(map(float,l)) for l in p['_v7'].v.get('lights',[])]
+    return rows,lamps
 import animations_plus,items_plus  # 2.0 clips, items and wearables

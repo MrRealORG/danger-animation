@@ -13,12 +13,12 @@ ROOT=Path(__file__).resolve().parent
 # Order and widths mirror struct Env in native/dimensions.cpp.
 FIELDS=[('zenith',3),('horizon',3),('nadir',3),('fog',3),('density',1),('base',1),('falloff',1),('fogSun',1),('ambient',3),('skylight',3),('sunDir',3),('sunColor',3),('sunSize',1),('sunGlow',1),('glow',1),('shafts',1),
  ('stars',1),('nebula',1),('nebA',3),('nebB',3),('aurora',1),('auA',3),('auB',3),('clouds',1),('cloudY',1),('cloudColor',3),('moon',1),('moonDir',3),('moonSize',1),('planet',1),('planetDir',3),('planetSize',1),('planetA',3),('planetB',3),
- ('hole',1),('holeDir',3),('holeSize',1),('holeColor',3),('sea',1),('seaTint',3),('seaClarity',1),('submerged',1),('caustics',1),('keyDir',3),('keyColor',3),('rimDir',3),('rimColor',3),('bounce',1),('reach',1),('flash',1),('flashColor',3),('time',1),('steps',1),('gi',1)]
-POST=[('exposure',1),('bloom',1),('knee',1),('vignette',1),('aberration',1),('grain',1),('saturation',1),('contrast',1),('lift',3),('gamma',3),('gain',3),('whiteout',1),('whiteoutColor',3),('fade',1),('swirl',1),('glitch',1),('shimmer',1),('waveX',1),('waveY',1),('waveR',1),('waveW',1),('waveS',1),('streak',1),('bars',1),('clock',1),('zoom',1)]
+ ('hole',1),('holeDir',3),('holeSize',1),('holeColor',3),('sea',1),('seaTint',3),('seaClarity',1),('submerged',1),('caustics',1),('keyDir',3),('keyColor',3),('rimDir',3),('rimColor',3),('bounce',1),('reach',1),('flash',1),('flashColor',3),('time',1),('steps',1),('gi',1),('mistDensity',1),('mistHeight',1),('volAniso',1),('rainStreak',1)]
+POST=[('exposure',1),('bloom',1),('knee',1),('vignette',1),('aberration',1),('grain',1),('saturation',1),('contrast',1),('lift',3),('gamma',3),('gain',3),('whiteout',1),('whiteoutColor',3),('fade',1),('swirl',1),('glitch',1),('shimmer',1),('waveX',1),('waveY',1),('waveR',1),('waveW',1),('waveS',1),('streak',1),('bars',1),('clock',1),('zoom',1),('halation',1),('vibrance',1),('bokehAspect',1),('radialBlur',1),('splitShadow',3),('splitHigh',3)]
 UNIT=('sunDir','moonDir','planetDir','holeDir','keyDir','rimDir')
 DEFAULT=dict(zenith=[.10,.24,.66],horizon=[.62,.78,.98],nadir=[.3,.36,.42],fog=[.58,.74,.95],density=.0035,base=0,falloff=24,ambient=[.15,.18,.23],skylight=[.40,.52,.70],sunDir=[.49,.72,.57],sunColor=[3.3,2.8,2.1],sunSize=.03,sunGlow=1,clouds=0,cloudY=70,cloudColor=[1.1,1.12,1.18],
  moonDir=[0,1,0],moonSize=.04,planetDir=[0,1,0],planetSize=.1,holeDir=[0,1,0],holeSize=.1,sea=1,seaTint=[.05,.25,.32],seaClarity=.2,keyDir=[-.4,.5,.8],rimDir=[.4,.3,-.8],bounce=.1,reach=5,steps=14,gi=1,
- exposure=1,bloom=.12,knee=1,vignette=.42,aberration=.0010,grain=.010,saturation=1.05,contrast=.15,gamma=[1,1,1],gain=[1,1,1],whiteoutColor=[1,1,1],waveW=.1,flashColor=[1,1,1])
+ exposure=1,bloom=.12,knee=1,vignette=.42,aberration=.0010,grain=.010,saturation=1.05,contrast=.15,gamma=[1,1,1],gain=[1,1,1],whiteoutColor=[1,1,1],waveW=.1,flashColor=[1,1,1],mistDensity=0,mistHeight=4.5,volAniso=0,rainStreak=0,halation=0,vibrance=0,bokehAspect=1,radialBlur=0,splitShadow=[0,0,0],splitHigh=[0,0,0])
 
 def wants(p):return p.get('shader') is None and (p['world'].get('dimension') in dimensions.REGISTRY or 'look' in p)
 def names(p):
@@ -85,9 +85,10 @@ def library(cpu_only=False):
 def bind(e,gpu):
     P,I,F=C.c_void_p,C.c_int,C.c_float
     for name,args in dict(set_env=[P,I],material=[I,P],emission=[I,I,I,I,P],load_grid=[P],read_grid=[P],edit=[P,I],bake=[I,I],generate=[C.c_uint],reset_grid=[I],put_tile=[I,I,I,I,P],surface=[I,I,I,P,P],lights=[I,P],
-        render_hdr=[P,I,P,P,P,I,I,I,I,P,P],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
+        render_hdr=[P,I,P,P,P,I,I,I,I,P,P],render_hdr_adaptive=[P,I,P,P,P,I,I,I,I,P,P,F],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],bokeh_v6=[P,P,I,I,F,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
         fn=getattr(e,name);fn.argtypes=args;fn.restype=None
     e.query.argtypes=[I]*3;e.query.restype=I
+    e.raycast_solid.argtypes=[F]*7;e.raycast_solid.restype=F
     if e.env_size()!=sum(n for _,n in FIELDS) or e.post_size()!=sum(n for _,n in POST):raise RuntimeError('Environment layout mismatch between hdr.py and native/dimensions.cpp')
     e.gpu=gpu;return e
 
@@ -124,13 +125,22 @@ class Handle:
 # ------------------------------------------------------------------ camera
 def noise1(t,seed):
     i=math.floor(t);k=t-i;k=k*k*(3-2*k);r=lambda n:math.sin(n*127.1+seed*311.7)*43758.5453%1*2-1;return r(i)*(1-k)+r(i+1)*k
-def camera(p,shot,f):
-    """from/to, a Catmull-Rom `path`, or an `orbit`. Adds follow, handheld drift, shake hits and roll."""
+def camera(p,shot,f,h=None):
+    v=p.get('_v7')
+    if v is None:cam,roll=camera6(p,shot,f,h)
+    else:
+        import camera7
+        cam,roll=camera7.resolve(p,shot,f,h,lambda:camera6(p,shot,f,h))
+    k=p.get('_fovscale',1)
+    if k!=1:cam=np.array(cam,float);cam[6]=math.degrees(2*math.atan(math.tan(math.radians(cam[6])/2)*k))
+    return cam,roll
+def camera6(p,shot,f,h=None):
+    """from/to, a Catmull-Rom `path`, or an `orbit`. Adds v6.0 collision avoidance, follow, handheld drift, shake hits and roll."""
     import animations
     a,b=shot['range'];u=(f-a)/max(b-a,1e-6);u=animations.EASE[shot.get('ease','smooth')](u);roll=0.
     if 'camera' in shot:
         import camera5
-        cam,roll=camera5.resolve(p,shot,f)
+        cam,roll=camera5.resolve(p,shot,f,h=h)
     elif 'orbit' in shot:
         o=shot['orbit'];c=o['center'];at=lambda k,d:(lambda v:v if np.isscalar(v) else v[0]+(v[1]-v[0])*u)(o.get(k,d));t=math.radians(at('angle',[0,40]));r=at('radius',8);cam=[c[0]+r*math.sin(t),c[1]+at('height',2),c[2]+r*math.cos(t),*c,at('fov',50)]
     elif 'path' in shot:
@@ -166,35 +176,55 @@ def transition(shot,f,post):
         elif name=='rift':post['swirl']+=w*1.1;post['whiteout']+=1.9*w**3;post['whiteoutColor']=[1.0,.42,1.5];post['zoom']+=w*.8
         elif name=='glitch':post['glitch']+=w
         elif name=='zoom':post['zoom']+=w*2.2;post['whiteout']+=.5*w**3
-def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z,batch=0):
-    """Primary image. The GPU path traces the same rays; on a device error it carries on on the CPU."""
+def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z,batch=0,adaptive=False):
+    """Primary image. Supports CUDA GPU or v6.0 2-pass adaptive CPU supersampling."""
     g=glow.ctypes.data if glow is not None else None
     if getattr(e,'gpu',False):
         if e.render_hdr_gpu(rig.ctypes.data,len(rig),pixels.ctypes.data,pixels.nbytes,g,glow.nbytes if glow is not None else 0,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data if not batch or batch&1 else None,batch):return
         if required():raise ValueError('CUDA trace failed. Check GPU memory and the device log.')
         import sys;print('[gpu] device error, continuing on the CPU',file=sys.stderr);e.gpu=False
-    e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data)
+    if adaptive and spp>1:
+        e.render_hdr_adaptive(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data,0.065)
+    else:
+        e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data)
 def evaluate(p,pixels,h,frame,extra=None):
-    """Render one graded frame. Sub-frames add motion blur, particles use analytic streaks."""
-    import animations,creatures,particles,performance,camera5,cfx
-    r=p['render'];W,H,N=r['width'],r['height'],r['samples'];ratio=p['fps']/r.get('fps',p['fps']);center=(frame+.5)*ratio;e=h.lib
-    shot=next((s for s in p['shots'] if s['range'][0]<=center<s['range'][1]),p['shots'][-1]);t0,t1=shot['range'];data=dict(h.look);data.update(shot.get('look') or {})
+    """Render one v6.0 graded frame with collision-avoiding camera, 2-bone IK, volumetric atmosphere,
+    anamorphic bokeh, CineGlow 6.0 & CelForge 6.0 shaders, and adaptive supersampling."""
+    import animations,creatures,particles,performance,camera5,cfx,shaders6
+    r=p['render'];W,H,N=r['width'],r['height'],r['samples'];ratio=p['fps']/r.get('fps',p['fps']);center=(frame+.5)*ratio;e=h.lib;v7=p.get('_v7')
+    if v7 is not None:
+        import camera7,fx7
+        center=v7.scene_time(center)
+    shot=next((s for s in p['shots'] if s['range'][0]<=center<s['range'][1]),p['shots'][-1]);t0,t1=shot['range']
+    data=dict(h.look)
+    grade_name=shot.get('grade',p.get('grade'))
+    if grade_name:data=shaders6.apply_grade(data,grade_name)
+    data.update(shot.get('look') or {})
+    if v7 is not None:data.update({k[5:]:(x if np.isscalar(x:=v7.value(k,center,value(data.get(k[5:],0),center))) else [float(q) for q in x]) for k in v7.tracks if k.startswith('look.')})
     hdr=np.zeros((H,W,3),np.float32);depth=np.empty((H,W),np.float32);order=sorted(range(N),key=lambda i:abs((i+.5)/N-.5));keep=None
+    adaptive=bool(r.get('adaptive',False))
     for n,i in enumerate(order):
-        f=max(t0,min(t1-1e-6,center+((i+.5)/N-.5)*r['shutter']/360*ratio));f=camera5.retime(shot,f);h.seek(f);cam,roll=camera(p,shot,f);ctx=particles.Context(p,h,f,cam)
+        f=center+((i+.5)/N-.5)*r['shutter']/360*ratio if v7 is None else fx7.skip_time(v7,v7.scene_time((frame+.5)*ratio+((i+.5)/N-.5)*r['shutter']/360*ratio));f=max(t0,min(t1-1e-6,f));f=camera5.retime(shot,f);h.seek(f);cam,roll=camera(p,shot,f,h=h);ctx=particles.Context(p,h,f,cam)
         env=pack(FIELDS,data|dict(time=f/p['fps'],flash=value(data['flash'],f)+ctx.flash),f);sun=pack([('sunDir',3),('sunColor',3)],data,f);h.light(env,sun)
         import cast_rigs
         cast_rigs.bind(e,p,f,camera5.hidden(shot))
         rows,lamps=animations.stage(p,pixels,f,e,camera5.hidden(shot))
-        if p.get('fractures'):rows+=cfx.debris(p,f)
+        if p.get('fractures'):rows+=cfx.debris(p,f,h=h)
         rows+=creatures.stage(p,f,len(rows));lamps=np.array(lamps+ctx.lamps,np.float32).reshape(-1,7);e.lights(len(lamps),lamps.ctypes.data)
-        rig=np.array(rows,np.float32).reshape(-1,36);focus=shot.get('focus');focus=float(np.linalg.norm(cam[3:6]-cam[:3])) if focus is None else value(focus,f)
+        rig=np.array(rows,np.float32).reshape(-1,36);focus=camera5.focus_distance(p,shot,cam,f)
+        if v7 is not None:focus=camera7.focus(v7,p,f,focus,h,cam)
         view=np.array([*cam,roll,0,focus,(i+.5)/N,((i*7+3)%N+.5)/N],np.float32);glow=p.get('_glow');z=depth if not n else np.empty((H,W),np.float32)
         batch=(4 | int(n==0) | (2 if n==N-1 else 0)) if required() else 0
-        trace(e,rig,pixels,glow,view,W,H,r['spatial'],i*r['spatial'],hdr,z,batch)
-        if not n:keep=(f,cam,view,focus,rig)
-    hdr/=N;f,cam,view,focus,rig=keep;blur=value(shot.get('blur',0),f)
-    if blur:e.bokeh(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022)
+        trace(e,rig,pixels,glow,view,W,H,r['spatial'],i*r['spatial'],hdr,z,batch,adaptive=adaptive)
+        if not n:keep=(f,cam,view,focus,rig,roll)
+    hdr/=N;f,cam,view,focus,rig,roll=keep;blur=value(shot.get('blur',0),f)
+    if v7 is not None:blur=v7.value('camera.aperture',f,blur)
+    if p.get('ghost'):
+        import ghostfilm
+        ghostfilm.edge_light(hdr,depth,f,focus)
+    if blur:
+        aspect=float(value(shot.get('bokehAspect',data.get('bokehAspect',1.0)),f))
+        e.bokeh_v6(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022,aspect)
     sprites=particles.collect(p,h,f,cam,shot,r['shutter']/360*ratio/p['fps'])
     if p.get('titles'):import titles
     if len(sprites):a,s=particles.atlas();e.splat(sprites.ctypes.data,len(sprites),a.ctypes.data,s.ctypes.data,view.ctypes.data,W,H,hdr.ctypes.data,depth.ctypes.data,focus,blur*.8)
@@ -204,5 +234,14 @@ def evaluate(p,pixels,h,frame,extra=None):
         d=(f-w['frame'])/p['fps'];life=w.get('life',.7);q=screen(cam,W,H,w['at'])
         if 0<=d<life and q:post.update(waveX=q[0],waveY=q[1],waveR=w.get('speed',6)*d*(H/(2*math.tan(math.radians(cam[6])/2)))/q[2]/H,waveW=.05+.10*d/life,waveS=w.get('strength',.05)*(1-d/life)**1.5)
     if p.get('cfx'):cfx.composite(p,f,hdr,depth,view,rig,post,e)
+    # Shader 1: CineGlow 6.0 (operates natively in linear HDR + depth space!)
+    cg=shot.get('cineglow',p.get('cineglow',0))
+    if cg:shaders6.apply_cineglow(hdr,depth,cg,f/p['fps'])
     if extra:post.update(extra)
-    out=np.empty((H,W,3),np.uint8);q=pack(POST,post,f);e.finish(hdr.ctypes.data,depth.ctypes.data,W,H,q.ctypes.data,out.ctypes.data);return Image.fromarray(out)
+    out=np.empty((H,W,3),np.uint8);q=pack(POST,post,f);e.finish(hdr.ctypes.data,depth.ctypes.data,W,H,q.ctypes.data,out.ctypes.data)
+    im=Image.fromarray(out)
+    # Shader 2: CelForge 6.0 (stylized depth+luma outline, cel quantization & hatch shader!)
+    cf=shot.get('celforge',p.get('celforge',0))
+    if cf:im=shaders6.apply_celforge(im,depth,cf,f/p['fps'])
+    if v7 is not None and v7.events and not p.get('_nofx'):im=fx7.composite(p,v7,shot,v7.scene_time(frame*ratio),im,dict(depth=depth,rig=rig,view=view,cam=cam,roll=roll,e=e,f=f,hidden=camera5.hidden(shot),pixels=pixels,h=h))
+    return im

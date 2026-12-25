@@ -1,0 +1,9 @@
+# GamerGG19 laughs while the camera orbits, 3 seconds
+film title="GamerGG19" fps=30 frames=90 size=1080x1080 dimension=void
+look ambient=(.11,.10,.105) keyColor=(.40,.36,.32) rimColor=(.6,.7,.95) rimDir=(.7,.35,-.6) horizon=(.08,.1,.15) zenith=(.03,.04,.07) nadir=(.03,.03,.05) fog=(.06,.08,.12)
+block smooth_stone at=(-7,-1,-7) to=(6,-1,6)
+light at=(-2,3.4,2.6) color=(1,.86,.7) power=5 radius=11
+actor GamerGG19 skin=GamerGG19 at=(0,0,0) yaw=0 face=pixel blink=.8
+0..90 GamerGG19 clip idle
+0..90 camera orbit GamerGG19.head angle=-40..40 radius=2.6 height=.1 fov=42 lock=eyes anchor=(.5,.42) ease=smooth
+14..83 GamerGG19.face laugh strength=.8

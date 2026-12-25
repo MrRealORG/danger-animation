@@ -1,0 +1,263 @@
+{
+ "format": "danger.scene.1",
+ "title": "GamerGG19",
+ "fps": 30,
+ "render": {
+  "width": 1080,
+  "height": 1080,
+  "samples": 2,
+  "spatial": 2,
+  "shutter": 180
+ },
+ "world": {
+  "seed": 7,
+  "dimension": "void",
+  "operations": [
+   {
+    "op": "fill",
+    "at": [
+     -7,
+     -1,
+     -7
+    ],
+    "to": [
+     6,
+     -1,
+     6
+    ],
+    "block": "smooth_stone"
+   }
+  ]
+ },
+ "actors": [
+  {
+   "name": "GamerGG19",
+   "position": [
+    [
+     0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "skin": "../../../assets/skins/danger/GamerGG19.png",
+   "arms": "classic",
+   "bodyYaw": [
+    [0, 0.0]
+   ],
+   "face7": {
+    "mode": "pixel"
+   },
+   "blinkRate": 0.8,
+   "clips": [
+    {
+     "clip": "idle",
+     "at": 0.0,
+     "blend": 4.0,
+     "speed": 1.0,
+     "length": 120.0
+    }
+   ],
+   "pivot": "feet"
+  }
+ ],
+ "shots": [
+  {
+   "name": "shot 1",
+   "range": [0, 120],
+   "from": [
+    0,
+    1.7,
+    5.2,
+    0,
+    1.4,
+    0,
+    46
+   ],
+   "to": [
+    0,
+    1.7,
+    5.2,
+    0,
+    1.4,
+    0,
+    46
+   ]
+  }
+ ],
+ "look": {
+  "ambient": [
+   0.11,
+   0.1,
+   0.105
+  ],
+  "keyColor": [
+   0.4,
+   0.36,
+   0.32
+  ],
+  "rimColor": [
+   0.6,
+   0.7,
+   0.95
+  ],
+  "rimDir": [
+   0.7,
+   0.35,
+   -0.6
+  ],
+  "horizon": [
+   0.08,
+   0.1,
+   0.15
+  ],
+  "zenith": [
+   0.03,
+   0.04,
+   0.07
+  ],
+  "nadir": [
+   0.03,
+   0.03,
+   0.05
+  ],
+  "fog": [
+   0.06,
+   0.08,
+   0.12
+  ]
+ },
+ "v7": {
+  "version": 7,
+  "tracks": [
+   {
+    "path": "GamerGG19.face.lidL.close",
+    "type": "scalar",
+    "mode": "add",
+    "layer": "calm",
+    "line": 9,
+    "keys": [
+     [18.0, 0, "smooth"],
+     [24.0, 0.11200000000000002],
+     [101.0, 0.11200000000000002, "smooth"],
+     [110.0, 0]
+    ]
+   },
+   {
+    "path": "GamerGG19.face.lidR.close",
+    "type": "scalar",
+    "mode": "add",
+    "layer": "calm",
+    "line": 9,
+    "keys": [
+     [18.0, 0, "smooth"],
+     [24.0, 0.11200000000000002],
+     [101.0, 0.11200000000000002, "smooth"],
+     [110.0, 0]
+    ]
+   },
+   {
+    "path": "GamerGG19.face.mouth.cornerL",
+    "type": "scalar",
+    "mode": "add",
+    "layer": "calm",
+    "line": 9,
+    "keys": [
+     [18.0, 0, "smooth"],
+     [24.0, 0.096],
+     [101.0, 0.096, "smooth"],
+     [110.0, 0]
+    ]
+   },
+   {
+    "path": "GamerGG19.face.mouth.cornerR",
+    "type": "scalar",
+    "mode": "add",
+    "layer": "calm",
+    "line": 9,
+    "keys": [
+     [18.0, 0, "smooth"],
+     [24.0, 0.096],
+     [101.0, 0.096, "smooth"],
+     [110.0, 0]
+    ]
+   },
+   {
+    "path": "GamerGG19.scale",
+    "type": "scalar",
+    "keys": [
+     [18.0, 1.0],
+     [64.0, 1.35],
+     [110.0, 1.0]
+    ],
+    "mode": "replace",
+    "line": 10
+   },
+   {
+    "path": "can.scale",
+    "type": "scalar",
+    "keys": [
+     [18.0, 1.0],
+     [64.0, 1.25],
+     [110.0, 1.0]
+    ],
+    "mode": "replace",
+    "line": 13
+   }
+  ],
+  "locks": [
+   {
+    "actor": "GamerGG19",
+    "range": [0.0, 120.0],
+    "line": 12,
+    "type": "world",
+    "part": "handR",
+    "to": "can.grip",
+    "blend": 0.0
+   }
+  ],
+  "camera": [
+   {
+    "mode": "push",
+    "range": [0.0, 120.0],
+    "line": 8,
+    "target": "GamerGG19.head",
+    "radius": [4.2, 1.7],
+    "fov": 42.0,
+    "ease": "smooth"
+   }
+  ],
+  "cameraLocks": [
+   {
+    "to": "GamerGG19.eyes",
+    "range": [0.0, 120.0],
+    "anchor": [0.5, 0.42],
+    "style": "hard",
+    "line": 8
+   }
+  ],
+  "objects": [
+   {
+    "name": "can",
+    "kind": "can",
+    "at": [
+     -0.27,
+     1.06,
+     0.38
+    ],
+    "pivot": "grip"
+   }
+  ],
+  "lights": [
+   [
+    -2.0,
+    3.4,
+    2.6,
+    5.0,
+    4.3,
+    3.5,
+    11.0
+   ]
+  ]
+ }
+}

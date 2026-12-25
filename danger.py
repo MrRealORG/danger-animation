@@ -12,10 +12,10 @@ import clips,director,effects,materials,performance,rigs,shaders,stages,hdr,dime
 from PIL import Image, ImageFilter
 from math import sin,cos,radians,pi
 ROOT=Path(__file__).resolve().parent
-VERSION='5.0'
+VERSION='7.0'
 NATIVE=('world.cpp','fx.cpp')
 MODULES=('danger.py','night_tape.py','director.py','clips.py','rigs.py','effects.py','shaders.py','stages.py','materials.py','performance.py')
-FILM=('camera5.py','courtyard.py','cfx.py','native/gpu.cu','native/cast_trace.inl','face_decals.py','cast_rigs.py','native/cast.hpp','animations_plus.py','particles_plus.py','items_plus.py','dimensions_plus.py','creature_bridge.py','native/creatures.mjs','hdr.py','blocks.py','dimensions.py','animations.py','creatures.py','particles.py','native/world02.cpp','native/dimensions.cpp')
+FILM=('timeline7.py','properties7.py','engine7.py','rig7.py','face7.py','camera7.py','objects7.py','fx7.py','compile7.py','ghostfilm.py','ik6.py','shaders6.py','presets6.py','micro6.py','camera5.py','courtyard.py','cfx.py','native/gpu.cu','native/cast_trace.inl','face_decals.py','cast_rigs.py','native/cast.hpp','animations_plus.py','particles_plus.py','items_plus.py','dimensions_plus.py','creature_bridge.py','native/creatures.mjs','hdr.py','blocks.py','dimensions.py','animations.py','creatures.py','particles.py','native/world02.cpp','native/dimensions.cpp')
 MATERIALS=materials.BASE
 def check(ok,msg):
     if not ok:raise ValueError(msg)
@@ -94,11 +94,17 @@ def glow_layer(actors,pixels):
         g[near&(tex[:,:,3]>99)]=[*[int(v) for v in spec.get('color',spec['match'])],int(min(1,spec.get('strength',.4)/6)*255)]
     return np.ascontiguousarray(out)
 def readscene(path,override=None):
-    p=json.loads(path.read_text());check(p.get('format')=='danger.scene.1','Wrong project format')
+    import compile7
+    p=compile7.load(path)
+    if p.get('format')=='danger.micro.6':
+        import micro6
+        p=micro6.compile_scene(p)
+    check(p.get('format')=='danger.scene.1','Wrong project format')
     p.setdefault('actors',[])
     if any('character' in a for a in p['actors']):
         import cfx
         p['actors']=[cfx.character(a,ROOT) for a in p['actors']]
+    if 'v7' in p:p.setdefault('look',{})
     film=hdr.wants(p);modern=p.get('shader') is not None
     if film:
         p.setdefault('light',{'sun':[.4,.8,.4]});p.setdefault('pack',os.path.relpath(ROOT/'packs'/'Fidelity-104.zip',path.resolve().parent))
@@ -167,7 +173,12 @@ def readscene(path,override=None):
         import cast_rigs
         check(film,'Cast requires a named HDR dimension')
         cast_rigs.prepare(p,path.parent)
-    return p,np.ascontiguousarray(pixels) if pixels else np.zeros((1,64,64,4),np.uint8),end
+    pixels=np.ascontiguousarray(pixels) if pixels else np.zeros((1,64,64,4),np.uint8)
+    if 'v7' in p:
+        check(film,'v7 needs the HDR renderer: remove the 0.3 shader block')
+        import engine7,fx7
+        fx7.prepare(engine7.attach(p,pixels,path.parent))
+    return p,pixels,end
 def build_native():
     # -march=native ties the library to this processor, so the name includes its feature set.
     cpu=platform.machine()
@@ -248,6 +259,14 @@ def seek_world(e,f):
         apply(e,e.queue[e.cursor][1]);e.cursor+=1
 def evaluate(p,pixels,e,frame):
     image=render_base(p,pixels,e,frame)
+    if not isinstance(e,hdr.Handle) and ('celforge' in p or any('celforge' in shot for shot in p['shots'])):
+        import shaders6
+        seconds=(frame+.5)/p['render'].get('fps',p['fps'])
+        shot=next((s for s in p['shots'] if seconds*p['fps']<s['range'][1]),p['shots'][-1])
+        image=shaders6.apply_celforge(image,None,shot.get('celforge',p.get('celforge',0)),seconds)
+    if p.get('ghost'):
+        import ghostfilm
+        t=frame*p['fps']/p['render'].get('fps',p['fps']);v=p.get('_v7');image=ghostfilm.finish(image,v.scene_time(t) if v else t,v is not None)
     if 'nightTape' in p or any('nightTape' in shot for shot in p['shots']):
         import night_tape
         seconds=(frame+.5)/p['render'].get('fps',p['fps'])
@@ -388,7 +407,7 @@ def bench(p,pixels,n):
     emit(benchmark=f"{r['width']}x{r['height']}",device=device,samples=r['samples'],threads=int(os.environ['OMP_NUM_THREADS']),median_ms=round(float(np.median(times))*1000,1),fps=round(1/float(np.median(times)),2))
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('command',choices=['cast','check','frame','render','encode','preview','list','bench','reel','dimensions','particles','clips','creatures'])
+    ap.add_argument('command',choices=['cast','check','frame','render','encode','preview','list','bench','reel','dimensions','particles','clips','creatures','compile','tokens'])
     ap.add_argument('--scene',type=Path,default=ROOT/'scene.json');ap.add_argument('--skin',type=Path)
     ap.add_argument('--out',type=Path,default=Path('output'));ap.add_argument('--frame',type=int,default=0)
     ap.add_argument('--preset',choices=PRESETS);ap.add_argument('--res',help='WIDTHxHEIGHT e.g. 3840x2160')
@@ -400,6 +419,7 @@ def main():
     ap.add_argument('--require-gpu',action='store_true',help='Require CUDA HDR tracing and accumulate shutter samples on device')
     ap.add_argument('--gpu',action='store_true',help='Trace on a CUDA GPU (same as DANGER_GPU=1); falls back to the CPU when none is found')
     ap.add_argument('--cpu',action='store_true',help='Force the CPU renderer even when DANGER_GPU is set')
+    ap.add_argument('--fast',action='store_true',help='Enable v6.0 2-pass adaptive spatial supersampling on CPU')
     ap.add_argument('--threads',type=int,default=min(16,len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else os.cpu_count() or 4))
     for k in [*KEYS,'start','end']:ap.add_argument('--'+k,type=int)
     ap.add_argument('--music',type=Path,help='Local audio file, mixed into a separate MP4')
@@ -414,6 +434,18 @@ def main():
         print(json.dumps(list(cast_rigs.inventory()),indent=2))
         return
     if args.command=='list':return catalogue()
+    if args.command=='compile':
+        import micro6
+        raw=json.loads(args.scene.read_text());compiled=micro6.compile_scene(raw)
+        dst_file=args.out if str(args.out).endswith('.json') else args.out/'compiled.json'
+        dst_file.parent.mkdir(parents=True,exist_ok=True);dst_file.write_text(json.dumps(compiled,indent=2))
+        t_in,t_out=micro6.estimate_tokens(raw),micro6.estimate_tokens(compiled)
+        emit(compiled=str(dst_file),micro_tokens=t_in,full_tokens=t_out,saved_pct=round((1-t_in/max(1,t_out))*100,1));return
+    if args.command=='tokens':
+        import micro6
+        raw=json.loads(args.scene.read_text());compiled=micro6.compile_scene(raw)
+        t_in,t_out=micro6.estimate_tokens(raw),micro6.estimate_tokens(compiled)
+        emit(scene=str(args.scene),format=raw.get('format'),micro_tokens=t_in,full_tokens=t_out,saved_pct=round((1-t_in/max(1,t_out))*100,1));return
     if args.command in ('dimensions','particles','clips','creatures'):return listing(args.command)
     if args.command=='reel':
         import reel;return reel.main(args)
@@ -427,6 +459,7 @@ def main():
     if args.gpu:os.environ['DANGER_GPU']='1'
     if args.cpu:os.environ['DANGER_GPU']='0'
     p,pixels,n,dst=setup(args);r=p['render']
+    if getattr(args,'fast',False):r['adaptive']=True
     emit(project=dst.name,frames=n,seconds=n/r['fps'],settings=r,actors=[a['name'] for a in p['actors']],folder=str(dst))
     if args.command=='check':return
     if args.command=='bench':return bench(p,pixels,n)
