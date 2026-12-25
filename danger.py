@@ -12,10 +12,10 @@ import clips,director,effects,materials,performance,rigs,shaders,stages,hdr,dime
 from PIL import Image, ImageFilter
 from math import sin,cos,radians,pi
 ROOT=Path(__file__).resolve().parent
-VERSION='4.3'
+VERSION='5.0'
 NATIVE=('world.cpp','fx.cpp')
 MODULES=('danger.py','night_tape.py','director.py','clips.py','rigs.py','effects.py','shaders.py','stages.py','materials.py','performance.py')
-FILM=('native/gpu.cu','native/cast_trace.inl','face_decals.py','cast_rigs.py','native/cast.hpp','animations_plus.py','particles_plus.py','items_plus.py','dimensions_plus.py','creature_bridge.py','native/creatures.mjs','hdr.py','blocks.py','dimensions.py','animations.py','creatures.py','particles.py','native/world02.cpp','native/dimensions.cpp')
+FILM=('camera5.py','courtyard.py','cfx.py','native/gpu.cu','native/cast_trace.inl','face_decals.py','cast_rigs.py','native/cast.hpp','animations_plus.py','particles_plus.py','items_plus.py','dimensions_plus.py','creature_bridge.py','native/creatures.mjs','hdr.py','blocks.py','dimensions.py','animations.py','creatures.py','particles.py','native/world02.cpp','native/dimensions.cpp')
 MATERIALS=materials.BASE
 def check(ok,msg):
     if not ok:raise ValueError(msg)
@@ -65,6 +65,12 @@ def relocate(p,old,new):
     for actor in p['actors']:
         rebase(actor,'skin');rebase(actor.get('eyes',{}),'palette')
         for d in actor.get('decals',[]):rebase(d,'texture')
+    def move_cast(entries):
+        for entry in entries:
+            rebase(entry,'texture')
+            for frame in entry.get('textures',[]):frame[1]=os.path.relpath(old/frame[1],new)
+            move_cast(entry.get('attachments',[]))
+    move_cast(p.get('cast',[]))
     for obj in p.get('props',[])+p.get('bursts',[]):
         for key in ['texture','definition','model']:rebase(obj,key)
 def palette(p):
@@ -90,6 +96,9 @@ def glow_layer(actors,pixels):
 def readscene(path,override=None):
     p=json.loads(path.read_text());check(p.get('format')=='danger.scene.1','Wrong project format')
     p.setdefault('actors',[])
+    if any('character' in a for a in p['actors']):
+        import cfx
+        p['actors']=[cfx.character(a,ROOT) for a in p['actors']]
     film=hdr.wants(p);modern=p.get('shader') is not None
     if film:
         p.setdefault('light',{'sun':[.4,.8,.4]});p.setdefault('pack',os.path.relpath(ROOT/'packs'/'Fidelity-104.zip',path.resolve().parent))
@@ -97,8 +106,33 @@ def readscene(path,override=None):
     if modern:p.setdefault('light',{});p.setdefault('render',{});p['render']={**dict(width=1280,height=720,samples=2,shutter=180,spatial=1),**p['render']};p.setdefault('world',{});p['world'].setdefault('seed',1)
     check(1<=p['fps']<=120 and len(p['actors'])<=64 and (p['actors'] or p.get('creatures') or p.get('cast') or modern),'Invalid frame rate or actor count')
     end=0
+    if override and not p['actors']:
+        compatible={'alex','steve','female','baby_steve','baby_alex','Alex2'}
+        actor=next((c for c in p.get('cast',[]) if c['rig'] in compatible),None)
+        check(actor is not None,'--skin requires a player actor or a compatible player cast rig')
+        with Image.open(override) as skin:
+            check(skin.format=='PNG' and skin.size==(64,64),'Cast skin must be a 64x64 PNG')
+        actor['texture']=str(Path(override).resolve())
+        actor.pop('textures',None)
+        for child in actor.get('attachments',[]):
+            if child.get('rig')=='roblox' and not child.get('fullFace'):
+                # Keep the mouth below the low eye row of custom player skins.
+                child.setdefault('scale',.39)
+                child.setdefault('position',[[0,0,14.83,2.84]])
+    if film:
+        import cfx
+        cfx.prepare(p)
+    elif p.get('cfx') or p.get('fractures'):
+        raise ValueError('Character effects and fractures require HDR')
     for shot in p['shots']:
         lo,hi=shot['range'];check(lo==end and isinstance(hi,int) and hi>lo,'Shots must cover consecutive frames');end=hi
+        if 'camera' in shot or 'timeCurve' in shot:
+            import camera5
+            check(film,'Camera rigs and speed curves need an HDR scene')
+            camera5.retime(shot,lo)
+            if 'camera' in shot:
+                camera5.resolve(p,shot,lo)
+                continue
         if (film or modern) and ('orbit' in shot or 'path' in shot):continue
         for key in ['from','to']:
             v=shot[key];check(len(v)==7 and 5<=v[-1]<=140 and (v[0]!=v[3] or v[2]!=v[5]),'Invalid camera')
@@ -303,6 +337,9 @@ def setup(args):
     timeline(p)
     if hdr.required():check(hdr.wants(p),'CUDA requires an HDR dimension or look, without a legacy shader block')
     signature=hashlib.sha256(json.dumps({k:v for k,v in p.items() if not k.startswith('_')},sort_keys=True).encode()+pixels.tobytes())
+    if 'nightTape' in p or any('nightTape' in shot for shot in p['shots']):
+        import night_tape
+        signature.update(night_tape.source().encode() if night_tape.PACK.exists() else b'analog')
     signature.update(b'cuda-strict' if hdr.required() else b'auto' if hdr.gpu_wanted() else b'cpu')
     for k,v in p['_media'].items():
         signature.update(k.encode())
@@ -365,7 +402,13 @@ def main():
     ap.add_argument('--cpu',action='store_true',help='Force the CPU renderer even when DANGER_GPU is set')
     ap.add_argument('--threads',type=int,default=min(16,len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else os.cpu_count() or 4))
     for k in [*KEYS,'start','end']:ap.add_argument('--'+k,type=int)
+    ap.add_argument('--music',type=Path,help='Local audio file, mixed into a separate MP4')
+    ap.add_argument('--music-delay',type=float,default=0,help='Manual start offset in seconds')
+    ap.add_argument('--music-gain',type=float,default=-7.1,help='Track gain in dB')
     args=ap.parse_args()
+    if args.music:
+        check(args.command in ('render','encode','preview'),'--music requires a movie')
+        check(args.music.is_file(),'Audio file not found')
     if args.command=='cast':
         import cast_rigs
         print(json.dumps(list(cast_rigs.inventory()),indent=2))
@@ -394,8 +437,16 @@ def main():
     partial=lo!=0 or hi!=n
     movie=dst/(f'film-{lo}-{hi}.mp4' if partial else 'film.mp4')
     tmp=movie.with_suffix(f'.{os.getpid()}.part.mp4');start=time.monotonic()
+    def deliver(cached):
+        output=movie
+        if args.music:
+            import audio_export
+            output=movie.with_stem(movie.stem+'-mix')
+            audio_export.mix(ffmpeg(),movie,args.music,output,lo/r['fps'],(hi-lo)/r['fps'],
+                             args.music_delay,args.music_gain)
+        emit(movie=str(output),frames=hi-lo,wall_seconds=round(time.monotonic()-start,3),cached=cached)
     if args.stream and movie.is_file():
-        emit(movie=str(movie),cached=True);return
+        deliver(True);return
     if args.command!='encode':
         e=engine(p)
         proc=None
@@ -410,7 +461,9 @@ def main():
         try:
             for f in range(lo,hi):
                 file=dst/f'{f:05}.png'
-                if not proc and file.exists():continue
+                if not proc and file.exists():
+                    if args.command=='frame':emit(frame=f,file=str(file),cached=True)
+                    continue
                 im=evaluate(p,pixels,e,f)
                 if proc:
                     check(not broken,'FFmpeg stopped reading frames');line.put(im.tobytes())
@@ -429,7 +482,7 @@ def main():
         check(all((dst/f'{i:05}.png').is_file() for i in range(n)),'Missing frames')
         subprocess.run(encoder(r,dst,False,n)+[str(tmp)],check=True)
     tmp.replace(movie)
-    emit(movie=str(movie),frames=hi-lo,wall_seconds=round(time.monotonic()-start,3))
+    deliver(False)
 if __name__=='__main__':
     try:main()
     except (ValueError,KeyError,OSError,StopIteration,TypeError,IndexError,subprocess.CalledProcessError) as ex:emit(error=str(ex));sys.exit(1)

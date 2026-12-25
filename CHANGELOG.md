@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0
+
+- New Aftershock HDR dimension and vertical demo, plus the original film and effects track.
+- Add 18 camera rigs, shot retiming, editable Bezier curves and a standalone JSON timeline.
+- Add player expressions, hair, cloth, debris physics, depth-based character masks and ten CFX cues.
+- Fix player skin overrides for cast-only scenes, cached frame responses, cast path relocation and showcase downloads.
+- Add local soundtrack input to the CLI and Colab notebook, with manual gain and delay.
+- Add CPU analog modes when the optional NightTape pack is absent. Include v5 tests and a directing prompt.
+
 ## 4.3
 
 **Colab GPU renderer**

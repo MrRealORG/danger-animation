@@ -49,6 +49,9 @@ def main():
     ap.add_argument('--samples',type=int,default=4)
     ap.add_argument('--spatial',type=int,default=2,choices=[1,2,4])
     ap.add_argument('--frame',type=int,default=0)
+    ap.add_argument('--music',type=Path)
+    ap.add_argument('--music-delay',type=float,default=0)
+    ap.add_argument('--music-gain',type=float,default=-7.1)
     a=ap.parse_args()
     scene=a.scene.resolve();out=a.out.resolve()
     if a.command=='verify':
@@ -63,6 +66,7 @@ def main():
         result=run('frame',scene,*args,'--frame',a.frame)
         print(result['file'])
     else:
+        if a.music:args+=['--music',a.music.resolve(),'--music-delay',a.music_delay,'--music-gain',a.music_gain]
         result=run('render',scene,*args,'--stream')
         print(result['movie'])
 

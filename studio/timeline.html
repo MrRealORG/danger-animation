@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danger • Shot timeline</title>
+<style>
+*{box-sizing:border-box}body{background:#0f1014;color:#ebe9e6;font:15px system-ui;margin:0 auto;max-width:1100px;padding:4vw}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:18px;letter-spacing:2px}b{color:#ff795c}h2{font-size:clamp(26px,5vw,50px);letter-spacing:-.04em;margin-bottom:0}small,p{color:#a7a7b5}button,select,input,textarea,.upload{border:1px solid #444555;background:#242530;border-radius:6px;color:inherit;font:inherit;padding:10px;cursor:pointer}button:hover,.upload:hover{background:#39394b}button.active,#save{background:#f96545;color:#180f0d;border-color:transparent;font-weight:bold}#tracks{margin:30px 0 15px;display:flex;gap:2px}#tracks button{min-width:0;overflow:hidden;padding:16px 2px;white-space:nowrap}#bar{width:100%;margin:0;accent-color:#fb7555}#clock{font:18px monospace;color:#ffa18d}main{display:grid;grid-template-columns:1.6fr 1fr;gap:25px;margin-top:25px}section{padding:18px;background:#191a21;border:1px solid #2a2a33;border-radius:10px}textarea{width:100%;height:260px;font:14px/1.6 monospace;margin:16px 0;cursor:text;background:#12131a}h3{margin:0 0 15px}video{width:100%;max-height:340px}#status{min-height:20px;color:#ffbbaa}#end{width:90px}#effects button{margin:3px;font-size:13px}label{color:#cbcad4}input[type=file]{display:none}@media(max-width:720px){main{grid-template-columns:1fr}#tracks button{font-size:11px}body{padding:15px}}
+</style>
+<header><h1><b>◢ DANGER</b> / TIMELINE 5.0</h1><nav><label class="upload">Open scene<input type=file id="load" accept=".json"></label><button id="save">Export JSON ↓</button></nav></header>
+<h2 id="title"></h2><p id="info"></p>
+<div id="tracks"></div><input id="bar" type="range" min="0" value="0" aria-label="Timeline frame">
+<div class="row"><span id="clock"></span><small id="mode"></small></div>
+<main><section><h3 id="selection"></h3><div class="row"><label>Cut at <input type="number" id="end"></label><select id="rig" aria-label="Camera rig"></select><select id="curve" aria-label="Camera curve"></select></div>
+<textarea id="shot" spellcheck="false" aria-label="Selected shot JSON"></textarea>
+<div class="row"><button id="apply">Apply shot</button><button id="split">Split here</button><button id="undo">Undo</button></div>
+<div id="status" role="status"></div><small>Apply edits before changing shots. Save the exported JSON beside the original scene so skin paths stay valid.</small></section>
+<section><h3>Effects at playhead</h3><div id="effects"></div><p>Click to add a short cue to the first player. Select an active cue below to remove it.</p><div id="current"></div><hr style="border:0;border-top:1px solid #353643;margin:20px 0">
+<label class="upload">Attach reference MP4<input id="ref" type="file" accept="video/*"></label><p>Local playback only. Re-render edits in the CLI.</p><video id="video" controls muted playsinline hidden></video></section></main>
+<script type="application/json" id="default">__SCENE__</script>
+<script>
+const el=id=>document.getElementById(id),on=(id,fn)=>el(id).onclick=()=>{try{fn()}catch(e){error(e)}},error=e=>el("status").textContent=e.message||e
+let p=JSON.parse(el('default').textContent),stack=[],index=0,frame=0,ref=null
+function validate(q){
+ if(q.format!=='danger.scene.1'||!q.shots?.length||!(q.fps>0))throw Error('Open a Danger scene')
+ let last=0
+ for(let s of q.shots){let [a,b]=s.range;if(a!==last||!Number.isInteger(b)||b<=a)throw Error('Shots must be consecutive and nonempty');last=b}
+}
+function change(fn){
+ let q=structuredClone(p);fn(q);validate(q);stack.push(p);if(stack.length>40)stack.shift();p=q;draw()
+}
+function btn(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{try{fn()}catch(e){error(e)}};return b}
+function seek(n,video=false){
+ frame=Math.max(0,Math.min(n,+el('bar').max));el('bar').value=frame
+ if(!video&&ref)el('video').currentTime=frame/p.fps
+ let j=p.shots.findIndex(s=>s.range[1]>frame)
+ if(j!==index){index=j;edit()}
+ Array.from(el('tracks').children).forEach((b,i)=>b.classList.toggle('active',i===index))
+ el('clock').textContent='F '+frame+'  /  '+(frame/p.fps).toFixed(2)+' s'
+ el('mode').textContent=p.shots[index].camera?.mode||'keyframes'
+ let box=el('current');box.replaceChildren()
+ ;(p.cfx||[]).forEach((q,i)=>{if(q.start<=frame&&frame<q.end)box.append(btn(q.preset+' ×',()=>change(d=>d.cfx.splice(i,1))))})
+}
+function edit(){
+ let s=p.shots[index];el('selection').textContent='Shot '+(index+1)+'  ·  '+s.range.join(' – ')
+ el('end').value=s.range[1];el('shot').value=JSON.stringify(s,null,2)
+ el('rig').value=s.camera?.mode||'';el('curve').value=typeof s.camera?.curve==='string'?s.camera.curve:''
+ el('status').textContent=''
+}
+function draw(){
+ el('title').textContent=p.title||'Scene';let count=p.shots.at(-1).range[1]
+ el('info').textContent=p.shots.length+' shots   /   '+p.fps+' fps   /   '+count+' frames'
+ el('bar').max=count-1;let t=el('tracks');t.replaceChildren()
+ p.shots.forEach((s,i)=>{let b=btn((i+1)+' '+(s.camera?.mode||'shot'),()=>seek(s.range[0]));b.style.flex=(s.range[1]-s.range[0])+' 1 0';t.append(b)})
+ index=-1;seek(frame)
+}
+el('bar').oninput=e=>seek(+e.target.value)
+el('load').onchange=async e=>{try{let q=JSON.parse(await e.target.files[0].text());validate(q);p=q;stack=[];frame=0;draw()}catch(e){error(e)}}
+el('ref').onchange=e=>{if(ref)URL.revokeObjectURL(ref);ref=URL.createObjectURL(e.target.files[0]);el('video').src=ref;el('video').hidden=false}
+el('video').ontimeupdate=e=>{if(!e.target.paused)seek(Math.floor(e.target.currentTime*p.fps),true)}
+on('apply',()=>change(q=>{let s=JSON.parse(el('shot').value);s.range=[q.shots[index].range[0],+el('end').value];q.shots[index]=s;if(q.shots[index+1])q.shots[index+1].range[0]=s.range[1]}))
+on('split',()=>change(q=>{let s=q.shots[index];if(frame<=s.range[0])throw Error('Move inside the shot first');let b=structuredClone(s);s.range[1]=b.range[0]=frame;q.shots.splice(index+1,0,b)}))
+on('undo',()=>{if(stack.length){p=stack.pop();draw()}})
+on('save',()=>{let a=document.createElement('a');a.download='edit.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})
+function player(){return p.actors?.[0]?.name||p.cast?.[0]?.name||p.cast?.[0]?.rig||[0,2,0]}
+for(let m of ['','__MODES__'])el('rig').add(new Option(m||'Camera',m))
+for(let m of ['','ease','linear','snap','in','out'])el('curve').add(new Option(m||'Curve',m))
+el('rig').onchange=()=>{try{
+ let s=JSON.parse(el('shot').value),m=el('rig').value;if(!m)return
+ let c={mode:m,target:s.camera?.target||player(),curve:el('curve').value||'ease'}
+ if(m==='rail')c.points=[[2,2,4],[2,3,3],[0,3,2],[-1,2,2]]
+ if(m==='lock')c.eye=[0,2.5,4]
+ if(m==='first'&&p.actors?.[1])c.aim=p.actors[1].name
+ delete s.follow;s.camera=c;el('shot').value=JSON.stringify(s,null,2)
+}catch(e){error(e)}}
+el('curve').onchange=()=>{try{let s=JSON.parse(el('shot').value);if(!s.camera)throw Error('Pick an HDR camera first');s.camera.curve=el('curve').value||'ease';el('shot').value=JSON.stringify(s,null,2)}catch(e){error(e)}}
+for(let preset of ['__PRESETS__'])el('effects').append(btn('+ '+preset,()=>change(q=>{
+ let a={preset,start:frame,end:Math.min(frame+(preset==='silhouette'?2:10),q.shots.at(-1).range[1])}
+ if(['aura','silhouette','aftershock','echo'].includes(preset)){if(!p.actors?.length)throw Error('This effect needs a player');a.actor=player()}
+ ;(q.cfx??=[]).push(a)
+})))
+draw()
+</script></html>

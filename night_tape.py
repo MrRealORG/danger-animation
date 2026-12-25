@@ -66,6 +66,7 @@ def buffers(size):
 def apply(image,settings,seconds):
     opts=options(settings)
     if not dict(opts)['mode']:return image
+    if not PACK.exists():return analog(image,dict(opts)['mode'],seconds)
     p,quad=program(opts)
     tex,fb=buffers(image.size)
     fb.use()
@@ -75,3 +76,26 @@ def apply(image,settings,seconds):
     if 'frameTimeCounter' in p:p['frameTimeCounter'].value=seconds
     quad.render(vertices=3)
     return Image.frombytes('RGB',image.size,fb.read(components=3,alignment=1),'raw','RGB',0,-1)
+
+def analog(image,mode,seconds):
+    """Independent CPU display looks for machines without an external shader pack."""
+    import numpy as np
+    w,h=image.size
+    rgb=np.asarray(image,dtype=np.float32)
+    tick=int(seconds*30)
+    noise=np.random.default_rng(tick&0xffffffff)
+    y,x=np.ogrid[:h,:w]
+    if mode in (2,4,6):
+        slip=np.rint(2*np.sin(y*.12+tick/4)+noise.normal(0,.58,(h,1))).astype(int)
+        rgb=rgb[y,np.clip(x+slip,0,w-1)]
+        rgb[:,:,0]=np.roll(rgb[:,:,0],max(1,w//330),axis=1)
+        rgb[:,:,2]=np.roll(rgb[:,:,2],-max(1,w//330),axis=1)
+    if mode in (3,4):
+        gray=rgb@[.299,.587,.114]
+        rgb=gray[:,:,None]*np.array([.78,1,.85] if mode==4 else [1,1,1])
+    if mode in (5,6):
+        rgb=(rgb//24)*24
+        rgb*=np.where(x%3==0,.8,1)[:,:,None]
+    rgb*=np.where(y%2,.8,1)[:,:,None]
+    rgb+=noise.normal(0,3+mode,(h,w,1))
+    return Image.fromarray(np.clip(rgb,0,255).astype('uint8'))

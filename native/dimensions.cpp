@@ -612,3 +612,26 @@ extern "C" void finish(const float*hdr,const float*depth,int w,int h,const float
 }
 extern "C" void probe(float x,float y,float z,float*o){volume({x,y,z},o);}
 }
+
+namespace hd {
+// Reconstruct a visible character matte from central-sample camera-space depth.
+// Works with CPU and CUDA depth buffers and keeps foreground geometry opaque.
+extern "C" void subject_matte(const float* parts,int count,const float* cam,
+                             int w,int h,const float* depth,unsigned char* mask) {
+    Eye e=aim(cam,h);
+    #pragma omp parallel for schedule(static)
+    for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
+        int i=y*w+x;
+        float z=depth[i];
+        V p=e.o+(e.f+e.r*((x+.5f-w*.5f)*e.lens)+e.u*((h*.5f-y-.5f)*e.lens))*z;
+        float eps=min(.022f,z*e.lens*.84f+.001f);
+        for(int k=0;k<count;k++){
+            float *b=(float*)parts+k*ROW;
+            V delta=p-read(b);
+            if(fabsf(delta.dot(read(b+6)))>b[3]+eps)continue;
+            if(fabsf(delta.dot(read(b+9)))>b[4]+eps)continue;
+            if(fabsf(delta.dot(read(b+12)))<=b[5]+eps){mask[i]=255;break;}
+        }
+    }
+}
+}

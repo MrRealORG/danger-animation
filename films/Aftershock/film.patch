@@ -1,0 +1,158 @@
+--- a/world.cpp
++++ b/world.cpp
+@@ -278,7 +278,7 @@
+    // Texels stored with alpha 250 are self-lit. Used for eyes, runes and lava cracks.
+    out.emit=b.emit*.55f+(pcol[3]==250?.62f:0.f);
+    if(b.flash>0)out.c=mix(out.c,{255,250,240},b.flash),out.emit=max(out.emit,b.flash);
+-   out.b=-1;found=true;
++   out.b=-1;out.x=b.texture;found=true;
+   }
+  }
+  return found;
+@@ -514,10 +514,10 @@
+  }
+  return extra;
+ }
+-static V ray(const Cast& cast,V eye,V d,const Lighting &l,bool bounce=false,float *depth=nullptr){
++static V ray(const Cast& cast,V eye,V d,const Lighting &l,bool bounce=false,float *depth=nullptr,unsigned char *who=nullptr){
+  Hit h{};h.t=modern?240:167;
+  bool actor=person(cast,eye,d,h,false),solid=trace(eye,d,h,false,bounce);
+- if(depth)*depth=h.t;
++ if(depth)*depth=h.t;if(who)*who=(h.b==-1 && (eye+d*h.t).z<4.0f && (l.time<20 || (h.x<128 && h.x!=1)));
+  if(!actor&&!solid){
+   if(!modern)return sky(d,l);
+   V c=skyBox(d,l,bounce);
+@@ -557,6 +557,12 @@
+   if(h.b==-1){
+    float fres=powf(1-abs(d.dot(n)),3);rgb=rgb+env.sunCol*(.10f*fres*(.4f+sun));
+    if(h.emit>0)rgb=rgb+albedo*h.emit;
++   if(p.z<4.0f && l.time>21.53f){
++    float power=smoothstep(21.53f,22.26f,l.time);
++    float rim=max(n.y,0.f)*(.7f+.24f*sin(l.time*19));
++    V fire=V{255,165,133}*(1.92f*rim)+V{255,40,20}*(fres*.52f);
++    rgb=mix(rgb,rgb*V{.17f,.082f,.095f}+fire+(h.emit>.93f?albedo*1.31f:V{}),power);
++   }
+   }else if(glow[h.b]>0){
+    rgb=rgb+albedo*(glow[h.b]*.52f*smoothstep(.22f,.86f,lum));
+   }
+@@ -587,10 +593,66 @@
+  V air=mix({172,206,240},{255,218,158},p5(sat(d.dot(l.sun))));
+  return mix(rgb,air,fog);
+ }
++// Edge light follows the actual hero samples. Two distance fields give a sharp
++// inner rim and an outer volume of turbulent light rising from the silhouette.
++static void firefield(float *rgb,vector<unsigned char> &mask,int w,int h,float time,float scale){
++ float k=smoothstep(21.52,22.21,time);
++ if(k<.001)return;
++ int N=w*h; float peak=0;
++ vector<float> dist(N,1e5f),inside(N,1e5f);
++ int count=0;
++ for(int i=0;i<N;i++)if(mask[i]){dist[i]=0;count++;}else inside[i]=0;
++ if(!count)return;
++ auto sweep=[&](vector<float>&a){
++  for(int pass=0;pass<2;pass++){
++   int q=pass?-1:1,r=q*w;
++   for(int iy=0;iy<h;iy++){int y=pass?h-1-iy:iy;
++    for(int ix=0;ix<w;ix++){int x=pass?w-1-ix:ix,i=y*w+x;
++     if(ix)a[i]=min(a[i],a[i-q]+1);
++     if(iy){
++      a[i]=min(a[i],a[i-r]+1);
++      if(ix)a[i]=min(a[i],a[i-q-r]+1.414f);
++      if(ix<w-1)a[i]=min(a[i],a[i+q-r]+1.414f);
++     }
++    }
++   }
++  }
++ };
++ sweep(dist);sweep(inside);
++ float p=max(1.f,min(scale,w*.7f)), fl=.84f+.08f*sinf(23*time)+.08f*sinf(12*time);
++ #pragma omp parallel for schedule(static)
++ for(int y=0;y<h;y++)for(int x=0;x<w;x++){
++  int i=y*w+x;float *c=rgb+3*i;
++  if(dist[i]>1.3*p)continue;
++  float xx=x/p,yy=y/p,offset=time*2.2f;
++  float a=fbm(xx*4,yy*2+offset,309,4),b=fbm(xx*12+a*3,yy*5+offset*2.3f,177,3);
++  if(mask[i]){
++   float d=inside[i]/p,rr=expf(-d*91)*(.36f+.72f*b)*fl;
++   float edge=expf(-d*32)*(.3f+.7f*a);
++   int yp=max(0,y-int(p*.045f+1));
++   float peak=(!mask[yp*w+x])?expf(-d*32)*(.45f+1.14f*b):0;
++   c[0]+=k*256000*peak;c[1]+=k*151000*peak;c[2]+=k*96500*peak;
++   c[0]+=k*(121000*rr+15000*edge);c[1]+=k*16500*rr;c[2]+=k*8500*rr;
++  }else{
++   float d=dist[i]/p,distort=.1f+.31f*a+.14f*b;
++   int dx=int((a-.5f)*p*.21f);
++   int y2=min(h-1,y+int(p*(.02f+.47f*b*b)));
++   float dd=dist[y2*w+clamp(x+dx,0,w-1)]/p;
++   float t=min(d,dd+.026f);
++   float fluid=1-smoothstep(distort-.13f,distort+.02f,t);
++   float wave=1-smoothstep(.0f,.03f,abs(t-distort+.035f));
++   float core=expf(-d*13),fringe=expf(-d*3.3f);
++   float power=(fluid*(.46f+a*.75f)+wave*.12f)*fl+.92f*core+.30f*fringe;
++   c[0]+=k*power*34100;c[1]=c[1]*(1-.55f*k*fluid)+k*(820*power+2200*core);
++   c[2]=c[2]*(1-.36f*k*fluid)+k*1400*power;
++  }
++ }
++}
++
+ const int ROW=36;
+ extern "C" int row_size(){return ROW;}
+ extern "C" void paint(float *parts,int count,uint8_t *tex,float *camera,int w,int h,int spp,float *out,float *depth){
+- commit();
++ vector<unsigned char> mask(w*h);commit();
+  for(int b=1;b<2048;b++){
+   bool ok=true;for(int j=0;j<3&&ok;j++){const Tile&t=tiles[b][j];if(!t.pixels){ok=b!=LEAF&&b!=WATER;continue;}if(t.pixels!=known[b][j]){known[b][j]=t.pixels;clear[b][j]=false;for(int i=0;i<t.size*t.size*t.frames;i++)if(t.pixels[4*i+3]<100){clear[b][j]=true;break;}}ok=!clear[b][j];}
+   solidTile[b]=ok;
+@@ -615,12 +677,14 @@
+    float ox=spp==1?.5f:fract(.375f+.25f*k),oy=spp==1?.5f:fract(.125f+.75f*k);
+    if(spp==1){ox=camera[15];oy=camera[16];}
+    V d=(forward+right*((x+ox-w*.5f)*lens)+up*((h*.5f-y-oy)*lens)).unit();
+-   float distance;V c=ray(cast,eye,d,l,false,&distance);sum=sum+c*c;
++   float distance;V c=ray(cast,eye,d,l,false,&distance,&mask[y*w+x]);sum=sum+c*c;
+    if(!k&&depth)depth[y*w+x]=distance*d.dot(forward);
+   }
+   int i=3*(y*w+x);
+   for(int k=0;k<3;k++)out[i+k]+=sum.at(k)*l.exposure*l.exposure/spp;
+  }
++ if(camera[14]>=11.766f && camera[14]<12.13f)for(int i=0;i<w*h;i++)for(int j=0;j<3;j++)out[i*3+j]=mask[i]?0:65025;
++ if(count && camera[14]>21.5f && camera[14]<31.48f){float z=(read(parts-ROW*count)-eye).dot(forward); if(z>.1f)firefield(out,mask,w,h,camera[14],1.f/(lens*z));}
+ }
+ extern "C" int query(int x,int y,int z){return get(x,y,z);}
+ extern "C" void reset_grid(int mode){
+--- a/fx.cpp
++++ b/fx.cpp
+@@ -352,6 +352,23 @@
+  const size_t N=size_t(W)*H;vector<float> img(N*3);const float inv=1/65025.f*p.exposure;
+  #pragma omp parallel for
+  for(size_t i=0;i<N*3;i++)img[i]=min(src[i]*inv,40.f);
++ // Small-radius, depth-aware contact shadows under hair, brows and gear.
++ if(depth && p.impact<.85f){
++  #pragma omp parallel for schedule(static)
++  for(int y=0;y<H;y++)for(int x=0;x<W;x++){
++   int i=y*W+x;float z=depth[i]; if(z<.25f||z>12.f)continue;
++   float oc=0,rad=min(24.f,H*.045f/z);
++   for(int a=0;a<12;a++){
++    const int sx[]={1,-1,0,0,1,-1,-1,1,2,1,-2,-1};
++    const int sy[]={0,0,-1,1,-1,1,-1,1,-1,2,1,-2};
++    int xx=clamp(x+int(sx[a]*(rad*.37f+1)),0,W-1);
++    int yy=clamp(y+int(sy[a]*(rad*.37f+1)),0,H-1);
++    float delta=z-depth[yy*W+xx];
++    oc+=sat((delta-.014f)*44)*sat(1-delta*4.3f);
++   }
++   for(int j=0;j<3;j++)img[3*i+j]*=1-.059f*oc;
++  }
++ }
+  if(depth&&p.outline>0){
+   #pragma omp parallel for
+   for(int y=1;y<H-1;y++)for(int x=1;x<W-1;x++){int s=1;float z=depth[y*W+x],a=depth[y*W+x-s],b=depth[y*W+x+s],c=depth[(y-s)*W+x],e=depth[(y+s)*W+x];float g=(max(0.f,a+b-2*z)+max(0.f,c+e-2*z))/max(z,.3f);float k=1-p.outline*sst(.025f,.10f,g);float*o=&img[3*(size_t(y)*W+x)];for(int j=0;j<3;j++)o[j]*=k;}
+@@ -433,6 +450,10 @@
+   if(p.posterize>1){float n=p.posterize;c={roundf(c.x*n)/n,roundf(c.y*n)/n,roundf(c.z*n)/n};}
+   if(p.halftone>0){float q=H/150.f,a=(x*.7071f+y*.7071f)/q,b=(x*-.7071f+y*.7071f)/q;float d=sqrtf(powf(fract(a)-.5f,2)+powf(fract(b)-.5f,2)),lu=c.x*.3f+c.y*.59f+c.z*.11f;float k=sst(.05f,-.05f,d-(1-lu)*.62f);c=mix(c,c*.35f,k*p.halftone*(1-lu));}
+   if(p.impact>0){float lu=c.x*.35f+c.y*.5f+c.z*.15f,k=sst(.34f,.40f,lu);if(p.impactInvert>0)k=1-k;c=mix(c,mix(V{.03f,.02f,.05f},V{1,.98f,.95f},k),p.impact);}
++  if(p.time>31.36f){
++   float z=sst(31.36f,31.49f,p.time),edge=sst(.20f,.48f,abs(nx)+ny*.16f);
++   c=mix(c,V{sat(c.x*1.55f+.13f),sat(c.y*(.38f+.85f*edge)),sat(c.z*.22f)},z);
++  }
+   if(p.vignette>0){float r=(nx*nx*1.3f+ny*ny*1.5f);float k=1-p.vignette*sst(.10f,.78f,r);c=c*k;}
+   if(p.scanlines>0){float k=1-p.scanlines*.30f*(.5f+.5f*sinf(y*6.2831853f/max(2.f,H/300.f)));c=c*k;int m=x%3;c=c*V{1-(m!=0)*p.scanlines*.10f,1-(m!=1)*p.scanlines*.10f,1-(m!=2)*p.scanlines*.10f};}
+   float nse=vn(x,y,int(p.time*24)+7)-.5f;c=c+V{nse,nse,nse}*(p.grain*.13f*(1.15f-l)+.004f);

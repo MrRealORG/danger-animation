@@ -128,7 +128,10 @@ def camera(p,shot,f):
     """from/to, a Catmull-Rom `path`, or an `orbit`. Adds follow, handheld drift, shake hits and roll."""
     import animations
     a,b=shot['range'];u=(f-a)/max(b-a,1e-6);u=animations.EASE[shot.get('ease','smooth')](u);roll=0.
-    if 'orbit' in shot:
+    if 'camera' in shot:
+        import camera5
+        cam,roll=camera5.resolve(p,shot,f)
+    elif 'orbit' in shot:
         o=shot['orbit'];c=o['center'];at=lambda k,d:(lambda v:v if np.isscalar(v) else v[0]+(v[1]-v[0])*u)(o.get(k,d));t=math.radians(at('angle',[0,40]));r=at('radius',8);cam=[c[0]+r*math.sin(t),c[1]+at('height',2),c[2]+r*math.cos(t),*c,at('fov',50)]
     elif 'path' in shot:
         k=np.array([list(v)+[0]*(8-len(v)) for v in shot['path']],float);n=len(k)-1;x=min(u*n,n-1e-6);i=int(x);t=x-i;q=[k[max(0,min(n,j))] for j in (i-1,i,i+1,i+2)]
@@ -173,22 +176,24 @@ def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z,batch=0):
     e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data)
 def evaluate(p,pixels,h,frame,extra=None):
     """Render one graded frame. Sub-frames add motion blur, particles use analytic streaks."""
-    import animations,creatures,particles,performance
+    import animations,creatures,particles,performance,camera5,cfx
     r=p['render'];W,H,N=r['width'],r['height'],r['samples'];ratio=p['fps']/r.get('fps',p['fps']);center=(frame+.5)*ratio;e=h.lib
     shot=next((s for s in p['shots'] if s['range'][0]<=center<s['range'][1]),p['shots'][-1]);t0,t1=shot['range'];data=dict(h.look);data.update(shot.get('look') or {})
     hdr=np.zeros((H,W,3),np.float32);depth=np.empty((H,W),np.float32);order=sorted(range(N),key=lambda i:abs((i+.5)/N-.5));keep=None
     for n,i in enumerate(order):
-        f=max(t0,min(t1-1e-6,center+((i+.5)/N-.5)*r['shutter']/360*ratio));h.seek(f);cam,roll=camera(p,shot,f);ctx=particles.Context(p,h,f,cam)
+        f=max(t0,min(t1-1e-6,center+((i+.5)/N-.5)*r['shutter']/360*ratio));f=camera5.retime(shot,f);h.seek(f);cam,roll=camera(p,shot,f);ctx=particles.Context(p,h,f,cam)
         env=pack(FIELDS,data|dict(time=f/p['fps'],flash=value(data['flash'],f)+ctx.flash),f);sun=pack([('sunDir',3),('sunColor',3)],data,f);h.light(env,sun)
         import cast_rigs
-        cast_rigs.bind(e,p,f)
-        rows,lamps=animations.stage(p,pixels,f,e);rows+=creatures.stage(p,f,len(rows));lamps=np.array(lamps+ctx.lamps,np.float32).reshape(-1,7);e.lights(len(lamps),lamps.ctypes.data)
+        cast_rigs.bind(e,p,f,camera5.hidden(shot))
+        rows,lamps=animations.stage(p,pixels,f,e,camera5.hidden(shot))
+        if p.get('fractures'):rows+=cfx.debris(p,f)
+        rows+=creatures.stage(p,f,len(rows));lamps=np.array(lamps+ctx.lamps,np.float32).reshape(-1,7);e.lights(len(lamps),lamps.ctypes.data)
         rig=np.array(rows,np.float32).reshape(-1,36);focus=shot.get('focus');focus=float(np.linalg.norm(cam[3:6]-cam[:3])) if focus is None else value(focus,f)
         view=np.array([*cam,roll,0,focus,(i+.5)/N,((i*7+3)%N+.5)/N],np.float32);glow=p.get('_glow');z=depth if not n else np.empty((H,W),np.float32)
         batch=(4 | int(n==0) | (2 if n==N-1 else 0)) if required() else 0
         trace(e,rig,pixels,glow,view,W,H,r['spatial'],i*r['spatial'],hdr,z,batch)
-        if not n:keep=(f,cam,view,focus)
-    hdr/=N;f,cam,view,focus=keep;blur=value(shot.get('blur',0),f)
+        if not n:keep=(f,cam,view,focus,rig)
+    hdr/=N;f,cam,view,focus,rig=keep;blur=value(shot.get('blur',0),f)
     if blur:e.bokeh(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022)
     sprites=particles.collect(p,h,f,cam,shot,r['shutter']/360*ratio/p['fps'])
     if p.get('titles'):import titles
@@ -198,5 +203,6 @@ def evaluate(p,pixels,h,frame,extra=None):
     for w in p.get('warps',[])+particles.warps(p,f):
         d=(f-w['frame'])/p['fps'];life=w.get('life',.7);q=screen(cam,W,H,w['at'])
         if 0<=d<life and q:post.update(waveX=q[0],waveY=q[1],waveR=w.get('speed',6)*d*(H/(2*math.tan(math.radians(cam[6])/2)))/q[2]/H,waveW=.05+.10*d/life,waveS=w.get('strength',.05)*(1-d/life)**1.5)
+    if p.get('cfx'):cfx.composite(p,f,hdr,depth,view,rig,post,e)
     if extra:post.update(extra)
     out=np.empty((H,W,3),np.uint8);q=pack(POST,post,f);e.finish(hdr.ctypes.data,depth.ctypes.data,W,H,q.ctypes.data,out.ctypes.data);return Image.fromarray(out)

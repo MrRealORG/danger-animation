@@ -31,3 +31,7 @@ node_modules/
 dist/
 
 /packs/NightTape-*.zip
+
+/films/Aftershock/Aftershock-FX.flac
+/films/Aftershock/Mira.png
+/films/Aftershock/gamergg19.png

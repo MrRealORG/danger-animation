@@ -209,7 +209,7 @@ def pose(item,rig,f,fps,parent=None,sockets=None):
         result=np.ascontiguousarray(np.vstack(chunks),np.float32)
         if not np.isfinite(result).all():raise ValueError('Nonfinite cast geometry')
         return result
-def bind(e,p,f):
+def bind(e,p,f,hidden=None):
     e.reset_cast.restype=None;e.reset_cast()
     if not p.get('cast'):return
     e.cast_add.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_int,C.c_int]
@@ -225,5 +225,6 @@ def bind(e,p,f):
             if arr is not None:e.cast_add(arr.ctypes.data,len(arr),img.ctypes.data,img.shape[1],img.shape[0])
             for child,data in zip(item.get('attachments',[]),children):
                 add(child,data,sockets[child.get('bone','head')])
-    for item,data in zip(p['cast'],p['_cast']):add(item,data)
+    for item,data in zip(p['cast'],p['_cast']):
+        if item.get('name',item['rig'])!=hidden:add(item,data)
     e.cast_ready()

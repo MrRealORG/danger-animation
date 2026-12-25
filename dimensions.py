@@ -553,3 +553,20 @@ def abyss(w):
         t=int(q.integers(6,24));w.box(x,y+1,zz,x,min(y+t,50),zz,'kelp','air');w.put(x,min(y+t+1,51),zz,'kelp_top',True)
     w.clear(-6,1,-5,6,16,24);w.disc(0,0,4.8,0,'prismarine_bricks');w.g[np.abs(r-3.6)<.5,-LOW]=w.id('dark_prismarine');w.disc(0,0,.9,0,'sea_lantern')
 import dimensions_plus  # 2.0 dimensions
+
+@dimension('aftershock','Aftershock Station','Rain over a sunken platform and an amber station yard.',
+ 'air brick stone_bricks dirt grass leaves azalea_leaves smooth_stone white_concrete black_concrete iron_block red_concrete quartz_block gray_concrete gold_block glass window_warm cut_copper',
+ dict(zenith=[.042,.073,.125],horizon=[.32,.42,.57],fog=[.19,.27,.36],density=.013,
+      ambient=[.12,.16,.22],skylight=[.28,.42,.58],sunColor=[1.1,1.4,1.9],sunDir=[-.24,.68,-.61],
+      keyColor=[.62,.51,.44],rimColor=[1.6,.88,.45],exposure=1.23,bloom=.19,clouds=.86),
+ [2,2.6,6,0,2,0,47],['storm_rain'])
+def aftershock(w):
+    from courtyard import layout
+    palette=dict(soil='dirt',sod='grass',leaf1='leaves',leaf2='azalea_leaves',sandstone='smooth_stone',
+                 concrete='white_concrete',tar='black_concrete',iron='iron_block',rust='red_concrete',
+                 tile='quartz_block',trim='gray_concrete',yellow='gold_block',glass1='glass',
+                 warm='window_warm',ochre='cut_copper')
+    for op in layout():
+        x,y,z=op['at']
+        a,b,c=op['to']
+        w.box(x,y+1,z,a,b+1,c,palette[op['block']])

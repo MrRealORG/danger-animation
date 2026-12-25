@@ -25,3 +25,7 @@ The creature rigs, gear, animation clips, effect presets, stages and the 0.3 fil
 ## Version data
 
 Release metadata comes from the [official release manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json) and the [mcmeta summary](https://github.com/misode/mcmeta/tree/9c21358fc037157af15c05b7dc73484f2e6cfa2b). Research.md lists references. The renderer uses original Python and C++ code. FFmpeg, Pillow and NumPy are external dependencies.
+
+## Aftershock
+
+Mira is an original skin created for this project. The GamerGG19 skin came from the project owner’s [provided source](https://www.minecraftskins.com/uploads/skins/2026/07/11/gamergg19-24187639.png?v982). The station and effects were built for this engine using [AaizG’s Short](https://www.youtube.com/shorts/Br4bQQ-jIvQ) as a visual reference. The included Opus track is a mix of generated sound effects. No reference video, storyboards or commercial soundtrack are bundled.

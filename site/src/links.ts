@@ -12,9 +12,4 @@ const pages: Download[] = [
   { label: "SOURCE", note: "github.com", url: REPO },
 ];
 
-const mirrors: Download[] = [
-  { label: "DOWNLOAD", note: "ZIP, 0 MB", url: "#" },
-  { label: "MIRROR", note: "filebin.net", url: "#" },
-];
-
-export const downloads = import.meta.env.VITE_SITE === "pages" ? pages : mirrors;
+export const downloads = pages;

@@ -134,7 +134,7 @@ export default function App() {
                   onClick={celebrate}
                   onPointerEnter={i ? undefined : () => (hot.current = true)}
                   onPointerLeave={i ? undefined : () => (hot.current = false)}
-                  aria-label={`${i ? "Mirror download" : "Download"}: ${d.note}`}
+                  aria-label={`${i ? "Source code" : "Download"}: ${d.note}`}
                   className={cn("voxel", i ? "voxel-dark flex-1 md:flex-none" : "voxel-red flex-[1.7] md:flex-none")}
                 >
                   <PixelText text={d.label} className={i ? "h-3.5 w-auto" : "h-[18px] w-auto sm:h-[21px]"} />
