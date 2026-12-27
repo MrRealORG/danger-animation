@@ -648,7 +648,9 @@ extern "C" void render_hdr(const float*rows,int count,const uint8_t*skins,const 
   float*q=out+3*(y*w+x);q[0]+=sum.x/spp;q[1]+=sum.y/spp;q[2]+=sum.z/spp;
  }
 }
-extern "C" void render_hdr_adaptive(const float*rows,int count,const uint8_t*skins,const uint8_t*glow,const float*cam,int w,int h,int spp,int first,float*out,float*depth,float thresh){
+// Blood receives read-only primary colour/depth and writes one byte per pixel.
+using SampleBudget = uint64_t (*)(const float*,size_t,const float*,size_t,uint64_t,uint8_t*,size_t);
+extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins,const uint8_t*glow,const float*cam,int w,int h,int spp,int first,float*out,float*depth,float thresh,SampleBudget budget){
  if(spp<=1){render_hdr(rows,count,skins,glow,cam,w,h,1,first,out,depth);return;}
  Scene s;s.skins=skins;s.glow=glow;V mn{1e5,1e5,1e5},mx{-1e5,-1e5,-1e5};int last=-1;
  auto grow=[](V&a,V&b,V p,V q){a={min(a.x,p.x),min(a.y,p.y),min(a.z,p.z)};b={max(b.x,q.x),max(b.y,q.y),max(b.z,q.z)};};V ga,gb;
@@ -674,15 +676,25 @@ extern "C" void render_hdr_adaptive(const float*rows,int count,const uint8_t*ski
   d=d.unit();float t;V c=radiance(s,o,d,0,r,&t);float m=max(c.x,max(c.y,c.z));if(m>40)c=c*(40/m);if(!(m>=0))c={};
   size_t idx=size_t(y)*w+x;base[idx*3]=c.x;base[idx*3+1]=c.y;base[idx*3+2]=c.z;zb[idx]=t*d.dot(e.f);if(depth)depth[idx]=zb[idx];
  }
+ vector<uint8_t> mask;
+ if(budget){
+  mask.resize(zb.size());
+  if(budget(base.data(),base.size(),zb.data(),zb.size(),w,mask.data(),mask.size())!=mask.size())
+   mask.clear(); // fall back to the legacy edge test if the callback rejects the frame
+ }
  #pragma omp parallel for schedule(dynamic,4)
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
   size_t idx=size_t(y)*w+x;V c0{base[idx*3],base[idx*3+1],base[idx*3+2]};float z0=zb[idx],diff=0;
+  if(mask.empty()){
   for(int dy=-1;dy<=1;dy+=2){int yy=clamp(y+dy,0,h-1);size_t i2=size_t(yy)*w+x;diff=max(diff,fabsf(luma(c0)-luma({base[i2*3],base[i2*3+1],base[i2*3+2]}))+fabsf(z0-zb[i2])*.15f);}
   for(int dx=-1;dx<=1;dx+=2){int xx=clamp(x+dx,0,w-1);size_t i2=size_t(y)*w+xx;diff=max(diff,fabsf(luma(c0)-luma({base[i2*3],base[i2*3+1],base[i2*3+2]}))+fabsf(z0-zb[i2])*.15f);}
+  }
+  const int target = mask.empty() ? (diff>thresh?spp:1)
+                    : mask[idx]==2?spp:mask[idx]==1?(spp+1)/2:1;
   V sum=c0;int cnt=1;
-  if(diff>thresh){
+  if(target>1){
    float n0=ign(x,y),n1=ign(x+37,y+91);
-   for(int k=1;k<spp;k++){
+   for(int k=1;k<target;k++){
     int j=first+k;float ox=fract(.5f+j*.7548776662f+cam[10]),oy=fract(.5f+j*.5698402910f+cam[11]);Rnd r{fract(n0+j*.61803399f),fract(n1+j*.75487767f)};
     V d=e.f+e.r*((x+ox-w*.5f)*e.lens)+e.u*((h*.5f-y-oy)*e.lens),o=e.o;
     if(lens>0){float a=6.2831853f*r.a,q=sqrtf(r.b)*lens;V off=e.r*(cosf(a)*q)+e.u*(sinf(a)*q);o=o+off;d=d*focus-off;}
@@ -696,6 +708,9 @@ extern "C" void render_hdr_adaptive(const float*rows,int count,const uint8_t*ski
 
 // ------------------------------------------------------------------ particles. Rows are world space sprites or line segments.
 const int PROW=18,CELL=32;
+extern "C" void render_hdr_adaptive(const float*rows,int count,const uint8_t*skins,const uint8_t*glow,const float*cam,int w,int h,int spp,int first,float*out,float*depth,float thresh){
+ render_hdr_budget(rows,count,skins,glow,cam,w,h,spp,first,out,depth,thresh,nullptr);
+}
 extern "C" void splat(const float*P,int n,const uint8_t*atlas,const float*stats,const float*cam,int w,int h,float*out,const float*depth,float focus,float aperture){
  Eye e=aim(cam,h);float focal=1/e.lens;
  struct Q{float z0,z1,x,y,hl,hw,c,s,a,soft,edge;V col;int sp;bool add,tiny;int y0,y1,x0,x1;};vector<Q>q;q.reserve(n);

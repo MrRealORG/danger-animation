@@ -1,3 +1,12 @@
+# Danger Animation 9.0 · Blood Studio
+
+[Quick start, quality settings and CPU benchmarks](V9.md)
+
+```sh
+python danger9.py choreo plans/pulse.json -o pulse.d7
+python danger9.py render pulse.d7 --quality studio --size 1920x1080 -o pulse.mp4
+```
+
 # Danger Animation 8.2 · Blood motion
 
 [Choreography CLI, new easing curves and matched 1080p results](V82.md)

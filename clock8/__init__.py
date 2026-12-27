@@ -5,7 +5,13 @@ from pathlib import Path
 lib=None
 path=Path(__file__).with_name('libdanger8.so')
 if platform.system()=="Linux" and platform.machine()=="x86_64" and path.exists() and not os.getenv('DANGER8_PORTABLE'):
-    lib=C.CDLL(str(path))
+    try:
+        lib=C.CDLL(str(path))
+        for symbol in ('settle','hit','spring','impulse','recoil','beat'):
+            getattr(lib, 'danger_'+symbol)
+    except (OSError, AttributeError):
+        lib=None
+if lib is not None:
     lib.danger_settle.argtypes=[C.c_float]
     lib.danger_hit.argtypes=[C.c_uint64]*3
     lib.danger_settle.restype=lib.danger_hit.restype=C.c_float
@@ -58,3 +64,41 @@ def spring(t,hz=3.,damping=.55):
         k=math.sqrt(z*z-1);a,b=z-k,z+k
         return 1-(b*math.exp(-a*x)-a*math.exp(-b*x))/(2*k)
     return 1-(1+x)*math.exp(-x)
+
+# v9 uses bounded, disjoint slices at the Blood ABI boundary.
+from functools import lru_cache
+
+cinema = lib is not None and all(hasattr(lib, 'danger_'+n) for n in ('curves','grade','budget'))
+if cinema:
+    lib.danger_curves.argtypes = [U, C.c_void_p, C.c_size_t]
+    lib.danger_grade.argtypes = [C.c_void_p, C.c_size_t, F, F, F]
+    lib.danger_budget.argtypes = [C.c_void_p, C.c_size_t]*2+[U,C.c_void_p,C.c_size_t]
+    lib.danger_curves.restype = lib.danger_grade.restype = lib.danger_budget.restype = U
+
+@lru_cache(maxsize=4)
+def tables(fps):
+    if not cinema:
+        return None
+    if fps not in (24,30,60,120):
+        raise ValueError('Invalid motion sampling rate')
+    n = fps*3//2 + 1
+    out = (F*(3*n))()
+    if lib.danger_curves(fps,out,len(out)) != n:
+        raise RuntimeError('Blood failed to generate spring tables')
+    return tuple(tuple(out[i:i+n]) for i in range(0,len(out),n))
+
+def studio(image):
+    """Grade a contiguous scene-linear RGB frame before the display transform."""
+    import numpy as np
+    if (image.dtype != np.float32 or image.ndim != 3 or image.shape[-1] != 3
+            or not image.flags.c_contiguous or not image.flags.writeable or not image.flags.aligned):
+        raise ValueError('Expected writable packed float32 RGB')
+    if cinema:
+        if lib.danger_grade(image.ctypes.data,image.size,0.14,0.975,0.94) != image.size:
+            raise RuntimeError('Blood HDR grade failed')
+        return
+    image *= 2**0.14
+    y = np.maximum(0, image @ np.array([.2126,.7152,.0722],np.float32))
+    warm = y/(y+.45)
+    for i,bal in enumerate((.95+.1*warm,1,1.1-.16*warm)):
+        image[...,i] = ((y-.18)*.975+.18+(image[...,i]-y)*.94)/(1+.105*y)*bal

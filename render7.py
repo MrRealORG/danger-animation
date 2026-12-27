@@ -6,7 +6,14 @@ ROOT = Path(__file__).resolve().parent
 QUALITY = dict(draft=dict(samples=1, spatial=1), balanced=dict(samples=2, spatial=2), high=dict(samples=4, spatial=2), ultra=dict(samples=6, spatial=3))
 SIZES = {"square": (1080, 1080), "square4k": (2160, 2160), "portrait": (1080, 1920), "portrait4k": (2160, 3840), "landscape": (1920, 1080), "landscape4k": (3840, 2160)}
 LOOKS = {"crisp": dict(shutter=90, look=dict(bloom=.06, grain=0, aberration=0, vignette=.18)), "cinematic": dict(shutter=180, look={}), "ink": dict(shutter=60, look=dict(bloom=.04, grain=0, aberration=0), celforge=1)}
-CODE = ("*.py", "native/*", "world.cpp", "fx.cpp", "shaders/*")
+QUALITY.update(swift=dict(samples=1, spatial=3, adaptive='blood'),
+               studio=dict(samples=2, spatial=3, adaptive='blood'),
+               master=dict(samples=4, spatial=5, adaptive='blood'))
+LOOKS["studio"] = dict(shutter=160, studio9=True, look=dict(
+    grain=.0015, aberration=.00014, vignette=.32, bloom=.105, saturation=1.01,
+    contrast=.08, keyDir=[.42,.6,.68], keyColor=[.96,.81,.7],
+    rimDir=[-.64,.44,-.63], rimColor=[1.3,1.55,2.0], sunSize=.052))
+CODE = ("clock8/*.blood", "clock8/*.py", "clock8/*.so", "*.py", "native/*", "world.cpp", "fx.cpp", "shaders/*")
 
 
 def ffmpeg():
@@ -64,7 +71,8 @@ def frame(job, i):
 
 def fingerprint(job):
     """Everything that can change a pixel. Any edit starts a new cache, so stale chunks are impossible."""
-    h = hashlib.sha256(json.dumps([job["out"], job["core"], job["fps"], job["p"]["render"], job["p"].get("_fovscale", 1)], sort_keys=True, default=str).encode()); clean = {k: v for k, v in job["p"].items() if not k.startswith("_") and k != "actors"}
+    import clock8
+    h = hashlib.sha256(json.dumps([clock8.cinema, job["out"], job["core"], job["fps"], job["p"]["render"], job["p"].get("_fovscale", 1)], sort_keys=True, default=str).encode()); clean = {k: v for k, v in job["p"].items() if not k.startswith("_") and k != "actors"}
     strip = lambda o: {k: strip(v) for k, v in o.items() if not str(k).startswith("_")} if isinstance(o, dict) else [strip(v) for v in o] if isinstance(o, (list, tuple)) else o if isinstance(o, (int, float, str, bool, type(None))) else str(type(o))
     h.update(json.dumps(strip([clean, job["p"]["actors"]]), sort_keys=True, default=str).encode()); h.update(job["pixels"].tobytes())
     for pat in CODE:

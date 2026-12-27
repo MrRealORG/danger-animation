@@ -8,7 +8,7 @@ import ctypes as C,hashlib,math,os,platform,subprocess
 from pathlib import Path
 import numpy as np
 from PIL import Image
-import materials,blocks,dimensions
+import materials,blocks,dimensions,clock8
 ROOT=Path(__file__).resolve().parent
 # Order and widths mirror struct Env in native/dimensions.cpp.
 FIELDS=[('zenith',3),('horizon',3),('nadir',3),('fog',3),('density',1),('base',1),('falloff',1),('fogSun',1),('ambient',3),('skylight',3),('sunDir',3),('sunColor',3),('sunSize',1),('sunGlow',1),('glow',1),('shafts',1),
@@ -85,7 +85,7 @@ def library(cpu_only=False):
 def bind(e,gpu):
     P,I,F=C.c_void_p,C.c_int,C.c_float
     for name,args in dict(set_env=[P,I],material=[I,P],emission=[I,I,I,I,P],load_grid=[P],read_grid=[P],edit=[P,I],bake=[I,I],generate=[C.c_uint],reset_grid=[I],put_tile=[I,I,I,I,P],surface=[I,I,I,P,P],lights=[I,P],
-        render_hdr=[P,I,P,P,P,I,I,I,I,P,P],render_hdr_adaptive=[P,I,P,P,P,I,I,I,I,P,P,F],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],bokeh_v6=[P,P,I,I,F,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
+        render_hdr=[P,I,P,P,P,I,I,I,I,P,P],render_hdr_adaptive=[P,I,P,P,P,I,I,I,I,P,P,F],render_hdr_budget=[P,I,P,P,P,I,I,I,I,P,P,F,P],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],bokeh_v6=[P,P,I,I,F,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
         fn=getattr(e,name);fn.argtypes=args;fn.restype=None
     e.query.argtypes=[I]*3;e.query.restype=I
     e.raycast_solid.argtypes=[F]*7;e.raycast_solid.restype=F
@@ -183,7 +183,10 @@ def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z,batch=0,adaptive=False):
         if e.render_hdr_gpu(rig.ctypes.data,len(rig),pixels.ctypes.data,pixels.nbytes,g,glow.nbytes if glow is not None else 0,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data if not batch or batch&1 else None,batch):return
         if required():raise ValueError('CUDA trace failed. Check GPU memory and the device log.')
         import sys;print('[gpu] device error, continuing on the CPU',file=sys.stderr);e.gpu=False
-    if adaptive and spp>1:
+    if adaptive == 'blood' and spp>1 and clock8.cinema:
+        e.render_hdr_budget(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,
+                            hdr.ctypes.data,z.ctypes.data,0.065,C.cast(clock8.lib.danger_budget,C.c_void_p))
+    elif adaptive and spp>1:
         e.render_hdr_adaptive(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data,0.065)
     else:
         e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data)
@@ -202,7 +205,7 @@ def evaluate(p,pixels,h,frame,extra=None):
     data.update(shot.get('look') or {})
     if v7 is not None:data.update({k[5:]:(x if np.isscalar(x:=v7.value(k,center,value(data.get(k[5:],0),center))) else [float(q) for q in x]) for k in v7.tracks if k.startswith('look.')})
     hdr=np.zeros((H,W,3),np.float32);depth=np.empty((H,W),np.float32);order=sorted(range(N),key=lambda i:abs((i+.5)/N-.5));keep=None
-    adaptive=bool(r.get('adaptive',False))
+    adaptive=r.get('adaptive',False)
     for n,i in enumerate(order):
         f=center+((i+.5)/N-.5)*r['shutter']/360*ratio if v7 is None else fx7.skip_time(v7,v7.scene_time((frame+.5)*ratio+((i+.5)/N-.5)*r['shutter']/360*ratio));f=max(t0,min(t1-1e-6,f));f=camera5.retime(shot,f);h.seek(f);cam,roll=camera(p,shot,f,h=h);ctx=particles.Context(p,h,f,cam)
         env=pack(FIELDS,data|dict(time=f/p['fps'],flash=value(data['flash'],f)+ctx.flash),f);sun=pack([('sunDir',3),('sunColor',3)],data,f);h.light(env,sun)
@@ -222,6 +225,8 @@ def evaluate(p,pixels,h,frame,extra=None):
     if p.get('ghost'):
         import ghostfilm
         ghostfilm.edge_light(hdr,depth,f,focus)
+    if p.get('studio9') and 'blur' not in shot and (v7 is None or 'camera.aperture' not in v7.tracks):
+        blur=.008
     if blur:
         aspect=float(value(shot.get('bokehAspect',data.get('bokehAspect',1.0)),f))
         e.bokeh_v6(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022,aspect)
@@ -238,6 +243,7 @@ def evaluate(p,pixels,h,frame,extra=None):
     cg=shot.get('cineglow',p.get('cineglow',0))
     if cg:shaders6.apply_cineglow(hdr,depth,cg,f/p['fps'])
     if extra:post.update(extra)
+    if p.get("studio9"):clock8.studio(hdr)
     out=np.empty((H,W,3),np.uint8);q=pack(POST,post,f);e.finish(hdr.ctypes.data,depth.ctypes.data,W,H,q.ctypes.data,out.ctypes.data)
     im=Image.fromarray(out)
     # Shader 2: CelForge 6.0 (stylized depth+luma outline, cel quantization & hatch shader!)

@@ -1,0 +1,80 @@
+namespace dangerclock
+
+// Tables for the three springs used by the choreography compiler.
+@export("danger_curves")
+pub fn curves(fps: u64, mut out: [f32]) -> u64 {
+    if fps == 0 || fps > 240 { return 0 }
+    let n = fps * 3 / 2 + 1
+    if out.len() != n*3 { return 0 }
+    let i: u64 = 0
+    while i < n {
+        let t = i.to_f64() / fps.to_f64()
+        out[i] = response(t.to_f32(), 3.6, 0.72)
+        out[n+i] = response(t.to_f32(), 6.0, 0.72)
+        out[n+n+i] = response((t-0.03).to_f32(), 4.0, 0.58)
+        i += 1
+    }
+    n
+}
+
+// Adapted from Anomaly Bloodshot, src/stage/effects/grade.blood
+// 6df2808c2732225bf09c84bb7e4cd8610177ad45, MIT (see LICENSE).
+priv fn grade_bound(x: f32, lo: f32, hi: f32, neutral: f32) -> f32 {
+    if !std.f32.is_finite(x) { neutral } else { std.num.clamp<f32>(x, lo, hi) }
+}
+
+// Scene-linear light. Balance shadows and highlights before display mapping.
+@export("danger_grade")
+pub fn grade(mut rgb: [f32], stops: f32, contrast: f32, saturation: f32) -> u64 {
+    if rgb.len() % 3 != 0 { return 0 }
+    let gain = std.f32.exp(grade_bound(stops, -6.0, 6.0, 0.0) * 0.69314718)
+    let slope = grade_bound(contrast, 0.0, 2.0, 1.0)
+    let chroma = grade_bound(saturation, 0.0, 2.0, 1.0)
+    let i: u64 = 0
+    while i < rgb.len() {
+        let r = rgb[i] * gain
+        let g = rgb[i+1] * gain
+        let b = rgb[i+2] * gain
+        let y = std.f32.max(0.0, 0.2126*r + 0.7152*g + 0.0722*b)
+        let pivot = (y-0.18)*slope + 0.18
+        let warm = y / (y+0.45)
+        let soft = 1.0 / (1.0 + 0.105*y)
+        rgb[i]   = (pivot + (r-y)*chroma) * soft * (0.95+0.10*warm)
+        rgb[i+1] = (pivot + (g-y)*chroma) * soft
+        rgb[i+2] = (pivot + (b-y)*chroma) * soft * (1.10-0.16*warm)
+        i += 3
+    }
+    i
+}
+
+// Number of extra primary samples per pixel. Depth discontinuities always
+// get the full budget. Use local relative contrast in bright regions.
+@export("danger_budget")
+pub fn budget(rgb: [f32], depth: [f32], width: u64, mut mask: [u8]) -> u64 {
+    let n = depth.len()
+    if width < 2 || width > n || n % width != 0 || n != mask.len() || rgb.len() != n*3 { return 0 }
+    let i: u64 = 0
+    while i < n {
+        let left = i % width
+        if i < width || i+width >= n || left == 0 || left+1 == width {
+            mask[i] = 2
+        } else {
+            let p = i*3
+            let m = 0.2126*rgb[p]+0.7152*rgb[p+1]+0.0722*rgb[p+2]
+            let edge: f32 = 0.0
+            let k: u64 = 0
+            while k < 4 {
+                let j = if k == 0 { i-1 } else if k == 1 { i+1 } else if k == 2 { i-width } else { i+width }
+                let q = j*3
+                let diff = std.f32.max(std.f32.abs(rgb[q]-rgb[p]), std.f32.max(std.f32.abs(rgb[q+1]-rgb[p+1]),std.f32.abs(rgb[q+2]-rgb[p+2])))
+                let delta = std.f32.abs(depth[j]-depth[i])
+                if delta > 0.015*depth[i]+0.02 { edge = 2.0; break }
+                edge = std.f32.max(edge, diff / (0.24 + m))
+                k += 1
+            }
+            mask[i] = if edge > 0.32 { 2 } else if edge > 0.08 { 1 } else { 0 }
+        }
+        i += 1
+    }
+    n
+}

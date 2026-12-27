@@ -71,6 +71,7 @@ def compile_plan(plan, reduced=False):
         lines.append(f'actor {name} skin={skin} at=({x},1,0) face=pixel')
     lines.append(f'0..{n} camera static {next(iter(actors))}.head eye=(0,2.54,{2.85 if duet else 2.42}) lock=eyes anchor=({.31 if duet else .5},.415)')
     times = sorted(set(range(n+1)).union(t for seq in events.values() for t,*_ in seq))
+    tables = clock8.tables(fps)
     lens = []
     for t in times:
         kick = 0 if reduced else sum(clock8.recoil((t-start)/fps,k) for start,k in kicks if 0<t-start<.22*fps)
@@ -94,8 +95,14 @@ def compile_plan(plan, reduced=False):
                 dt = (t-start)/fps
                 if dt>1.5:
                     break
-                primary = clock8.spring(dt,6 if kick else 3.6,.72)
-                follow = clock8.spring(dt-.03,4,.58)
+                delta = t-start
+                k = int(delta)
+                if tables and k == delta:
+                    primary = tables[1 if kick else 0][k]
+                    follow = tables[2][k]
+                else:
+                    primary = clock8.spring(dt,6 if kick else 3.6,.72)
+                    follow = clock8.spring(dt-.03,4,.58)
                 for c,value in enumerate(pose):
                     weight = follow if c==5 else primary
                     values[c] += (weight-1)*(value-seq[j-1][2][c])
