@@ -247,9 +247,9 @@ static void tree7(Scene&s){
  }
 #endif
 }
-bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
+bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow,int root=0){
  float t;int a=-1;bool found=cast_hit(o,d,h,shadow);
- if((found&&shadow)||s.parts.empty()||!slab(s.c-o,d,s.h,h.t,t,a))return found;
+ if((found&&shadow)||root>=int(s.nodes.size())||s.parts.empty()||!slab(s.c-o,d,s.h,h.t,t,a))return found;
  auto px=[](float x,int k){return min(k-1,max(0,int(x*k)));};
  int best=1<<30;
  auto inv=[](float x){return 1.f/(fabsf(x)<1e-12f?(x<0?-1e-12f:1e-12f):x);};
@@ -260,8 +260,8 @@ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
  // Keep the lower bound so a closer hit can prune pending subtrees.
  struct Entry{int index;float nearT;};
  Entry stack[64];int top=0;
- float first=enter(s.nodes[0]);
- if(first>=0)stack[top++]={0,first};
+ float first=enter(s.nodes[root]);
+ if(first>=0)stack[top++]={root,first};
  while(top){
   Entry item=stack[--top];
   if(item.nearT>h.t*(1+2e-6f))continue;
@@ -571,8 +571,8 @@ V ripple(V p,float k){
  return V{x*k,1,z*k}.unit();
 }
 struct Rnd{float a,b;};
-V radiance(const Scene&s,V o,V d,int depth,Rnd r,float*dist,bool dry=false){
- Hit3 h;bool a=actors(s,o,d,h,false),g=walk(o,d,h,false,dry);if(dist)*dist=h.t;
+V radiance(const Scene&s,V o,V d,int depth,Rnd r,float*dist,bool dry=false,int root=0){
+ Hit3 h;bool a=actors(s,o,d,h,false,root),g=walk(o,d,h,false,dry);if(dist)*dist=h.t;
  int steps=depth?max(4,int(env.steps)/3):int(env.steps);
  if(!a&&!g)return fogged(o,d,FAR,sky3(o,d,r.a),r.a,true,steps);
  V p=o+d*h.t;
@@ -650,7 +650,36 @@ extern "C" void render_hdr(const float*rows,int count,const uint8_t*skins,const 
 }
 // Blood receives read-only primary colour/depth and writes one byte per pixel.
 using SampleBudget = uint64_t (*)(const float*,size_t,const float*,size_t,uint64_t,uint8_t*,size_t);
-extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins,const uint8_t*glow,const float*cam,int w,int h,int spp,int first,float*out,float*depth,float thresh,SampleBudget budget){
+// Conservative primary-ray BVH entry points per 8x8 tile. A box intersecting
+// the near plane occupies every tile. Secondary rays always start at the root.
+using TilePass = uint64_t (*)(const float*,size_t,const uint32_t*,size_t,uint64_t,uint32_t*,size_t);
+struct PrimaryTiles {
+ int cols;
+ vector<uint32_t> roots;
+ PrimaryTiles(TilePass pass,const Scene& s,const Eye& e,int w,int h,float lens):cols((w+7)/8){
+  if(!pass||lens>0||s.nodes.empty()||e.lens<=0)return;
+  vector<float> boxes;
+  vector<uint32_t> jump;
+  boxes.reserve(s.nodes.size()*4);jump.reserve(s.nodes.size());
+  for(size_t i=0;i<s.nodes.size();++i){
+   const Node7& g=s.nodes[i];
+   jump.push_back(g.a==g.b?s.nodes[i+1].next:0);
+   float l=w,r=0,t=h,b=0;
+   for(int k=0;k<8;k++){
+    V p=g.c-e.o+V{k&1?g.h.x:-g.h.x,k&2?g.h.y:-g.h.y,k&4?g.h.z:-g.h.z};
+    float z=p.dot(e.f);
+    if(z<.001f){l=t=0;r=w;b=h;break;}
+    float x=.5f*w+p.dot(e.r)/(z*e.lens),y=.5f*h-p.dot(e.u)/(z*e.lens);
+    l=min(l,x);r=max(r,x);t=min(t,y);b=max(b,y);
+   }
+   boxes.insert(boxes.end(),{l-1,t-1,-r-1,-b-1});
+  }
+  roots.resize(size_t(cols)*((h+7)/8));
+  if(pass(boxes.data(),boxes.size(),jump.data(),jump.size(),cols,roots.data(),roots.size())!=roots.size())roots.clear();
+ }
+ int at(int x,int y)const{return roots.empty()?0:roots[(y/8)*cols+x/8];}
+};
+extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins,const uint8_t*glow,const float*cam,int w,int h,int spp,int first,float*out,float*depth,float thresh,SampleBudget budget,TilePass pass){
  if(spp<=1){render_hdr(rows,count,skins,glow,cam,w,h,1,first,out,depth);return;}
  Scene s;s.skins=skins;s.glow=glow;V mn{1e5,1e5,1e5},mx{-1e5,-1e5,-1e5};int last=-1;
  auto grow=[](V&a,V&b,V p,V q){a={min(a.x,p.x),min(a.y,p.y),min(a.z,p.z)};b={max(b.x,q.x),max(b.y,q.y),max(b.z,q.z)};};V ga,gb;
@@ -666,6 +695,7 @@ extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins
   s.parts.push_back(b);
  }
  shut();s.c=(mn+mx)*.5f;s.h=(mx-mn)*.5f;tree7(s);Eye e=aim(cam,h);float lens=cam[8],focus=cam[9];
+ PrimaryTiles primary(pass,s,e,w,h,lens);
  vector<float>base(size_t(w)*h*3),zb(size_t(w)*h);
  #pragma omp parallel for schedule(dynamic,4)
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
@@ -673,7 +703,7 @@ extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins
   float ox=fract(.5f+j*.7548776662f+cam[10]),oy=fract(.5f+j*.5698402910f+cam[11]);Rnd r{fract(n0+j*.61803399f),fract(n1+j*.75487767f)};
   V d=e.f+e.r*((x+ox-w*.5f)*e.lens)+e.u*((h*.5f-y-oy)*e.lens),o=e.o;
   if(lens>0){float a=6.2831853f*r.a,q=sqrtf(r.b)*lens;V off=e.r*(cosf(a)*q)+e.u*(sinf(a)*q);o=o+off;d=d*focus-off;}
-  d=d.unit();float t;V c=radiance(s,o,d,0,r,&t);float m=max(c.x,max(c.y,c.z));if(m>40)c=c*(40/m);if(!(m>=0))c={};
+  d=d.unit();float t;V c=radiance(s,o,d,0,r,&t,false,primary.at(x,y));float m=max(c.x,max(c.y,c.z));if(m>40)c=c*(40/m);if(!(m>=0))c={};
   size_t idx=size_t(y)*w+x;base[idx*3]=c.x;base[idx*3+1]=c.y;base[idx*3+2]=c.z;zb[idx]=t*d.dot(e.f);if(depth)depth[idx]=zb[idx];
  }
  vector<uint8_t> mask;
@@ -698,7 +728,7 @@ extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins
     int j=first+k;float ox=fract(.5f+j*.7548776662f+cam[10]),oy=fract(.5f+j*.5698402910f+cam[11]);Rnd r{fract(n0+j*.61803399f),fract(n1+j*.75487767f)};
     V d=e.f+e.r*((x+ox-w*.5f)*e.lens)+e.u*((h*.5f-y-oy)*e.lens),o=e.o;
     if(lens>0){float a=6.2831853f*r.a,q=sqrtf(r.b)*lens;V off=e.r*(cosf(a)*q)+e.u*(sinf(a)*q);o=o+off;d=d*focus-off;}
-    d=d.unit();float t;V c=radiance(s,o,d,0,r,&t);float m=max(c.x,max(c.y,c.z));if(m>40)c=c*(40/m);if(!(m>=0))c={};
+    d=d.unit();float t;V c=radiance(s,o,d,0,r,&t,false,primary.at(x,y));float m=max(c.x,max(c.y,c.z));if(m>40)c=c*(40/m);if(!(m>=0))c={};
     sum=sum+c;cnt++;
    }
   }
@@ -709,7 +739,7 @@ extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins
 // ------------------------------------------------------------------ particles. Rows are world space sprites or line segments.
 const int PROW=18,CELL=32;
 extern "C" void render_hdr_adaptive(const float*rows,int count,const uint8_t*skins,const uint8_t*glow,const float*cam,int w,int h,int spp,int first,float*out,float*depth,float thresh){
- render_hdr_budget(rows,count,skins,glow,cam,w,h,spp,first,out,depth,thresh,nullptr);
+ render_hdr_budget(rows,count,skins,glow,cam,w,h,spp,first,out,depth,thresh,nullptr,nullptr);
 }
 extern "C" void splat(const float*P,int n,const uint8_t*atlas,const float*stats,const float*cam,int w,int h,float*out,const float*depth,float focus,float aperture){
  Eye e=aim(cam,h);float focal=1/e.lens;
@@ -767,11 +797,33 @@ extern "C" void bokeh_v6(float*img,const float*depth,int w,int h,float focus,flo
  for(int j=0;j<th;j++)for(int i=0;i<tw;i++){float m=0;for(int q=max(0,i-tr);q<=min(tw-1,i+tr);q++)m=max(m,tm[j*tw+q]);tn[j*tw+i]=m;}
  #pragma omp parallel for
  for(int j=0;j<th;j++)for(int i=0;i<tw;i++){float m=0;for(int q=max(0,j-tr);q<=min(th-1,j+tr);q++)m=max(m,tn[q*tw+i]);reachMap[j*tw+i]=m+.5f;}
+ // Keep the exact spiral footprint for the current lens across frames.
+ // Cache only addresses, never depth, visibility, color or the focus decision.
+ struct LensCache { int w=0,h=0;float radius=0,aspect=0;vector<int> address; };
+ static thread_local LensCache cache;
+ const float stride=max(.6f,R/14);
+ int taps=0;
+ for(float rad=stride;rad<R && taps<256;rad+=stride*stride/rad)++taps;
+ const size_t entries=size_t(taps)*w*h;
+ bool use=taps>0&&taps<256&&entries<=12*1024*1024;
+ if(use&&(cache.w!=w||cache.h!=h||cache.radius!=R||cache.aspect!=ax)){
+  cache.address.assign(entries,-1);
+  cache.w=w;cache.h=h;cache.radius=R;cache.aspect=ax;
+ }
+ int* indices=use?cache.address.data():nullptr;
  #pragma omp parallel for schedule(dynamic,8)
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
   float z=depth[y*w+x],c0=coc(z),stop=min(R,reachMap[(y/TS)*tw+x/TS]);const float*p=&src[3*(size_t(y)*w+x)];V col{p[0],p[1],p[2]};float tot=1,step=max(.6f,R/14),rad=step;
-  for(float a=ign(x,y)*6.2831853f;rad<stop;a+=2.39996323f){
-   int i=clamp(int(x+cosf(a)*rad/ax+.5f),0,w-1),j=clamp(int(y+sinf(a)*rad*ax+.5f),0,h-1);const float*q=&src[3*(size_t(j)*w+i)];float zz=depth[j*w+i],c=coc(zz);if(zz>z)c=min(c,c0*2);
+  int k=0;
+  for(float a=ign(x,y)*6.2831853f;rad<stop;a+=2.39996323f,++k){
+   int* slot=indices&&k<taps?indices+(size_t(y)*w+x)*taps+k:nullptr;
+   int ix=slot?*slot:-1;
+   if(ix<0){
+    int i=clamp(int(x+cosf(a)*rad/ax+.5f),0,w-1),j=clamp(int(y+sinf(a)*rad*ax+.5f),0,h-1);
+    ix=j*w+i;
+    if(slot)*slot=ix;
+   }
+   const float*q=&src[3*size_t(ix)];float zz=depth[ix],c=coc(zz);if(zz>z)c=min(c,c0*2);
    float m=ramp(rad-.5f,rad+.5f,c);V v{q[0],q[1],q[2]};col=col+mix(col*(1/tot),v,m);tot+=1;rad+=step*step/rad*1.0f;
   }
   float*o=img+3*(size_t(y)*w+x);o[0]=col.x/tot;o[1]=col.y/tot;o[2]=col.z/tot;

@@ -122,6 +122,8 @@ def _sim_chain(a, T, bone_origin, opts, f, key, n_seg, seg_len, width, base_col,
     collide = bool(opts.get("collide", True))
     style = opts.get("style", "cloak")
 
+    import clock8
+    history = []
     angles = np.array([0.18, strand_off * 0.12])
     vel = np.zeros(2)
     yaw_track = a.get("bodyYaw", [[0, 0]])
@@ -131,6 +133,9 @@ def _sim_chain(a, T, bone_origin, opts, f, key, n_seg, seg_len, width, base_col,
         acc = T.T @ (pos(1) - 2 * pos(0) + pos(-1)) * 900.0
         # Rotational centrifugal flare from bodyYaw angular velocity
         ang_vel = (anim.track(yaw_track, tick + 0.5)[0] - anim.track(yaw_track, tick - 0.5)[0])
+        if clock8.turbo:
+            history.extend((acc[0],acc[2],ang_vel))
+            continue
         centrifugal = min(0.65, abs(ang_vel) * 0.018)
         t_sec = tick / max(1.0, fps)
         gust_wave = 0.53 + 0.21 * math.sin(t_sec * 6.0 + strand_off) + gust * 0.22 * math.sin(t_sec * 13.5 + strand_off * 2.1)
@@ -143,6 +148,8 @@ def _sim_chain(a, T, bone_origin, opts, f, key, n_seg, seg_len, width, base_col,
         min_x = 0.05 if collide else -0.2
         angles = np.clip(angles + vel / 30.0, [min_x, -0.88], [1.46, 0.88])
 
+    if clock8.turbo:
+        angles = clock8.chain(history,f/max(1.,fps),strand_off,wind,gust,stiff,drag,collide)
     o = bone_origin.copy()
     for i in range(n_seg):
         u = (i + 1) / n_seg

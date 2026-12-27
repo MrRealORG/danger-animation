@@ -71,7 +71,7 @@ def compile_plan(plan, reduced=False):
         lines.append(f'actor {name} skin={skin} at=({x},1,0) face=pixel')
     lines.append(f'0..{n} camera static {next(iter(actors))}.head eye=(0,2.54,{2.85 if duet else 2.42}) lock=eyes anchor=({.31 if duet else .5},.415)')
     times = sorted(set(range(n+1)).union(t for seq in events.values() for t,*_ in seq))
-    tables = clock8.tables(fps)
+    tables = None if clock8.turbo else clock8.tables(fps)
     lens = []
     for t in times:
         kick = 0 if reduced else sum(clock8.recoil((t-start)/fps,k) for start,k in kicks if 0<t-start<.22*fps)
@@ -83,6 +83,19 @@ def compile_plan(plan, reduced=False):
         for i,(t,face,*_) in enumerate(seq):
             end = seq[i+1][0] if i+1<len(seq) else n
             lines.append(f'{t}..{end} {name}.face {face}')
+        if clock8.turbo:
+            poses = clock8.pose(times,seq,fps,reduced)
+            # Preserve legacy integer key formatting outside spring intervals.
+            from bisect import bisect_left, bisect_right
+            for j,(start,_,pose,_) in enumerate(seq):
+                first=bisect_left(times,start) if j==0 else bisect_right(times,start+fps*1.5)
+                stop=bisect_left(times,seq[j+1][0]) if j+1<len(seq) else len(times)
+                if first<stop:
+                    for i in range(6 if reduced else 3):
+                        poses[i][first:stop]=[pose[i]]*(stop-first)
+            for i,vals in enumerate(poses):
+                lines.append(track(name+'.'+CHANNELS[i],zip(times,vals),n))
+            continue
         curves = [[] for _ in CHANNELS]
         idx = 0
         for t in times:

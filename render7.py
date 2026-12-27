@@ -1,5 +1,5 @@
 """Danger 7 • headless renderer: checkpointed chunks, async encode, independent size/fps/quality, manual audio."""
-import hashlib, json, math, os, platform, queue, resource, shutil, subprocess, sys, threading, time
+import hashlib, json, re, math, os, platform, queue, resource, shutil, subprocess, sys, threading, time
 from pathlib import Path
 import numpy as np
 ROOT = Path(__file__).resolve().parent
@@ -28,12 +28,19 @@ def size_of(text):
     return w, h
 
 
-def setup(scene, size=None, fps=None, quality=None, samples=None, spatial=None, shutter=None, fit="reframe", scale=1., look=None, adaptive=None, cpu=True, threads=None):
+def setup(scene, size=None, fps=None, quality=None, samples=None, spatial=None, shutter=None, fit="reframe", scale=1., look=None, adaptive=None, cpu=True, threads=None, denoise=0., contact=0., frame_cache=0):
     """Load a project and apply output settings. Returns a job; nothing about the timeline changes."""
     os.environ["DANGER_GPU"] = "0" if cpu else "1"
     if threads: os.environ["OMP_NUM_THREADS"] = str(threads)
     import danger
     p, pixels, n = danger.readscene(Path(scene)); r = p["render"]; src = (r["width"], r["height"])
+    if not 0 <= denoise <= 1 or not 0 <= contact <= 1 or frame_cache < 0:
+        raise ValueError("Denoise/contact must be 0..1 and frame cache nonnegative")
+    if denoise or contact:
+        import hdr, clock8
+        if not clock8.turbo or not hdr.wants(p):
+            raise ValueError("Contact lighting and denoise require Blood Turbo and an HDR scene")
+        r.update(denoise=denoise, contact=contact)
     if quality: r.update(QUALITY[quality])
     for k, v in dict(samples=samples, spatial=spatial, shutter=shutter, adaptive=adaptive).items():
         if v is not None: r[k] = v
@@ -47,7 +54,7 @@ def setup(scene, size=None, fps=None, quality=None, samples=None, spatial=None, 
     core = tuple(max(2, 2 * round(v * scale / 2)) for v in inner); r.update(width=core[0], height=core[1]); r["fps"] = fps or p["fps"]
     if r["fps"] not in (24, 25, 30, 50, 60, 120): raise ValueError("fps must be 24, 25, 30, 50, 60 or 120")
     total = p["_v7"].duration(n) if "_v7" in p else n; frames = round(total * r["fps"] / p["fps"])
-    return dict(p=p, pixels=pixels, source=n, frames=frames, out=out, inner=inner, core=core, scale=scale, scene=str(scene), engine=None, fps=r["fps"])
+    return dict(frame_cache=frame_cache, p=p, pixels=pixels, source=n, frames=frames, out=out, inner=inner, core=core, scale=scale, scene=str(scene), engine=None, fps=r["fps"])
 
 
 def open_engine(job):
@@ -63,16 +70,80 @@ def cpu_name():
 def frame(job, i):
     import danger
     from PIL import Image
+    cache = None
+    if job.get('frame_cache'):
+        open_engine(job)
+        cache = frame_path(job, i)
+        if cache.is_file():
+            try:
+                with Image.open(cache) as saved:
+                    if saved.mode=='RGB' and saved.size==tuple(job['out']):
+                        im=saved.copy()
+                        cache.touch()
+                        job['frame_hits']=job.get('frame_hits',0)+1
+                        return im
+            except (OSError, ValueError):
+                pass
     im = danger.evaluate(job["p"], job["pixels"], open_engine(job)["engine"], i)
     if im.size != tuple(job["inner"]): im = im.resize(job["inner"], Image.Resampling.LANCZOS)
     if im.size != tuple(job["out"]): bg = Image.new("RGB", job["out"]); bg.paste(im, ((job["out"][0] - im.width) // 2, (job["out"][1] - im.height) // 2)); im = bg
+    if cache is not None:
+        store_frame(cache, im, job['frame_cache']*1024**2)
     return im
+
+
+def frame_path(job, i):
+    # Cache scope is the source project. Recompute the namespace for each new
+    # job. A loaded job is immutable, just like the underlying native world.
+    if '_frame_dir' not in job:
+        scene=Path(job['scene']).resolve()
+        import clock8
+        key=hashlib.sha256(scene.read_bytes())
+        key.update(fingerprint(job).encode())
+        key.update(str(job['device']).encode())
+        # Include decoded block textures and emissive overlays that have
+        # private keys and are omitted from the original chunk fingerprint.
+        for name, entry in sorted((job['p'].get('_tiles') or {}).items()):
+            key.update(str(name).encode())
+            for data in entry if isinstance(entry,(list,tuple)) else (entry,):
+                if isinstance(data,np.ndarray):
+                    key.update(str((data.shape,data.dtype)).encode())
+                    key.update(data.tobytes())
+        glow=job['p'].get('_glow')
+        if glow is not None: key.update(glow.tobytes())
+        job['_frame_dir']=scene.parent/'output'/'.frames91'/key.hexdigest()
+    return job['_frame_dir']/f'{i}.png'
+
+
+def store_frame(path, image, limit):
+    import tempfile
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
+        tmp=Path(f.name)
+    try:
+        image.save(tmp,format='PNG',compress_level=1)
+        if tmp.stat().st_size>limit:return
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    files=[]
+    for p in path.parent.parent.glob('*/*.png'):
+        if not re.fullmatch(r'[0-9a-f]{64}',p.parent.name) or not p.stem.isdecimal() or p.parent.is_symlink():
+            continue
+        try: info=p.stat()
+        except FileNotFoundError: continue
+        files.append((info.st_mtime_ns,p,info.st_size))
+    total=sum(x[2] for x in files)
+    for _,p,size in sorted(files):
+        if total<=limit:break
+        p.unlink(missing_ok=True)
+        total-=size
 
 
 def fingerprint(job):
     """Everything that can change a pixel. Any edit starts a new cache, so stale chunks are impossible."""
     import clock8
-    h = hashlib.sha256(json.dumps([clock8.cinema, job["out"], job["core"], job["fps"], job["p"]["render"], job["p"].get("_fovscale", 1)], sort_keys=True, default=str).encode()); clean = {k: v for k, v in job["p"].items() if not k.startswith("_") and k != "actors"}
+    h = hashlib.sha256(json.dumps([clock8.cinema, clock8.turbo, job["out"], job["core"], job["fps"], job["p"]["render"], job["p"].get("_fovscale", 1)], sort_keys=True, default=str).encode()); clean = {k: v for k, v in job["p"].items() if not k.startswith("_") and k != "actors"}
     strip = lambda o: {k: strip(v) for k, v in o.items() if not str(k).startswith("_")} if isinstance(o, dict) else [strip(v) for v in o] if isinstance(o, (list, tuple)) else o if isinstance(o, (int, float, str, bool, type(None))) else str(type(o))
     h.update(json.dumps(strip([clean, job["p"]["actors"]]), sort_keys=True, default=str).encode()); h.update(job["pixels"].tobytes())
     for pat in CODE:
@@ -139,7 +210,7 @@ def render(job, out, start=0, stop=None, size=None, codec="auto", crf=16, audio=
         cmd += ["-c:a", "copy"] if gain == 1 else ["-af", f"volume={gain}", "-c:a", "aac", "-b:a", "256k"]; cmd += ["-t", f"{todo / job['fps']:.6f}"]
     else: cmd += ["-c", "copy"]
     subprocess.run([*cmd, "-movflags", "+faststart", str(tmp)], check=True); tmp.replace(out)
-    stats = dict(output=str(out), frames=todo, seconds=round(time.time() - t0, 1), encode_wait_seconds=round(wait, 2), device=job["device"], encoder=name, median_ms=round(float(np.median(times)) * 1000) if times else None, p95_ms=round(float(np.percentile(times, 95)) * 1000) if times else None, peak_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), bytes=out.stat().st_size, verified=verify(out, todo, job)); log(json.dumps(stats))
+    stats = dict(output=str(out), frame_hits=job.get("frame_hits",0), frames=todo, seconds=round(time.time() - t0, 1), encode_wait_seconds=round(wait, 2), device=job["device"], encoder=name, median_ms=round(float(np.median(times)) * 1000) if times else None, p95_ms=round(float(np.percentile(times, 95)) * 1000) if times else None, peak_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), bytes=out.stat().st_size, verified=verify(out, todo, job)); log(json.dumps(stats))
     if not keep: shutil.rmtree(cache)
     return stats
 

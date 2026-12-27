@@ -1,4 +1,4 @@
-"""Danger Animation 9. Native resolution, adaptive CPU sampling, optional HDR studio grade."""
+"""Danger Animation 9.1 Blood Turbo. Native resolution, adaptive CPU sampling, optional HDR studio grade."""
 import json, sys
 import danger8
 

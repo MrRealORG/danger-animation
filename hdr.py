@@ -85,7 +85,7 @@ def library(cpu_only=False):
 def bind(e,gpu):
     P,I,F=C.c_void_p,C.c_int,C.c_float
     for name,args in dict(set_env=[P,I],material=[I,P],emission=[I,I,I,I,P],load_grid=[P],read_grid=[P],edit=[P,I],bake=[I,I],generate=[C.c_uint],reset_grid=[I],put_tile=[I,I,I,I,P],surface=[I,I,I,P,P],lights=[I,P],
-        render_hdr=[P,I,P,P,P,I,I,I,I,P,P],render_hdr_adaptive=[P,I,P,P,P,I,I,I,I,P,P,F],render_hdr_budget=[P,I,P,P,P,I,I,I,I,P,P,F,P],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],bokeh_v6=[P,P,I,I,F,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
+        render_hdr=[P,I,P,P,P,I,I,I,I,P,P],render_hdr_adaptive=[P,I,P,P,P,I,I,I,I,P,P,F],render_hdr_budget=[P,I,P,P,P,I,I,I,I,P,P,F,P,P],splat=[P,I,P,P,P,I,I,P,P,F,F],bokeh=[P,P,I,I,F,F,F],bokeh_v6=[P,P,I,I,F,F,F,F],finish=[P,P,I,I,P,P],probe=[F,F,F,P]).items():
         fn=getattr(e,name);fn.argtypes=args;fn.restype=None
     e.query.argtypes=[I]*3;e.query.restype=I
     e.raycast_solid.argtypes=[F]*7;e.raycast_solid.restype=F
@@ -185,7 +185,8 @@ def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z,batch=0,adaptive=False):
         import sys;print('[gpu] device error, continuing on the CPU',file=sys.stderr);e.gpu=False
     if adaptive == 'blood' and spp>1 and clock8.cinema:
         e.render_hdr_budget(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,
-                            hdr.ctypes.data,z.ctypes.data,0.065,C.cast(clock8.lib.danger_budget,C.c_void_p))
+                            hdr.ctypes.data,z.ctypes.data,0.065,C.cast(clock8.lib.danger_budget,C.c_void_p),
+                            C.cast(clock8.lib.danger_tiles,C.c_void_p) if clock8.turbo else None)
     elif adaptive and spp>1:
         e.render_hdr_adaptive(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data,0.065)
     else:
@@ -222,6 +223,8 @@ def evaluate(p,pixels,h,frame,extra=None):
         if not n:keep=(f,cam,view,focus,rig,roll)
     hdr/=N;f,cam,view,focus,rig,roll=keep;blur=value(shot.get('blur',0),f)
     if v7 is not None:blur=v7.value('camera.aperture',f,blur)
+    if r.get('denoise') or r.get('contact'):
+        hdr=clock8.finish(hdr,depth,r.get('denoise',0),r.get('contact',0))
     if p.get('ghost'):
         import ghostfilm
         ghostfilm.edge_light(hdr,depth,f,focus)

@@ -102,3 +102,45 @@ def studio(image):
     warm = y/(y+.45)
     for i,bal in enumerate((.95+.1*warm,1,1.1-.16*warm)):
         image[...,i] = ((y-.18)*.975+.18+(image[...,i]-y)*.94)/(1+.105*y)*bal
+
+turbo = cinema and all(hasattr(lib, 'danger_'+n) for n in ('tiles','pose','chain','finish'))
+if turbo:
+    _slice = [C.c_void_p,C.c_size_t]
+    lib.danger_pose.argtypes = _slice*2 + [D,C.c_uint32] + _slice
+    lib.danger_chain.argtypes = _slice + [D]*7 + _slice
+    lib.danger_tiles.argtypes = _slice*2 + [U] + _slice
+    lib.danger_finish.argtypes = _slice*2 + [U,F,F] + _slice
+    lib.danger_pose.restype = lib.danger_chain.restype = U
+    lib.danger_tiles.restype = lib.danger_finish.restype = U
+
+def pose(times, seq, fps, reduced):
+    import numpy as np
+    ts = np.array(times,np.float64)
+    cues = np.array([[t,*values,kick] for t,_,values,kick in seq],np.float64)
+    result = np.empty((len(times),6),np.float64)
+    if lib.danger_pose(ts.ctypes.data,ts.size,cues.ctypes.data,cues.size,fps,reduced,
+                       result.ctypes.data,result.size) != len(times):
+        raise RuntimeError('Blood pose buffer rejected')
+    return result.T.tolist()
+
+def chain(history, t, offset, wind, gust, stiffness, drag, collide):
+    data = (D*51)(*history)
+    result = (D*2)()
+    if lib.danger_chain(data,len(data),t,offset,wind,gust,stiffness,drag,
+                         .05 if collide else -.2,result,2) != 2:
+        raise RuntimeError('Blood chain buffer rejected')
+    return result
+
+def finish(rgb, depth, denoise, light):
+    import numpy as np
+    if not turbo:
+        raise RuntimeError('Blood Turbo library required for denoise/contact lighting')
+    if not (rgb.ndim==3 and rgb.shape[2]==3 and rgb.shape[:2]==depth.shape
+            and all(x.dtype==np.float32 and x.flags.c_contiguous and x.flags.aligned for x in (rgb,depth))
+            and 0<=denoise<=1 and 0<=light<=1):
+        raise ValueError('Expected packed float32 RGB, matching depth and weights in [0,1]')
+    out=np.empty_like(rgb)
+    if lib.danger_finish(rgb.ctypes.data,rgb.size,depth.ctypes.data,depth.size,
+                         depth.shape[1],denoise,light,out.ctypes.data,out.size)!=depth.size:
+        raise RuntimeError('Blood HDR filter failed')
+    return out

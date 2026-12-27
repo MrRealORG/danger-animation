@@ -14,7 +14,7 @@ def worker():
             assert job['core']==(480,270)
             render7.open_engine(job)
             render7.frame(job,22)
-            result=[job['device'],clock8.native_motion,getattr(clock8,'cinema',False)]
+            result=[job['device'],clock8.native_motion,getattr(clock8,'cinema',False),getattr(clock8,'turbo',False)]
         elif op == 'motion':
             plan=json.loads(motion82.EXAMPLE.read_text())
             plan['fps']=120
@@ -68,7 +68,7 @@ def main():
             rows=[[],[]]; errors=[]; devices=[]
             if settings:
                 devices=[request(p,'load',s) for p,s in zip(runs,settings)]
-                if not devices[1][-1]:raise RuntimeError('Blood v9 library required for comparison')
+                if not devices[1][2]:raise RuntimeError('Blood v9 library required for comparison')
             for rep in range(1 if a.clip else a.repeat):
                 for j,f in enumerate(range(12,72) if a.clip else [24,32,46,65]):
                     names=[out/f'{case}-{i}-{f}.png' for i in range(2)]

@@ -6,7 +6,8 @@ namespace dangerclock
 /// past `dur_s`.
 @budget(max_heap_allocs: 0)
 @export("danger_impulse")
-pub fn impulse(t_ns: u64, at_ns: u64, amp: f32, decay: f32, omega: f32, dur_s: f32) -> f32 {
+pub fn impulse(t_ns: u64, at_ns: u64, amp: f32, decay: f32, omega: f32, dur_s: f32) -> f32 { wave_kick(t_ns,at_ns,amp,decay,omega,dur_s) }
+priv fn wave_kick(t_ns: u64, at_ns: u64, amp: f32, decay: f32, omega: f32, dur_s: f32) -> f32 {
     if t_ns <= at_ns || !(dur_s > 0.0) { return 0.0 }
     let s = secs(t_ns - at_ns)
     if s >= dur_s { return 0.0 }
@@ -18,7 +19,7 @@ pub fn impulse(t_ns: u64, at_ns: u64, amp: f32, decay: f32, omega: f32, dur_s: f
 @budget(max_heap_allocs: 0)
 @export("danger_recoil")
 pub fn recoil_dy(t_ns: u64, at_ns: u64, amp_pt: f32) -> f32 {
-    impulse(t_ns, at_ns, amp_pt, 20.0, 38.0, 0.22)
+    wave_kick(t_ns, at_ns, amp_pt, 20.0, 38.0, 0.22)
 }
 
 // Step response with zero initial velocity, sampled in seconds.
