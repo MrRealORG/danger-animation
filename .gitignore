@@ -35,3 +35,6 @@ dist/
 /films/Aftershock/Aftershock-FX.flac
 /films/Aftershock/Mira.png
 /films/Aftershock/gamergg19.png
+
+# V8 optional native Blood clock
+clock8/.blood/

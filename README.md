@@ -1,3 +1,15 @@
+# Danger Animation 8.2 · Blood motion
+
+[Choreography CLI, new easing curves and matched 1080p results](V82.md)
+
+# Danger Animation 8.1 · renderer preview
+
+[1080p benchmarks and CUDA instructions](PERFORMANCE81.md)
+
+# Danger Animation 8 · CPU preview
+
+[Start here for v8, the AI shot format and benchmark](V8.md).
+
 # Danger Animation 7.0
 
 Start with [START_HERE.md](START_HERE.md). Direct with [AI-DIRECTOR.md](AI-DIRECTOR.md). Behavior is in [V7.md](V7.md), upgrades in [MIGRATION.md](MIGRATION.md), verified results in [STATUS.md](STATUS.md) and [BENCHMARKS.md](BENCHMARKS.md).

@@ -215,7 +215,9 @@ DFN bool shapes(int b,int x,int y,int z,V o,V d,Hit3&h,bool shadow){
  }
  return hit;
 }
+__device__ bool hasVoxels;
 __device__ bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
+ if(!hasVoxels)return false;
  const float lo[3]={-S,-16,-S},hi[3]={S,H-16,S};float t0=0,t1=h.t;int side=1;
  for(int k=0;k<3;k++){
   float f=d.at(k),q=o.at(k);
@@ -263,24 +265,28 @@ __device__ bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
 
 // ------------------------------------------------------------------ actors
 struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;};
-struct Group{V c,h;int a,b;};
+struct Group{V c,h;int a,b,next;};
 #define CAST_INLINE __device__ inline
 #include "cast_trace.inl"
 #undef CAST_INLINE
 struct CastView{const CastTri* tri;const CastNode* tree;int count;const CastImage* art;};
-struct Scene{const Part*parts;int np;const Group*groups;int ng;const uint8_t*skins,*glow;V c,h;const V*feet;int nf;CastView cast;};
+struct Scene{const Part*parts;int np;const Group*groups;int ng;const int*order;const uint8_t*skins,*glow;V c,h;const V*feet;int nf;CastView cast;};
 __device__ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
  float t;int a=-1;const auto &m=s.cast;
  bool found=m.count && intersect_cast(m.tri,m.tree,m.count,m.art,o,d,h,shadow);
  if((found&&shadow)||!s.np||!slab(s.c-o,d,s.h,h.t,t,a))return found;
  auto px=[](float x,int k){return min(k-1,max(0,int(x*k)));};
- for(int gi=0;gi<s.ng;gi++){
+ // Stackless traversal through the CPU-built tree. A miss skips a subtree.
+ int best=found?-1:0x7fffffff;
+ for(int gi=0;gi<s.ng;){
   const Group&g=s.groups[gi];
-  if(!slab(g.c-o,d,g.h,h.t,t,a))continue;
-  for(int i=g.a;i<g.b;i++){
+  if(!slab(g.c-o,d,g.h,h.t*(1+2.e-6f),t,a)){gi=g.next;continue;}
+  ++gi;
+  for(int qidx=g.a;qidx<g.b;qidx++){
+   int i=s.order[qidx];
    const Part&b=s.parts[i];V c=b.pos-o;
    V p={c.dot(b.ax[0]),c.dot(b.ax[1]),c.dot(b.ax[2])},r={d.dot(b.ax[0]),d.dot(b.ax[1]),d.dot(b.ax[2])};
-   a=-1;if(!slab(p,r,b.h,h.t,t,a)||a<0||t<1e-4f)continue;
+   a=-1;if(!slab(p,r,b.h,h.t*(1+1.e-6f),t,a)||a<0||t<1e-4f||t>h.t||(t==h.t&&i>=best))continue;
    V m=r*t-p;float x=.5f+m.x/(2*b.h.x),y=.5f-m.y/(2*b.h.y),z=.5f+m.z/(2*b.h.z);
    bool front=r.at(a)<0;V col,em{};
    if(b.tex<0){
@@ -303,7 +309,7 @@ __device__ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
     if(b.layer&&c[3]<100)continue;if(shadow)return true;col=linear(c)*b.tint;em=col*b.emit;
     if(s.glow){const uint8_t*g=s.glow+4*(b.skin*4096+v*64+u);em=em+linear(g)*(g[3]*6.f/255);}
    }
-   h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
+   best=i;h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
   }
  }
  return found;
@@ -680,14 +686,23 @@ __global__ void k_splat(const Q*q,const int*start,const int*list,int tilesX,cons
 namespace gpu{
 static bool ready=false,failed=false;static char name[256]="";
 static int seenGrid=0,seenTiles=0,seenLight=0;
-template<class T>struct Buf{T*p=nullptr;size_t n=0;void need(size_t k){if(k>n){if(p)cudaFree(p);cudaMalloc(&p,k*sizeof(T));n=k;}}};
+template<class T>struct Buf{
+ T*p=nullptr;size_t n=0;
+ void need(size_t k){
+  if(k<=n)return;
+  if(p)cudaFree(p);
+  p=nullptr;n=0;
+  if(cudaMalloc(&p,k*sizeof(T))==cudaSuccess)n=k;
+  else failed=true;
+ }
+};
 static Buf<uint16_t>field;static Buf<uint8_t>brick,arena,kinds,lightproof,openv,sunv,frame;static Buf<float>vol,halfvol,lamps,out,depth;
 static Buf<dg::TileSet>tiles;static Buf<dg::Mat>mats;static Buf<dg::Surface>maps;static Buf<dg::Part>parts;static Buf<dg::Group>groups;static Buf<dg::V>feet;
 static std::unordered_map<const uint8_t*,const uint8_t*>where;
 #define CK(x) do{cudaError_t _e=(x);if(_e!=cudaSuccess){fprintf(stderr,"gpu: %s at %s:%d\n",cudaGetErrorString(_e),__FILE__,__LINE__);failed=true;return false;}}while(0)
 template<class T>static bool sym(const T&sym_,const void*src,size_t n){CK(cudaMemcpyToSymbol(sym_,src,n));return true;}
 static bool init(){
- if(ready)return true;if(failed)return false;int n=0;
+ if(failed)return false;if(ready)return true;int n=0;
  if(cudaGetDeviceCount(&n)!=cudaSuccess||n<1){failed=true;return false;}
  cudaDeviceProp p;CK(cudaGetDeviceProperties(&p,0));snprintf(name,sizeof name,"%s",p.name);
  CK(cudaDeviceSetLimit(cudaLimitStackSize,16384));
@@ -697,6 +712,7 @@ static bool init(){
 static bool syncGrid(){
  if(seenGrid==genGrid)return true;size_t N=size_t(D)*D*H;field.need(N);brick.need(sizeof hd::brick);
  CK(cudaMemcpy(field.p,::field,N*2,cudaMemcpyHostToDevice));CK(cudaMemcpy(brick.p,hd::brick,sizeof hd::brick,cudaMemcpyHostToDevice));
+ if(!sym(dg::hasVoxels,&hd::hasVoxels,sizeof(bool)))return false;
  void*a=field.p,*b=brick.p;if(!sym(dg::field,&a,sizeof a)||!sym(dg::brick,&b,sizeof b))return false;seenGrid=genGrid;return true;
 }
 // Every texture the tracer can read is copied once into one device arena.
@@ -733,6 +749,20 @@ static bool syncLight(){
  seenLight=genLight;return true;
 }
 // Per frame: skins, glow and surfaces (faces and props change every frame), lamps, environment.
+// Track uploaded bytes, not source pointers. Facial textures can change
+// in-place, and host allocations may reuse addresses between scenes.
+struct UploadCache {
+ std::vector<uint8_t> mirror;
+ bool update(uint8_t* dest,const void* source,size_t bytes,size_t offset=0){
+  if(!bytes)return true;
+  const auto* src=static_cast<const uint8_t*>(source);
+  if(offset+bytes<=mirror.size() && !memcmp(mirror.data()+offset,src,bytes))return true;
+  CK(cudaMemcpy(dest+offset,src,bytes,cudaMemcpyHostToDevice));
+  if(mirror.size()<offset+bytes)mirror.resize(offset+bytes);
+  memcpy(mirror.data()+offset,src,bytes);
+  return true;
+ }
+};
 // CPU poses and sorts each shutter sample. Keep capacity across frames and
 // remap every texture pointer into the CUDA arena before launching any rays.
 static bool syncCast(dg::CastView& view){
@@ -749,13 +779,15 @@ static bool syncCast(dg::CastView& view){
  CK(cudaMemcpy(nodes.p,hd::tree.data(),hd::tree.size()*sizeof(hd::CastNode),cudaMemcpyHostToDevice));
  size_t bytes=0;
  for(auto& im:hd::art)bytes+=size_t(im.w)*im.h*4;
+ static UploadCache atlasCache;
+ if(bytes>pixels.n)atlasCache.mirror.clear();
  pixels.need(bytes);
  if(!pixels.p)return false;
  std::vector<dg::CastImage> refs;
  size_t offset=0;
  for(auto& im:hd::art){
   size_t n=size_t(im.w)*im.h*4;
-  CK(cudaMemcpy(pixels.p+offset,im.data,n,cudaMemcpyHostToDevice));
+  if(!atlasCache.update(pixels.p,im.data,n,offset))return false;
   refs.push_back({pixels.p+offset,im.w,im.h,im.ink});offset+=n;
  }
  CK(cudaMemcpy(images.p,refs.data(),refs.size()*sizeof(dg::CastImage),cudaMemcpyHostToDevice));
@@ -767,10 +799,18 @@ static bool syncFrame(const uint8_t*skins,size_t skinBytes,const uint8_t*glow,si
  auto add=[&](const void*p,size_t n){offs.push_back(total);parts_.push_back({p,n});total+=(n+255)&~size_t(255);return offs.back();};
  size_t so=skins?add(skins,skinBytes):0,go=glow?add(glow,glowBytes):0;std::vector<size_t>po(4096,0),uo(4096,0);
  for(int i=0;i<4096;i++){const ::Surface&m=::maps[i];if(m.p&&m.w>0&&m.h>0){po[i]=add(m.p,size_t(m.w)*m.h*4);if(m.uv)uo[i]=add(m.uv,24*4);}}
- frame.need(max<size_t>(total,256));std::vector<uint8_t>stage(total);for(size_t i=0;i<parts_.size();i++)memcpy(stage.data()+offs[i],parts_[i].first,parts_[i].second);
- CK(cudaMemcpy(frame.p,stage.data(),total,cudaMemcpyHostToDevice));
+ static UploadCache frameCache, mapCache;
+ static std::vector<uint8_t> stage;
+ if(total>frame.n)frameCache.mirror.clear();
+ frame.need(max<size_t>(total,256));
+ if(!frame.p)return false;
+ stage.resize(total);
+ for(size_t i=0;i<parts_.size();i++)memcpy(stage.data()+offs[i],parts_[i].first,parts_[i].second);
+ if(!frameCache.update(frame.p,stage.data(),total))return false;
  for(int i=0;i<4096;i++){const ::Surface&m=::maps[i];bool ok=m.p&&m.w>0&&m.h>0;ms[i]={m.w,m.h,ok?frame.p+po[i]:nullptr,ok&&m.uv?(const float*)(frame.p+uo[i]):nullptr};}
- maps.need(4096);CK(cudaMemcpy(maps.p,ms.data(),4096*sizeof(dg::Surface),cudaMemcpyHostToDevice));void*a=maps.p;if(!sym(dg::maps,&a,sizeof a))return false;
+ maps.need(4096);
+ if(!maps.p||!mapCache.update(reinterpret_cast<uint8_t*>(maps.p),ms.data(),4096*sizeof(dg::Surface)))return false;
+ void*a=maps.p;if(!sym(dg::maps,&a,sizeof a))return false;
  dskins=skins?frame.p+so:nullptr;dglow=glow?frame.p+go:nullptr;
  lamps.need(max(1,::numLights)*7);if(::numLights)CK(cudaMemcpy(lamps.p,::lamps,::numLights*7*4,cudaMemcpyHostToDevice));
  void*l=lamps.p;if(!sym(dg::lamps,&l,sizeof l)||!sym(dg::numLights,&::numLights,4))return false;
@@ -872,28 +912,36 @@ extern "C" const char*gpu_name(){return gpu::name;}
 extern "C" int render_hdr_gpu(const float*rows,int count,const uint8_t*skins,int skinBytes,const uint8_t*glow,int glowBytes,const float*cam,int w,int h,int spp,int first,float*out,float*depth,int batch){
  using namespace gpu;if(!init()||!syncGrid()||!syncTiles()||!syncLight())return 0;
  const uint8_t*dskins,*dglow;if(!syncFrame(skins,skinBytes,glow,glowBytes,dskins,dglow))return 0;
- // Same part and group layout as hd::render_hdr.
- std::vector<dg::Part>P;std::vector<dg::Group>G;std::vector<dg::V>Fe;dg::V mn{1e5,1e5,1e5},mx{-1e5,-1e5,-1e5},ga{},gb{};int last=-1;
+ // Upload the hierarchy in preorder. Device rays use the escape indices.
+ std::vector<dg::Part>P;P.reserve(count);hd::Scene host;std::vector<dg::V>Fe;dg::V mn{1e5,1e5,1e5},mx{-1e5,-1e5,-1e5};
  auto rd=[](const float*p){return dg::V{p[0],p[1],p[2]};};
  auto grow=[](dg::V&a,dg::V&b,dg::V p,dg::V q){a={std::min(a.x,p.x),std::min(a.y,p.y),std::min(a.z,p.z)};b={std::max(b.x,q.x),std::max(b.y,q.y),std::max(b.z,q.z)};};
- auto shut=[&]{if(!G.empty()){dg::Group&g=G.back();g.b=P.size();g.c=(ga+gb)*.5f;g.h=(gb-ga)*.5f;}};
+
  for(int i=0;i<count;i++,rows+=hd::ROW){
   const float*p=rows;dg::Part b;b.pos=rd(p);b.h=rd(p+3);for(int j=0;j<3;j++)b.ax[j]=rd(p+6+3*j);
   b.u=p[15];b.v=p[16];b.w=p[17];b.l=p[18];b.d=p[19];b.layer=p[20];b.face=p[21];b.tex=p[22];b.mirror=p[23];b.voff=p[24];b.emit=p[25];
-  int grp=p[26];b.tint=rd(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];
-  if(grp!=last){shut();G.push_back({{},{},int(P.size()),0});ga={1e5,1e5,1e5};gb={-1e5,-1e5,-1e5};last=grp;}
+  b.tint=rd(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];
+
   dg::V e{fabsf(b.ax[0].x)*b.h.x+fabsf(b.ax[1].x)*b.h.y+fabsf(b.ax[2].x)*b.h.z,fabsf(b.ax[0].y)*b.h.x+fabsf(b.ax[1].y)*b.h.y+fabsf(b.ax[2].y)*b.h.z,fabsf(b.ax[0].z)*b.h.x+fabsf(b.ax[1].z)*b.h.y+fabsf(b.ax[2].z)*b.h.z};
-  e=e+dg::V{.001f,.001f,.001f};grow(ga,gb,b.pos-e,b.pos+e);grow(mn,mx,b.pos-e,b.pos+e);
+  e=e+dg::V{.001f,.001f,.001f};grow(mn,mx,b.pos-e,b.pos+e);
   if(b.foot)Fe.push_back(b.pos-b.ax[1]*b.h.y);
   P.push_back(b);
  }
- shut();
+ static_assert(sizeof(dg::Part)==sizeof(hd::Part));
+ static_assert(sizeof(dg::Group)==sizeof(hd::Node7));
+ host.parts.resize(P.size());
+ if(!P.empty())memcpy(host.parts.data(),P.data(),P.size()*sizeof(dg::Part));
+ hd::tree7(host);
+ const auto& G=host.nodes;
+ static Buf<int> order;
+ order.need(std::max<size_t>(1,P.size()));
+ if(P.size())CK(cudaMemcpy(order.p,host.order.data(),P.size()*sizeof(int),cudaMemcpyHostToDevice));
  parts.need(std::max<size_t>(1,P.size()));groups.need(std::max<size_t>(1,G.size()));feet.need(std::max<size_t>(1,Fe.size()));
  if(P.size())CK(cudaMemcpy(parts.p,P.data(),P.size()*sizeof(dg::Part),cudaMemcpyHostToDevice));
  if(G.size())CK(cudaMemcpy(groups.p,G.data(),G.size()*sizeof(dg::Group),cudaMemcpyHostToDevice));
  if(Fe.size())CK(cudaMemcpy(feet.p,Fe.data(),Fe.size()*sizeof(dg::V),cudaMemcpyHostToDevice));
- dg::Scene s{parts.p,int(P.size()),groups.p,int(G.size()),dskins,dglow,(mn+mx)*.5f,(mx-mn)*.5f,feet.p,int(Fe.size()),{}};
- if(!syncCast(s.cast))return 0;
+ dg::Scene s{parts.p,int(P.size()),groups.p,int(G.size()),order.p,dskins,dglow,(mn+mx)*.5f,(mx-mn)*.5f,feet.p,int(Fe.size()),{}};
+ if(!syncCast(s.cast)||failed)return 0;
  hd::Eye he=hd::aim(cam,h);dg::Eye e;memcpy(&e,&he,sizeof e);
  size_t N=size_t(w)*h;gpu::out.need(N*3);
  // Strict mode keeps all shutter samples on device. Only the center

@@ -1,0 +1,46 @@
+// impulse and recoil_dy adapted from Bloodshot (MIT, see LICENSE).
+// src/stage/transitions/impulse.blood at 6df2808c2732225bf09c84bb7e4cd8610177ad45
+namespace dangerclock
+
+/// Damped sine impulse oscillation starting at `at_ns`, smoothly windowed to exact `0.0` at and
+/// past `dur_s`.
+@budget(max_heap_allocs: 0)
+@export("danger_impulse")
+pub fn impulse(t_ns: u64, at_ns: u64, amp: f32, decay: f32, omega: f32, dur_s: f32) -> f32 {
+    if t_ns <= at_ns || !(dur_s > 0.0) { return 0.0 }
+    let s = secs(t_ns - at_ns)
+    if s >= dur_s { return 0.0 }
+    let tail = 1.0 - smoother((s - dur_s * 0.62) / (dur_s * 0.38))
+    amp * std.f32.exp(0.0 - decay * s) * std.f32.sin(omega * s) * tail
+}
+
+/// Snappy vertical recoil dip (`+pt` downward first) when a strike blade slices across a word.
+@budget(max_heap_allocs: 0)
+@export("danger_recoil")
+pub fn recoil_dy(t_ns: u64, at_ns: u64, amp_pt: f32) -> f32 {
+    impulse(t_ns, at_ns, amp_pt, 20.0, 38.0, 0.22)
+}
+
+// Step response with zero initial velocity, sampled in seconds.
+@export("danger_spring")
+pub fn response(s: f32, hz: f32, z: f32) -> f32 {
+    if s <= 0.0 { return 0.0 }
+    let x = 6.2831855 * hz * s
+    if z < 0.9999 {
+        let k = std.f32.sqrt(1.0 - z*z)
+        return 1.0 - std.f32.exp(0.0 - z*x) * (std.f32.cos(k*x) + z*std.f32.sin(k*x)/k)
+    }
+    if z > 1.0001 {
+        let k = std.f32.sqrt(z*z - 1.0)
+        let a = z - k
+        let b = z + k
+        return 1.0 - (b*std.f32.exp(0.0 - a*x) - a*std.f32.exp(0.0 - b*x))/(2.0*k)
+    }
+    1.0 - (1.0+x)*std.f32.exp(0.0 - x)
+}
+
+// Compute from the absolute beat number, never from a rounded frame interval.
+@export("danger_beat")
+pub fn beat_seconds(beat: f64, bpm: f64) -> f64 {
+    beat * 60.0 / bpm
+}

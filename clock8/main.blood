@@ -1,0 +1,9 @@
+namespace dangerclock
+
+@export("danger_settle")
+pub fn danger_settle(u: f32) -> f32 { smoother(u) }
+
+@export("danger_hit")
+pub fn danger_hit(t: u64, start: u64, duration: u64) -> f32 {
+    flash(t, start, duration)
+}

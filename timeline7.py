@@ -4,6 +4,8 @@ All times are SOURCE FRAMES (floats). Evaluation is a pure function of (track, t
 no state is carried between calls, so scrubbing, reversed playback and resumed chunks
 always agree with continuous playback.
 """
+from functools import lru_cache
+from clock8 import settle, spring as blood_spring, recoil
 import bisect, hashlib, math, re
 
 TYPES = ("scalar", "vector", "rotation", "color", "bool", "enum", "event")
@@ -15,7 +17,7 @@ CURVES = {
     "out": [0, .55, .45, 1], "inout": [.65, 0, .35, 1], "snap": [.08, .9, .12, 1], "whip": [.85, 0, .15, 1],
     "anticipate": [.6, -.28, .74, .05], "overshoot": [.34, 1.56, .64, 1], "expo_in": [.7, 0, .84, 0], "expo_out": [.16, 1, .3, 1],
 }
-SPECIAL = ("hold", "auto", "smooth", "spring", "bounce")
+SPECIAL = ("settle", "snap", "impact", "hold", "auto", "smooth", "spring", "bounce")
 
 
 def clamp(x, a=0., b=1.): return a if x < a else b if x > b else x
@@ -31,6 +33,10 @@ def noise(t, seed=0, identity=""):
 
 
 def bezier(u, c):
+    return _solve(u, tuple(c))
+
+@lru_cache(maxsize=4096)
+def _solve(u, c):
     """Editable timing curve. Solves x(t)=u, returns y(t)."""
     x1, y1, x2, y2 = c
     if u <= 0: return 0.
@@ -67,6 +73,12 @@ def easing(ease, u, curves=None):
     """0..1 progress for a segment. `ease` is a name, 4 handles, or {"spring":{}, "power":n, "points":[[x,y]..]}."""
     if isinstance(ease, str) and curves and ease in curves: ease = curves[ease]
     if isinstance(ease, str):
+        if ease == "settle": return settle(u)
+        if ease in ("snap", "impact"):
+            if u <= 0 or u >= 1: return float(u >= 1)
+            if ease == "impact": return settle(u * 3) + .35 * recoil((u - .33) * .35, 1)
+            response = blood_spring(u, 2.2, .58)
+            return response + (1 - response) * settle((u - .75) * 4)
         if ease == "hold": return 0. if u < 1 else 1.
         if ease in ("smooth", "auto"): return smooth(u)
         if ease == "spring": return spring(u)

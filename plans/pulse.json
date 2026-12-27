@@ -1,0 +1,6 @@
+{
+  "bpm": 120, "fps": 30, "beats": 6,
+  "actors": {"Lead":"Fuxion"},
+  "cues": [[0,"Lead","ready"], [1,"Lead","dodge"], [2,"Lead","strike"],
+           [3,"Lead","hit"], [4,"Lead","recover"], [5,"Lead","grin"]]
+}

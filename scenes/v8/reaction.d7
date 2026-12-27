@@ -1,0 +1,9 @@
+film title="Reaction" fps=30 frames=64 size=1080x1080 dimension=void
+look keyColor=(.57,.44,.39) keyDir=(-.45,.4,.8) rimColor=(.34,.7,.95) rimDir=(.7,.35,-.6) ambient=(.15,.14,.18) zenith=(.04,.03,.12) horizon=(.12,.14,.24) density=.002
+actor Lead skin=Fuxion at=(0,0,0) face=pixel
+0..64 camera static Lead.head eye=(.12,1.74,1.58) lock=eyes anchor=(.5,.45)
+0..20 Lead.face calm
+20..42 Lead.face shock
+42..64 Lead.face smirk
+0..64 Lead.yaw keys=[0:0,20:-16,42:8,64:8] ease=settle
+0..64 camera.fov keys=[0:40,20:28,42:36,64:36] ease=settle

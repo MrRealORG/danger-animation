@@ -4,6 +4,10 @@
 #include "world02.cpp"
 #include <omp.h>
 #include <numeric>
+#if defined(__SSE2__) && !defined(__CUDACC__) && !defined(DANGER_SCALAR)
+#include <emmintrin.h>
+#define DANGER_PAIRS
+#endif
 namespace hd{
 const float FAR=420.f,MARCH=170.f;
 enum Kind:uint8_t{AIRY,CUBE,CUT,CROSS,WATERY,BOXES};
@@ -59,6 +63,8 @@ struct Mat{
 };
 static Mat mats[2048];static uint8_t kinds[2048];static bool lightproof[2048];
 static uint8_t brick[D/8][D/8][H/8];
+// Conservative presence flag. Deletion may cost extra work but cannot hide cells.
+static bool hasVoxels=true;
 extern "C" void material(int b,const float*p){
  if(b<=0||b>=2048)return;Mat&m=mats[b];m=Mat();
  kinds[b]=uint8_t(p[0]);lightproof[b]=m.light=p[1]>0;m.reflect=p[2];m.rough=p[3];m.wet=p[4];m.strength=p[5];m.lo=p[6];m.hi=p[7];
@@ -73,11 +79,12 @@ extern "C" void rebrick(){
   bool any=false;for(int x=0;x<8&&!any;x++)for(int z=0;z<8&&!any;z++)for(int y=0;y<8;y++)if(field[i*8+x][k*8+z][j*8+y]){any=true;break;}
   brick[i][k][j]=any;
  }
+ hasVoxels=memchr(brick,1,sizeof brick)!=nullptr;
 }
 extern "C" void load_grid(const uint16_t*src){memcpy(field,src,sizeof field);rebrick();}
 extern "C" void read_grid(uint16_t*dst){memcpy(dst,field,sizeof field);}
 extern "C" void edit(int*e,int n){
- patch(e,n);for(int i=0;i<n;i++,e+=4)if(inside(e[0],e[1],e[2])&&e[3])brick[(e[0]+S)>>3][(e[2]+S)>>3][(e[1]+16)>>3]=1;
+ patch(e,n);for(int i=0;i<n;i++,e+=4)if(inside(e[0],e[1],e[2])&&e[3])hasVoxels=brick[(e[0]+S)>>3][(e[2]+S)>>3][(e[1]+16)>>3]=1;
 }
 
 // ------------------------------------------------------------------ ray against voxels
@@ -107,6 +114,7 @@ bool shapes(int b,int x,int y,int z,V o,V d,Hit3&h,bool shadow){
 }
 // Two level grid walk. Empty 8x8x8 bricks are skipped in one step.
 bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
+ if(!hasVoxels)return false;
  const float lo[3]={-S,-16,-S},hi[3]={S,H-16,S};float t0=0,t1=h.t;int side=1;
  for(int k=0;k<3;k++){
   float f=d.at(k),q=o.at(k);
@@ -157,24 +165,88 @@ const int ROW=36;
 struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;};
 struct Group{V c,h;int a,b;};
 struct Node7{V c,h;int a,b,next;};
-struct Scene{vector<Part>parts;vector<Group>groups;vector<Node7>nodes;vector<int>order;const uint8_t*skins=nullptr,*glow=nullptr;V c{},h{};vector<V>feet;};
+#ifdef DANGER_PAIRS
+// Two child intervals per axis. The high lanes store negated exit times
+// so a single vector maximum intersects the three axes.
+struct Pair82{__m128 c[3],h[3];};
+#endif
+struct Scene{
+#ifdef DANGER_PAIRS
+ vector<Pair82> pairs;
+#endif
+ vector<Part>parts;vector<Group>groups;vector<Node7>nodes;vector<int>order;const uint8_t*skins=nullptr,*glow=nullptr;V c{},h{};vector<V>feet;};
 #include "cast.hpp"
 // Bounding tree over every actor, prop and furniture box. Ties resolve to the lowest row index,
 // so the picture matches the earlier linear walk.
-static void grow7(Scene&s,int a,int b){
- V lo{1e8,1e8,1e8},hi=lo*(-1),cl=lo,ch=hi;
- for(int q=a;q<b;q++){const Part&p=s.parts[s.order[q]];
-  V e{fabsf(p.ax[0].x)*p.h.x+fabsf(p.ax[1].x)*p.h.y+fabsf(p.ax[2].x)*p.h.z,fabsf(p.ax[0].y)*p.h.x+fabsf(p.ax[1].y)*p.h.y+fabsf(p.ax[2].y)*p.h.z,fabsf(p.ax[0].z)*p.h.x+fabsf(p.ax[1].z)*p.h.y+fabsf(p.ax[2].z)*p.h.z};
-  e=e+V{.0005f,.0005f,.0005f};V u=p.pos-e,v=p.pos+e;
-  lo={min(lo.x,u.x),min(lo.y,u.y),min(lo.z,u.z)};hi={max(hi.x,v.x),max(hi.y,v.y),max(hi.z,v.z)};
-  cl={min(cl.x,p.pos.x),min(cl.y,p.pos.y),min(cl.z,p.pos.z)};ch={max(ch.x,p.pos.x),max(ch.y,p.pos.y),max(ch.z,p.pos.z)};}
- int n=s.nodes.size();s.nodes.push_back({(lo+hi)*.5f,(hi-lo)*.5f,a,b,0});
- if(b-a>3){V w=ch-cl;int k=w.x>w.y?0:1;if(w.z>w.at(k))k=2;int m=(a+b)/2;
-  nth_element(s.order.begin()+a,s.order.begin()+m,s.order.begin()+b,[&](int i,int j){float x=s.parts[i].pos.at(k),y=s.parts[j].pos.at(k);return x<y||(x==y&&i<j);});
-  s.nodes[n].b=a;grow7(s,a,m);grow7(s,m,b);}
- s.nodes[n].next=s.nodes.size();
+// Binned surface-area split. Precompute world bounds once per posed box.
+struct Bounds8 {
+ V lo{1e8f,1e8f,1e8f}, hi{-1e8f,-1e8f,-1e8f};
+ int count=0;
+ void add(V a,V b,int n=1){
+  lo={min(lo.x,a.x),min(lo.y,a.y),min(lo.z,a.z)};
+  hi={max(hi.x,b.x),max(hi.y,b.y),max(hi.z,b.z)};
+  count+=n;
+ }
+ void merge(const Bounds8& o){if(o.count)add(o.lo,o.hi,o.count);}
+ float cost()const{V v=hi-lo;return count*(v.x*v.y+v.x*v.z+v.y*v.z);}
+};
+static void grow8(Scene&s,const vector<Bounds8>& boxes,int a,int b,int depth){
+ Bounds8 total,centers;
+ for(int j=a;j<b;j++){
+  int i=s.order[j];total.merge(boxes[i]);V c=s.parts[i].pos;centers.add(c,c);
+ }
+ int n=s.nodes.size();
+ s.nodes.push_back({(total.lo+total.hi)*.5f,(total.hi-total.lo)*.5f,a,b,0});
+ constexpr int bins=10;
+ if(b-a>2 && depth<48){
+  float best=total.cost();int axis=-1,cut=0;
+  V span=centers.hi-centers.lo;
+  auto bin=[&](int i,int k){
+   return clamp(int((s.parts[i].pos.at(k)-centers.lo.at(k))*(bins/span.at(k))),0,bins-1);
+  };
+  for(int k=0;k<3;k++){
+   if(span.at(k)<1e-6f)continue;
+   Bounds8 bucket[bins],left,right;float suffix[bins];
+   for(int j=a;j<b;j++){int i=s.order[j];bucket[bin(i,k)].merge(boxes[i]);}
+   for(int j=bins-1;j>0;j--){right.merge(bucket[j]);suffix[j]=right.cost();}
+   for(int j=0;j<bins-1;j++){
+    left.merge(bucket[j]);float cost=left.cost()+suffix[j+1];
+    if(left.count>0&&left.count<b-a&&cost<best){best=cost;axis=k;cut=j;}
+   }
+  }
+  if(axis>=0){
+   int mid=std::partition(s.order.begin()+a,s.order.begin()+b,[&](int i){return bin(i,axis)<=cut;})-s.order.begin();
+   if(a<mid&&mid<b){
+    s.nodes[n].b=a;
+    grow8(s,boxes,a,mid,depth+1);grow8(s,boxes,mid,b,depth+1);
+   }
+  }
+ }
+ s.nodes[n].next=int(s.nodes.size());
 }
-static void tree7(Scene&s){s.order.resize(s.parts.size());for(size_t i=0;i<s.order.size();i++)s.order[i]=i;s.nodes.clear();s.nodes.reserve(s.order.size()*2+1);if(!s.order.empty())grow7(s,0,s.order.size());}
+static void tree7(Scene&s){
+ s.order.resize(s.parts.size());std::iota(s.order.begin(),s.order.end(),0);
+ s.nodes.clear();s.nodes.reserve(s.order.size()*2+1);
+ vector<Bounds8> boxes(s.parts.size());
+ for(int i:s.order){
+  const auto&p=s.parts[i];
+  auto extent=[&](int k){
+   return fabsf(p.ax[0].at(k))*p.h.x+fabsf(p.ax[1].at(k))*p.h.y+fabsf(p.ax[2].at(k))*p.h.z+.0005f;
+  };
+  V e{extent(0),extent(1),extent(2)};boxes[i].add(p.pos-e,p.pos+e);
+ }
+ if(!boxes.empty())grow8(s,boxes,0,int(boxes.size()),0);
+#ifdef DANGER_PAIRS
+ s.pairs.resize(s.nodes.size());
+ for(size_t i=0;i<s.nodes.size();i++)if(s.nodes[i].a==s.nodes[i].b){
+  const auto& l=s.nodes[i+1];const auto& r=s.nodes[l.next];
+  for(int k=0;k<3;k++){
+   s.pairs[i].c[k]=_mm_setr_ps(l.c.at(k),r.c.at(k),l.c.at(k),r.c.at(k));
+   s.pairs[i].h[k]=_mm_setr_ps(l.h.at(k),r.h.at(k),l.h.at(k),r.h.at(k));
+  }
+ }
+#endif
+}
 bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
  float t;int a=-1;bool found=cast_hit(o,d,h,shadow);
  if((found&&shadow)||s.parts.empty()||!slab(s.c-o,d,s.h,h.t,t,a))return found;
@@ -185,14 +257,40 @@ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
  // Entry distance of a node, or a negative number on a miss.
  auto enter=[&](const Node7&g){float x=(g.c.x-o.x)*iv.x,y=(g.c.y-o.y)*iv.y,z=(g.c.z-o.z)*iv.z,X=g.h.x*av.x,Y=g.h.y*av.y,Z=g.h.z*av.z;
   float lo=max(0.f,max(x-X,max(y-Y,z-Z))),hi=min(x+X,min(y+Y,z+Z));return lo<=hi*(1+2e-6f)&&lo<=h.t*(1+2e-6f)?lo:-1.f;};
- int stack[64],top=0;if(enter(s.nodes[0])>=0)stack[top++]=0;
+ // Keep the lower bound so a closer hit can prune pending subtrees.
+ struct Entry{int index;float nearT;};
+ Entry stack[64];int top=0;
+ float first=enter(s.nodes[0]);
+ if(first>=0)stack[top++]={0,first};
  while(top){
-  const Node7&g=s.nodes[stack[--top]];
-  if(g.a==g.b){  // inner node: visit the nearer child first
-   int l=stack[top]+1,rr=s.nodes[l].next;float x=enter(s.nodes[l]),y=enter(s.nodes[rr]);
-   if(x>=0&&y>=0){if(x<=y){stack[top]=rr;stack[top+1]=l;}else{stack[top]=l;stack[top+1]=rr;}top+=2;}else if(x>=0)stack[top++]=l;else if(y>=0)stack[top++]=rr;
-   continue;}
-  if(enter(g)<0)continue;
+  Entry item=stack[--top];
+  if(item.nearT>h.t*(1+2e-6f))continue;
+  const Node7&g=s.nodes[item.index];
+  if(g.a==g.b){
+   int l=item.index+1,rr=s.nodes[l].next;
+#ifdef DANGER_PAIRS
+   const auto& pair=s.pairs[item.index];
+   auto interval=[&](int k){
+    float i=iv.at(k);
+    __m128 c=_mm_sub_ps(pair.c[k],_mm_set1_ps(o.at(k)));
+    return _mm_sub_ps(_mm_mul_ps(c,_mm_setr_ps(i,i,-i,-i)),
+                      _mm_mul_ps(pair.h[k],_mm_set1_ps(av.at(k))));
+   };
+   alignas(16) float v[4];
+   _mm_store_ps(v,_mm_max_ps(interval(0),_mm_max_ps(interval(1),interval(2))));
+   float x=max(0.f,v[0]),y=max(0.f,v[1]);
+   if(x>min(-v[2],h.t)*(1+2e-6f))x=-1;
+   if(y>min(-v[3],h.t)*(1+2e-6f))y=-1;
+#else
+   float x=enter(s.nodes[l]),y=enter(s.nodes[rr]);
+#endif
+   if(x>=0&&y>=0){
+    if(x<=y){stack[top++]={rr,y};stack[top++]={l,x};}
+    else{stack[top++]={l,x};stack[top++]={rr,y};}
+   }else if(x>=0)stack[top++]={l,x};
+   else if(y>=0)stack[top++]={rr,y};
+   continue;
+  }
   for(int q=g.a;q<g.b;q++){int i=s.order[q];
    const Part&b=s.parts[i];V c=b.pos-o;
    V p={c.dot(b.ax[0]),c.dot(b.ax[1]),c.dot(b.ax[2])},r={d.dot(b.ax[0]),d.dot(b.ax[1]),d.dot(b.ax[2])};
@@ -412,6 +510,20 @@ V fogged(V o,V d,float t,V c,float jit,bool open,int steps){
  float hg=gAn>1e-4f?((1-gAn*gAn)/powf(max(.08f,1+gAn*gAn-2*gAn*cs),1.5f)*.32f):(.18f+1.6f*powf(mu,7));
  V s{},in=env.fog+env.sunColor*(env.fogSun*powf(mu,5))+env.flashColor*(env.flash*.12f);
  bool lit=env.glow>0||env.shafts>0||env.rainStreak>0;
+ // With no emission or scattering source variation, integrate optical
+ // depth at the same sample positions, then apply transmittance once.
+ if(!lit && env.mistDensity<=0 && steps==14){
+  float tau=0;
+  #pragma omp simd reduction(+:tau)
+  for(int i=0;i<14;i++){
+   float u=(i+1.f)/14.f,v=float(i)/14.f;
+   float prev=L*v*(.3f+.7f*v),ds=L*u*(.3f+.7f*u)-prev;
+   tau+=thick(o.y+d.y*(prev+ds*jit))*ds;
+  }
+  if(open)tau+=min(d.y>.003f?thick(o.y+d.y*MARCH)*env.falloff/d.y:env.density*300,30.f);
+  float tr=expf(-tau);
+  return c*tr+in*(1-tr);
+ }
  for(int i=0;i<steps;i++){
   float u=(i+1.f)/steps,q=L*u*(.3f+.7f*u),ds=q-prev,m=prev+ds*jit;prev=q;V p=o+d*m;
   float den=thick(p.y)+mistAt(p);
