@@ -14,6 +14,12 @@ extern "C" void cast_add(float* data,int count,const uint8_t* pixels,int w,int h
   memcpy(t.uv,data+9,sizeof t.uv);tri.push_back(t);
  }
 }
+extern "C" void cast_normals(float* data,int count){
+ if(!data||count<0||size_t(count)>tri.size())return;
+ for(size_t j=tri.size()-count;j<tri.size();++j,data+=9){
+  tri[j].na=read(data);tri[j].nb=read(data+3);tri[j].nc=read(data+6);
+ }
+}
 static void cast_split(int start,int end){
  V lo{1e8,1e8,1e8},hi=lo*(-1);
  for(int i=start;i<end;i++)for(auto v:{tri[i].a,tri[i].b,tri[i].c}){

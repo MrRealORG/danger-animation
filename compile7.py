@@ -188,6 +188,8 @@ class Compiler:
             elif q == "yaw": a["bodyYaw"] = [[0, float(b)]]
             elif q == "scale": a["scale"] = props.number(b, props.SIZE, n + ".scale")
             elif q in ("plant", "layer", "fingers", "inheritScale"): a[q] = boolean(b)
+            elif q in ("springHz","damping"):
+                a[q]=props.number(b,props.S(4.5,.1,30,"Hz","Spring frequency") if q=="springHz" else props.S(.58,0,5,"ratio","Damping"),n+"."+q)
             elif q == "arms": a[q] = b
             elif q == "face": a["face7"] = dict(mode=b) if b != "off" else None
             elif q in ("rim", "blinkRate", "curl", "wrist"): a[q] = float(b)
@@ -197,7 +199,7 @@ class Compiler:
             elif q == "holdL": a.setdefault("hold", {})["left"] = b
             elif q == "wear": a["wear"] = b.split(",")
             elif q == "clip": a.setdefault("clips", []).append(dict(clip=b, at=0, blend=0))
-            else: raise PropertyError(f"Unknown actor option '{q}'", "skin, at, yaw, scale, plant, arms, face, blink, pivot, hold, holdL, wear, clip, fingers, curl, wrist, rim, layer, inheritScale")
+            else: raise PropertyError(f"Unknown actor option '{q}'", "skin, at, yaw, scale, plant, arms, face, blink, pivot, hold, holdL, wear, clip, fingers, curl, wrist, rim, layer, inheritScale, springHz, damping")
         if old is None: s.actors.append(a)
     def object(s, pos, k):
         import objects7
@@ -205,6 +207,10 @@ class Compiler:
         if o["name"] in ("camera", "look") or o["name"] in s.names()[0]: raise ValueError(f"'{o['name']}' is already used")
         for q, b in k.items():
             if q in ("at", "rotation", "fit"): o[q] = s.vec(b)
+            elif q == "velocity": o[q]=s.vec(b)
+            elif q in ("floor","gravity","bounce","friction","launch"):
+                lo,hi={"floor":(-1e5,1e5),"gravity":(.01,1000),"bounce":(0,.94),"friction":(0,1),"launch":(0,1e8)}[q]
+                o[q]=props.number(b,props.S(0,lo,hi,"","Ballistic motion"),q)
             elif q == "parent": o[q] = b
             elif q == "scale": s.add(o["name"] + ".scale", "scalar", [[0, props.number(b, props.SIZE, o["name"] + ".scale")]])
             elif q in ("pivot", "aspect"): o[q] = b
@@ -214,7 +220,7 @@ class Compiler:
             elif q == "color": o[q] = s.vec(b)
             elif q in ("emit", "gloss", "from", "until"): o[q] = float(b)
             elif q == "inheritScale": o[q] = boolean(b)
-            else: raise PropertyError(f"Unknown object option '{q}'", "kind, at, rotation, parent, with, scale, pivot, fit, aspect, color, emit, gloss, from, until, inheritScale")
+            else: raise PropertyError(f"Unknown object option '{q}'", "kind, at, rotation, parent, with, scale, pivot, fit, aspect, color, emit, gloss, from, until, inheritScale, velocity, launch, floor, gravity, bounce, friction")
         objects7.kind(o); s.v["objects"].append(o)
     # ---- directions
     def direct(s, tk):
@@ -340,7 +346,7 @@ class Compiler:
         if len(q) > 2:
             if q[2] != "rotation": raise PropertyError(f"Channel locks hold rotations, not '{q[2]}'", f"{n}.{part}.rotation or .rotation.x")
             L.update(type="channel", bone=part, axes=[props.AXES[q[3]]] if len(q) > 3 else [0, 1, 2]); b = part
-            if b not in ("torso", "head", "armR", "armL", "foreR", "foreL", "legR", "legL", "shinR", "shinL"): raise PropertyError(f"'{b}' has no rotation channel", "torso, head, armR, armL, foreR, foreL, legR, legL, shinR, shinL")
+            if b not in ("body","torso","head","armR","armL","foreR","foreL","handR","handL","legR","legL","shinR","shinL"): raise PropertyError(f"'{b}' has no rotation channel", "body, torso, head, armR, armL, foreR, foreL, handR, handL, legR, legL, shinR, shinL")
         else:
             part = {"body": "hip"}.get(part, part) if len(q) < 2 or q[1] != "facing" else "body"; ok = ("handR", "handL", "footR", "footL", "hip", "eyes", "facing")
             if part not in (*ok, "body"): raise PropertyError(f"Cannot lock '{part}'", ", ".join(ok), near(part, ok))
@@ -455,6 +461,11 @@ class Compiler:
         """Ownership graph. An edge X -> Y means X's pose needs Y. Any cycle is rejected with both fixes."""
         g = {}; A, O = s.names()
         for o in s.v["objects"]:
+            if "velocity" in o:
+                if o.get("parent") not in (None,"world") or o.get("parents") or any(x["path"]==o["name"]+".position" for x in s.v["tracks"]):
+                    s.err("Ballistic props require a fixed launch position in world space.")
+                if o.get("kind") not in ("cube","can") or o.get("pivot")!="center":
+                    s.err("Use kind=cube or kind=can with pivot=center for floor collisions.")
             for q in o.get("parents") or [dict(parent=o.get("parent"), t=0)]:
                 r = q.get("parent")
                 if r in (None, "world"): continue

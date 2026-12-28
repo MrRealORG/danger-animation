@@ -272,6 +272,9 @@ def evaluate(p,pixels,e,frame):
         seconds=(frame+.5)/p['render'].get('fps',p['fps'])
         shot=next((s for s in p['shots'] if seconds*p['fps']<s['range'][1]),p['shots'][-1])
         return night_tape.apply(image,shot.get('nightTape',p.get('nightTape',0)),seconds)
+    if p.get("cola"):
+        from cola_edit import edit
+        image=edit(image,frame*p["fps"]/p["render"].get("fps",p["fps"]))
     return image
 
 def render_base(p,pixels,e,frame):

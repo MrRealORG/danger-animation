@@ -52,6 +52,7 @@ class State:
             else: s.locks.setdefault((L["actor"], L["part"]), []).append(L)
         for F in v.get("follow", []):
             F = {"from": -1e9, "to": 1e9, "lag": 4, "amount": .6, "limit": [14, 14, 14], **F}; s.follow.setdefault(F["actor"], []).append(F)
+        s.inertial={path.split(".")[0] for path in s.tracks if path.endswith(".inertia")}
         s._limbs = {n: any(q.startswith(n + ".limb") for q in s.tracks) for n in s.actors}
         s.cuts = [0, *[sh["range"][0] for sh in p["shots"] if sh.get("cut", True)]]
         s.camera = v.get("camera", []); s.events = v.get("events", []); s.markers = v.get("markers", {})
@@ -125,6 +126,13 @@ def attach(p, pixels, folder=None):
     st = State(p); p["_v7"] = st
     for i, a in enumerate(p["actors"]):
         a["_v7"] = st; a["_index"] = i
+        if a.get("fingers"):
+            a["_digitColor"]={}
+            for q in "RL":
+                x,y=(36,62) if q=="L" and not a.get("_legacy") else (44,30)
+                patch=pixels[i,y:y+2,x:x+(3 if a.get("arms")=="slim" else 4)]
+                rgb=patch[patch[:,:,3]>=100,:3]
+                if len(rgb): a["_digitColor"][q]=(np.median(rgb,axis=0)/255.)**2.2
         if a.get("face7") or any(q.startswith(a["name"] + ".face") for q in st.tracks) or any(k == (a["name"], "eyes") for k in st.locks):
             import face7
             face7.prepare(a, pixels[i], folder)

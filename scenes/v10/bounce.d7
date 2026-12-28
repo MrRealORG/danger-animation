@@ -1,0 +1,8 @@
+film title="Floor response" fps=30 frames=90 size=1080x1080 dimension=void
+look ambient=(.08,.07,.11) keyColor=(.4,.36,.30) rimColor=(.6,.78,.96) density=.005 horizon=(.06,.09,.16) zenith=(.03,.04,.07) nadir=(.03,.03,.05)
+block polished_deepslate at=(-7,-1,-9) to=(7,-1,6)
+light at=(-1,3,2) color=(1,.87,.68) power=7 radius=9
+actor GamerGG19 at=(-1.1,0,-.6) yaw=38 face=pixel
+object drink kind=can pivot=center at=(-.84,1.24,0) velocity=(1.3,1.6,0) gravity=9.81 bounce=.57 friction=.28 floor=0 launch=4
+0..90 camera static drink.center eye=(.18,1.22,3.4) fov=43
+0..90 lock GamerGG19.eyes to=drink.center

@@ -71,7 +71,19 @@ def pose(st, o, f, p=None, e=None):
     elif i and ks[i].get("blend"):
         w = smooth((f - ks[i]["t"]) / ks[i]["blend"])
         if w < 1: P0, R0 = _attached(st, o, i - 1, f, p, e); P, R = P0 + (P - P0) * w, _blend_mat(R0, R, w)
-    st.cache[key] = (P, R, scale(st, o, f)); return st.cache[key]
+    S=scale(st,o,f)
+    if "velocity" in o:
+        import studio10
+        seconds=(st.time("prop:"+o["name"],f)-o.get("launch",o.get("from",0)))/st.fps
+        if seconds>=0:
+            half=np.array(kind(o)["size"])*S*.5
+            floor=o.get("floor",0)+float(np.abs(R[1])@half)
+            launch=np.array(P,float)
+            launch[1]-=floor
+            P=studio10.ballistic([*launch,*o["velocity"]],seconds,o.get("gravity",9.81),
+                                 o.get("bounce",.46),o.get("friction",.24))
+            P[1]+=floor
+    st.cache[key] = (P, R, S); return st.cache[key]
 
 
 def socket(st, o, name, f, p=None, e=None, size=None):

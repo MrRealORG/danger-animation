@@ -500,6 +500,9 @@ class Stage:
 
 
 def apparition(result, item, f):
+    if item.get("performance")=="vacuum":
+        import cola_fx
+        return cola_fx.warp(result,item,f)
     # Continuous skin weights on the Verity surface. Vertices at a seam get identical motion.
     q = result[:, :9].copy().reshape(-1, 3)
     x, y, z = q.T.copy()

@@ -1,7 +1,19 @@
 // Shared CPU and CUDA intersection logic. Included inside each renderer namespace.
-struct CastTri { V a,b,c,center; float uv[6]; int material; };
+struct CastTri { V a,b,c,center; float uv[6]; int material; V na,nb,nc; };
 struct CastNode { V mid,half; int start,end,next; };
 struct CastImage {const uint8_t* data;int w,h,ink;};
+// Round only the shading frame. Visibility, silhouette, UVs and shadow offsets
+// use the exact underlying box, including on mirrored and stretched limbs.
+CAST_INLINE V edgeNormal(const Part& b,V m,int axis,V face,V d){
+ float radius=fminf(b.bevel,.44f*fminf(b.h.x,fminf(b.h.y,b.h.z)));
+ if(radius<1.e-6f)return face;
+ V n=face;
+ for(int k=0;k<3;k++)if(k!=axis){
+  float w=1-sat((b.h.at(k)-fabsf(m.at(k)))/radius);
+  n=n+b.ax[k]*((m.at(k)<0?-1.f:1.f)*w*w);
+ }
+ return n.dot(d)<0?n.unit():face;
+}
 CAST_INLINE bool intersect_cast(const CastTri* tri,const CastNode* tree,int count,const CastImage* art,
                                  V o,V d,Hit3& hit,bool shadow){
  bool found=false;
@@ -25,6 +37,11 @@ CAST_INLINE bool intersect_cast(const CastTri* tri,const CastNode* tree,int coun
    if(pixel[3]<100)continue;
    if(shadow)return true;
    hit.t=t;hit.n=e.cross(f).unit()*(det>0?1.f:-1.f);hit.c=linear(pixel);
+   hit.geom=hit.n;hit.sheen=0;
+   V sn=(q.na*(1-u-v)+q.nb*u+q.nc*v)*(det>0?1.f:-1.f);
+   if(sn.dot(sn)>1.e-8f && sn.dot(d)<0 && sn.dot(hit.geom)>0){
+    hit.n=sn.unit();hit.sheen=.072f;
+   }
    if(im.ink){float edge=1.f-fabsf(hit.n.dot(d)),top=fmaxf(0.f,hit.n.y);hit.c=hit.c*(.09f+1.6f*edge*edge*edge+top*top*top);} // glancing silhouette look
    hit.e={};hit.actor=true;hit.leafy=false;hit.b=-1;hit.rim=.6f;hit.gloss=.05f;found=true;
   }

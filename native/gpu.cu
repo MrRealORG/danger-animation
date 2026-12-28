@@ -1,8 +1,6 @@
 // Danger Animation | CUDA path for the HDR renderer.
-// The CPU library (dimensions.cpp and world02.cpp) is compiled into this file unchanged, so every
-// entry point still exists and still works without a GPU. On a CUDA device three stages move over:
-// render_hdr_gpu (a line by line port of radiance()), bake (light volume) and finish (bloom and grade).
-// World building, particles (splat) and bokeh stay on the CPU.
+// Includes the CPU renderer for compatibility.
+// CUDA supports tracing, light baking, particle splats, finishing and optional T4 lens resolve.
 // Build: nvcc -O3 -std=c++17 -use_fast_math --expt-relaxed-constexpr -shared -Xcompiler -fPIC,-fopenmp gpu.cu
 #include <cuda_runtime.h>
 #include <cstdio>
@@ -191,7 +189,7 @@ DFN void basis(V w,V&u,V&v){u=(fabsf(w.y)<.99f?V{0,1,0}:V{1,0,0}).cross(w).unit(
 DFN float ign(int x,int y){return fract(52.9829189f*fract(.06711056f*x+.00583715f*y));}
 
 // ------------------------------------------------------------------ ray against voxels
-struct Hit3{float t=FAR;V n{0,1,0};int x=0,y=0,z=0,b=0,slot=1;float u=0,v=0;V c{},e{};bool actor=false,leafy=false;float rim=0,gloss=0;};
+struct Hit3{float t=FAR;V n{0,1,0};int x=0,y=0,z=0,b=0,slot=1;float u=0,v=0;V c{},e{};bool actor=false,leafy=false;float rim=0,gloss=0;V geom{};float sheen=0;};
 DFN void put_hit(Hit3&h,float t,V n,int x,int y,int z,int b,int sl,float u,float v){h.t=t;h.n=n;h.x=x;h.y=y;h.z=z;h.b=b;h.slot=sl;h.u=u;h.v=v;h.actor=false;h.leafy=false;h.rim=h.gloss=0;}
 DFN bool plant(int b,int x,int y,int z,V o,V d,float near,float far,Hit3&h){
  bool hit=false;const Tile&k=tiles[b][1];if(!k.pixels)return false;
@@ -264,7 +262,7 @@ __device__ bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
 }
 
 // ------------------------------------------------------------------ actors
-struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;};
+struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;float bevel,sheen;};
 struct Group{V c,h;int a,b,next;};
 #define CAST_INLINE __device__ inline
 #include "cast_trace.inl"
@@ -309,7 +307,10 @@ __device__ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow){
     if(b.layer&&c[3]<100)continue;if(shadow)return true;col=linear(c)*b.tint;em=col*b.emit;
     if(s.glow){const uint8_t*g=s.glow+4*(b.skin*4096+v*64+u);em=em+linear(g)*(g[3]*6.f/255);}
    }
-   best=i;h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
+   best=i;h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);
+   h.geom=h.n;h.sheen=b.sheen;
+   if(b.bevel>0)h.n=edgeNormal(b,m,a,h.geom,d);
+   h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
   }
  }
  return found;
@@ -516,7 +517,7 @@ __device__ V radiance(const Scene&s,V o,V d,int depth,Rnd r,float*dist,bool dry=
  surface3(h,p);float ao=h.actor?1:h.leafy?.95f:corner(h,p),q[4];V from=p+h.n*.5f;volume(from,q);
  if(!h.actor&&h.n.y>.5f&&h.t<60)for(int i=0;i<s.nf;i++){V w=s.feet[i]-p;float k=sat(1-(w.x*w.x+w.z*w.z)*5)*sat(1-fabsf(w.y)*1.6f);ao*=1-.55f*k*k;}
  V E=V{max(0.f,q[0]),max(0.f,q[1]),max(0.f,q[2])}*env.gi+env.ambient*(.8f+.2f*h.n.y)+env.skylight*(q[3]*(.74f+.26f*h.n.y));E=E*ao;
- V start=p+h.n*.002f;float nd=h.leafy?.65f:h.n.dot(env.sunDir);
+ V highlight{};V start=p+(h.actor?h.geom:h.n)*.002f;float nd=h.leafy?.65f:h.n.dot(env.sunDir);
  if(nd>0&&luma(env.sunColor)>.001f){
   V u,v;basis(env.sunDir,u,v);V sd=(env.sunDir+u*((r.a-.5f)*env.sunSize)+v*((r.b-.5f)*env.sunSize)).unit();Hit3 k;k.t=170;
   if(!actors(s,start,sd,k,true)&&!walk(start,sd,k,true)){float w=1;if(env.caustics>0)w=.55f+env.caustics*caustic((p.x+p.y*.4f)*.55f,(p.z+p.y*.3f)*.55f,env.time*.8f);E=E+env.sunColor*(nd*w);}
@@ -525,10 +526,20 @@ __device__ V radiance(const Scene&s,V o,V d,int depth,Rnd r,float*dist,bool dry=
   const float*l=lamps+j*7;V dir=read(l)-p;float d2=dir.dot(dir),R=l[6];if(d2>=R*R)continue;float dd=sqrtf(d2);dir=dir*(1/max(dd,1e-4f));
   float nl=h.leafy?.6f:dir.dot(h.n);if(nl<=0)continue;float w=1-d2*d2/(R*R*R*R);w=w*w*nl/(d2+.55f);V L=read(l+3)*w;if(luma(L)<.004f)continue;
   Hit3 k;k.t=dd-.05f;if(depth==0&&(walk(start,dir,k,true)||actors(s,start,dir,k,true)))continue;E=E+L;
+  if(h.sheen>0){
+   float spec=sat(h.n.dot((dir-d).unit()));
+   highlight=highlight+L*(h.sheen*powf(spec,32.f));
+  }
  }
  if(h.rim>0)E=E+env.keyColor*(h.rim*max(0.f,h.n.dot(env.keyDir)))+env.rimColor*(h.rim*max(0.f,h.n.dot(env.rimDir)));
  if(env.flash>0)E=E+env.flashColor*(env.flash*.8f*q[3]*(.6f+.4f*h.n.y));
- V out=h.c*E+h.e;float rf=h.actor?h.gloss:mats[h.b].reflect;
+ V out=h.c*E+h.e;
+ if(h.sheen>0){
+  float rim=1.f-sat(-d.dot(h.n));
+  float key=sat(h.n.dot((env.keyDir-d).unit()));
+  out=out+highlight+(env.rimColor*(.28f*rim*rim*rim*rim)+env.keyColor*(.35f*powf(key,28.f)))*h.sheen;
+ }
+ float rf=h.actor?h.gloss:mats[h.b].reflect;
  if(rf>0&&depth<1&&h.t<130){
   const Mat&m=h.actor?mats[0]:mats[h.b];V n=h.n;
   if(m.wet>0&&n.y>.5f){float pud=ramp(.36f,.58f,vn({p.x*.33f,3,p.z*.33f})*.7f+vn({p.x*1.1f,5,p.z*1.1f})*.3f);rf*=.22f+.78f*pud;n=mix(n,ripple(p*2.4f,.03f),m.wet*pud).unit();}
@@ -920,7 +931,7 @@ extern "C" int render_hdr_gpu(const float*rows,int count,const uint8_t*skins,int
  for(int i=0;i<count;i++,rows+=hd::ROW){
   const float*p=rows;dg::Part b;b.pos=rd(p);b.h=rd(p+3);for(int j=0;j<3;j++)b.ax[j]=rd(p+6+3*j);
   b.u=p[15];b.v=p[16];b.w=p[17];b.l=p[18];b.d=p[19];b.layer=p[20];b.face=p[21];b.tex=p[22];b.mirror=p[23];b.voff=p[24];b.emit=p[25];
-  b.tint=rd(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];
+  b.tint=rd(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];b.bevel=p[34];b.sheen=p[35];
 
   dg::V e{fabsf(b.ax[0].x)*b.h.x+fabsf(b.ax[1].x)*b.h.y+fabsf(b.ax[2].x)*b.h.z,fabsf(b.ax[0].y)*b.h.x+fabsf(b.ax[1].y)*b.h.y+fabsf(b.ax[2].y)*b.h.z,fabsf(b.ax[0].z)*b.h.x+fabsf(b.ax[1].z)*b.h.y+fabsf(b.ax[2].z)*b.h.z};
   e=e+dg::V{.001f,.001f,.001f};grow(mn,mx,b.pos-e,b.pos+e);
@@ -949,10 +960,95 @@ extern "C" int render_hdr_gpu(const float*rows,int count,const uint8_t*skins,int
  if(!batch)CK(cudaMemcpy(gpu::out.p,out,N*12,cudaMemcpyHostToDevice));
  else if(batch&1)CK(cudaMemset(gpu::out.p,0,N*12));
  if(depth)gpu::depth.need(N);
+ if(failed)return 0;
  dim3 B(16,8),Gd((w+15)/16,(h+7)/8);
  dg::trace<<<Gd,B>>>(s,e,cam[8],cam[9],cam[10],cam[11],w,h,spp,first,gpu::out.p,depth?gpu::depth.p:nullptr);
- CK(cudaGetLastError());CK(cudaDeviceSynchronize());
+ CK(cudaGetLastError());
+ if(batch&8)return 1; // resolve_t4 consumes the batch on the same stream
+ CK(cudaDeviceSynchronize());
  if(!batch||(batch&2))CK(cudaMemcpy(out,gpu::out.p,N*12,cudaMemcpyDeviceToHost));
  if(depth)CK(cudaMemcpy(depth,gpu::depth.p,N*4,cudaMemcpyDeviceToHost));
+ return 1;
+}
+
+// Keep center depth and HDR shutter accumulation on device until lens resolve.
+namespace dg {
+struct Lens {
+ int w,h,tw,th;
+ float focus,aperture,R,ax;
+ __device__ float coc(float z) const {
+  return fminf(R,fabsf(1-focus/fmaxf(z,.05f))*aperture*h);
+ }
+};
+__global__ void averageHDR(float *p,int n,int samples){
+ int i=blockIdx.x*blockDim.x+threadIdx.x;
+ if(i<n)p[i]=__fdiv_rn(p[i],float(samples));
+}
+__global__ void lensTiles(Lens l,const float*z,float* maxima){
+ int i=blockIdx.x*blockDim.x+threadIdx.x;
+ if(i>=l.tw*l.th)return;
+ int x0=(i%l.tw)*8,y0=(i/l.tw)*8;
+ float m=0;
+ for(int y=y0;y<y0+8&&y<l.h;y++)
+  for(int x=x0;x<x0+8&&x<l.w;x++)m=fmaxf(m,l.coc(z[y*l.w+x]));
+ maxima[i]=m;
+}
+__global__ void lensReach(Lens l,const float* maxima,float* reach,int tr){
+ int i=blockIdx.x*blockDim.x+threadIdx.x;
+ if(i>=l.tw*l.th)return;
+ int x=i%l.tw,y=i/l.tw;
+ float m=0;
+ for(int j=max(0,y-tr);j<=min(l.th-1,y+tr);j++)
+  for(int k=max(0,x-tr);k<=min(l.tw-1,x+tr);k++)
+   m=fmaxf(m,maxima[j*l.tw+k]);
+ reach[i]=fminf(l.R,m+.5f);
+}
+__global__ void lensGather(Lens l,const float* src,const float* depth,const float* reach,float* dst){
+ int x=blockIdx.x*blockDim.x+threadIdx.x,y=blockIdx.y*blockDim.y+threadIdx.y;
+ if(x>=l.w||y>=l.h)return;
+ int i=y*l.w+x;
+ float z=depth[i],c0=l.coc(z),stop=reach[(y/8)*l.tw+x/8];
+ V col{src[3*i],src[3*i+1],src[3*i+2]};
+ float tot=1,step=fmaxf(.6f,l.R/14),rad=step;
+ for(float a=ign(x,y)*6.2831853f;rad<stop;a+=2.39996323f){
+  int u=clamp(int(x+cosf(a)*rad/l.ax+.5f),0,l.w-1);
+  int v=clamp(int(y+sinf(a)*rad*l.ax+.5f),0,l.h-1);
+  int j=v*l.w+u;
+  float zz=depth[j],c=l.coc(zz);
+  if(zz>z)c=fminf(c,c0*2);
+  float m=ramp(rad-.5f,rad+.5f,c);
+  V mean=col*(1/tot),sample{src[3*j],src[3*j+1],src[3*j+2]};
+  col=col+mix(mean,sample,m);
+  tot+=1;rad+=step*step/rad;
+ }
+ dst[3*i]=col.x/tot;dst[3*i+1]=col.y/tot;dst[3*i+2]=col.z/tot;
+}
+}
+extern "C" int resolve_t4(float* rgb,float* z,int w,int h,int samples,float focus,float aperture,float limit,float aspect){
+ using namespace gpu;
+ size_t n=size_t(w)*h;
+ if(failed||!rgb||!z||w<=0||h<=0||samples<1||n>INT_MAX/3||gpu::out.n<3*n||gpu::depth.n<n)return 0;
+ float *result=gpu::out.p;
+ if(samples>1){
+  dg::averageHDR<<<(3*n+255)/256,256>>>(result,3*n,samples);
+  CK(cudaGetLastError());
+ }
+ if(aperture!=0){
+  dg::Lens l{w,h,(w+7)/8,(h+7)/8,focus,aperture,limit*h,aspect>0?aspect:1.f};
+  int tiles=l.tw*l.th,blocks=(tiles+127)/128;
+  int tr=int(l.R*std::max(l.ax,1/l.ax)/8)+2;
+  static Buf<float> maxima,reach;
+  maxima.need(tiles);reach.need(tiles);hdrb.need(3*n);
+  if(failed)return 0;
+  dg::lensTiles<<<blocks,128>>>(l,gpu::depth.p,maxima.p);
+  CK(cudaGetLastError());
+  dg::lensReach<<<blocks,128>>>(l,maxima.p,reach.p,tr);
+  CK(cudaGetLastError());
+  dg::lensGather<<<dim3((w+15)/16,(h+7)/8),dim3(16,8)>>>(l,result,gpu::depth.p,reach.p,hdrb.p);
+  CK(cudaGetLastError());
+  result=hdrb.p;
+ }
+ CK(cudaMemcpy(rgb,result,n*12,cudaMemcpyDeviceToHost));
+ CK(cudaMemcpy(z,gpu::depth.p,n*4,cudaMemcpyDeviceToHost));
  return 1;
 }

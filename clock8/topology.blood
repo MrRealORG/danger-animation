@@ -1,0 +1,57 @@
+namespace dangerclock
+
+// Exact, stable corner adjacency for deformed meshes. Input is the bit pattern
+// of canonical float32 xyz triples. The caller clears the open-address table.
+// Group order does not matter, but each fan must retain triangle order.
+@export("danger_adjacency")
+pub fn adjacency(bits: [u32], mut slots: [u32], mut ids: [u32], mut offsets: [u32], mut order: [u32]) -> u64 {
+    let n = ids.len()
+    let size = slots.len()
+    if n == 0 || n > 4294967294 || bits.len() != 3*n || size < n*2 || offsets.len() != n+1 || order.len() != n { return 0 }
+    let mask = size-1
+    if size & mask != 0 { return 0 }
+    let groups: u64 = 0
+    let i: u64 = 0
+    while i < n {
+        let a = bits[3*i]
+        let b = bits[3*i+1]
+        let c = bits[3*i+2]
+        let h = a.to_u64()*73856093 + b.to_u64()*19349663 + c.to_u64()*83492791
+        let k = (h ^ (h >> 17) ^ (h >> 32)) & mask
+        let probes: u64 = 0
+        while slots[k] != 0 {
+            let j = slots[k].to_u64()-1
+            if j >= i { return 0 }
+            if a == bits[3*j] && b == bits[3*j+1] && c == bits[3*j+2] { break }
+            probes += 1
+            if probes > 256 { return 0 }
+            k = (k+1) & mask
+        }
+        if slots[k] == 0 {
+            slots[k] = (i+1).to_u32()
+            ids[i] = groups.to_u32()
+            offsets[groups] = 0
+            groups += 1
+        } else {
+            ids[i] = ids[slots[k].to_u64()-1]
+        }
+        offsets[ids[i].to_u64()] += 1
+        i += 1
+    }
+    let total: u32 = 0
+    i = 0
+    while i < groups {
+        total += offsets[i]
+        offsets[i] = total
+        i += 1
+    }
+    offsets[groups] = total
+    i = n
+    while i > 0 {
+        i -= 1
+        let g = ids[i].to_u64()
+        offsets[g] -= 1
+        order[offsets[g].to_u64()] = i.to_u32()
+    }
+    groups
+}

@@ -377,5 +377,8 @@ def stage(p,pixels,f,e,hidden=None):
     if p.get('_v7') is not None:
         import objects7
         rows+=objects7.rows(p['_v7'],f,p,e);lamps+=[list(map(float,l)) for l in p['_v7'].v.get('lights',[])]
+    if p.get("cola"):
+        import cola_fx
+        extra,lamps=cola_fx.build(p,f);rows+=extra
     return rows,lamps
 import animations_plus,items_plus  # 2.0 clips, items and wearables

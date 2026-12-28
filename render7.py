@@ -54,6 +54,9 @@ def setup(scene, size=None, fps=None, quality=None, samples=None, spatial=None, 
     core = tuple(max(2, 2 * round(v * scale / 2)) for v in inner); r.update(width=core[0], height=core[1]); r["fps"] = fps or p["fps"]
     if r["fps"] not in (24, 25, 30, 50, 60, 120): raise ValueError("fps must be 24, 25, 30, 50, 60 or 120")
     total = p["_v7"].duration(n) if "_v7" in p else n; frames = round(total * r["fps"] / p["fps"])
+    if os.environ.get('DANGER_STUDIO10')=='1':
+        import studio10
+        studio10.enable(p)
     return dict(frame_cache=frame_cache, p=p, pixels=pixels, source=n, frames=frames, out=out, inner=inner, core=core, scale=scale, scene=str(scene), engine=None, fps=r["fps"])
 
 
@@ -61,6 +64,8 @@ def open_engine(job):
     import danger
     if job["engine"] is None: job["engine"] = danger.engine(job["p"])
     lib = job["engine"].lib; gpu = bool(getattr(lib, "gpu", False)); job["device"] = lib.gpu_name().decode() if gpu else f"CPU {cpu_name()} x{os.environ.get('OMP_NUM_THREADS', os.cpu_count())}"
+    if not gpu and os.environ.get('DANGER_T4')=='1':
+        raise ValueError('T4 mode requires an HDR scene and CUDA')
     job["fallback"] = None if gpu or os.environ.get("DANGER_GPU") != "1" else "no usable CUDA device or nvcc, using the CPU"; return job
 def cpu_name():
     try: return next(l.split(":", 1)[1].strip() for l in Path("/proc/cpuinfo").read_text().splitlines() if l.startswith("model name"))
@@ -143,7 +148,7 @@ def store_frame(path, image, limit):
 def fingerprint(job):
     """Everything that can change a pixel. Any edit starts a new cache, so stale chunks are impossible."""
     import clock8
-    h = hashlib.sha256(json.dumps([clock8.cinema, clock8.turbo, job["out"], job["core"], job["fps"], job["p"]["render"], job["p"].get("_fovscale", 1)], sort_keys=True, default=str).encode()); clean = {k: v for k, v in job["p"].items() if not k.startswith("_") and k != "actors"}
+    h = hashlib.sha256(json.dumps([os.environ.get("DANGER_T4","0"),job.get("device"),clock8.cinema, clock8.turbo, job["out"], job["core"], job["fps"], job["p"]["render"], job["p"].get("_fovscale", 1)], sort_keys=True, default=str).encode()); clean = {k: v for k, v in job["p"].items() if not k.startswith("_") and k != "actors"}
     strip = lambda o: {k: strip(v) for k, v in o.items() if not str(k).startswith("_")} if isinstance(o, dict) else [strip(v) for v in o] if isinstance(o, (list, tuple)) else o if isinstance(o, (int, float, str, bool, type(None))) else str(type(o))
     h.update(json.dumps(strip([clean, job["p"]["actors"]]), sort_keys=True, default=str).encode()); h.update(job["pixels"].tobytes())
     for pat in CODE:
@@ -201,7 +206,7 @@ def render(job, out, start=0, stop=None, size=None, codec="auto", crf=16, audio=
         if done[0] % max(1, size // 2) == 0 or not left: log(json.dumps(dict(frame=i + 1, of=stop, seconds=round(dt, 2), eta_seconds=round(left * float(np.median(times[-60:]))), peak_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024))))
     for a in range(start - start % size, stop, size):
         lo, hi = max(a, start), min(a + size, stop); f = cache / f"part-{lo:06}-{hi:06}.mp4"; parts.append(f)
-        if f.exists() and f.stat().st_size: done[0] += hi - lo; log(json.dumps(dict(resumed=f.name))); continue
+        if not job.get("fresh") and f.exists() and f.stat().st_size: done[0] += hi - lo; log(json.dumps(dict(resumed=f.name))); continue
         wait += chunk(job, f, lo, hi, enc, report)
     lst = cache / "concat.txt"; lst.write_text("".join(f"file '{x.name}'\n" for x in parts)); tmp = out.with_suffix(".work.mp4"); cmd = [ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "1", "-i", str(lst)]
     if audio:

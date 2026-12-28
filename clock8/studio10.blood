@@ -1,0 +1,148 @@
+namespace dangerclock
+
+// xyz is a stream of triangles, one index per corner. Work and output buffers
+// belong to the caller. Average only faces within the requested crease cone.
+@export("danger_normals")
+pub fn normals(xyz: [f32], ids: [u32], offsets: [u32], order: [u32], limit: f32, mut faces: [f32], mut out: [f32]) -> u64 {
+    let n = ids.len()
+    if n%3 != 0 || xyz.len() != 3*n || order.len() != n || faces.len() != n || out.len() != 3*n { return 0 }
+    let i: u64 = 0
+    while i < n {
+        let p = 3*i
+        let a = xyz[p+3]-xyz[p]
+        let b = xyz[p+4]-xyz[p+1]
+        let c = xyz[p+5]-xyz[p+2]
+        let d = xyz[p+6]-xyz[p]
+        let e = xyz[p+7]-xyz[p+1]
+        let f = xyz[p+8]-xyz[p+2]
+        let x = b*f-c*e
+        let y = c*d-a*f
+        let z = a*e-b*d
+        let s = 1.0/std.f32.sqrt(std.f32.max(x*x+y*y+z*z,1.0e-30))
+        faces[i] = x*s
+        faces[i+1] = y*s
+        faces[i+2] = z*s
+        i += 3
+    }
+    i = 0
+    while i < n {
+        let g = ids[i].to_u64()
+        if g+1 >= offsets.len() { return 0 }
+        let j = offsets[g].to_u64()
+        let end = offsets[g+1].to_u64()
+        if end > n || end <= j { return 0 }
+        let k = i-i%3
+        let x = faces[k]
+        let y = faces[k+1]
+        let z = faces[k+2]
+        // Limit pathological fans (e.g. collapsed geometry) to linear work.
+        if end-j <= 96 {
+            x = 0.0
+            y = 0.0
+            z = 0.0
+            while j < end {
+                let r = order[j].to_u64()
+                if r >= n { return 0 }
+                let h = r-r%3
+                if faces[k]*faces[h]+faces[k+1]*faces[h+1]+faces[k+2]*faces[h+2] >= limit {
+                    x += faces[h]
+                    y += faces[h+1]
+                    z += faces[h+2]
+                }
+                j += 1
+            }
+        }
+        let s = 1.0/std.f32.sqrt(std.f32.max(x*x+y*y+z*z,1.0e-30))
+        out[3*i] = x*s
+        out[3*i+1] = y*s
+        out[3*i+2] = z*s
+        i += 1
+    }
+    n
+}
+
+// Fixed-step spring across all enabled angular channels. No persistent state.
+@export("danger_inertia")
+pub fn inertia(history: [f64], dt: f64, hz: f64, damping: f64, mut out: [f64]) -> u64 {
+    let width = out.len()
+    if width == 0 || history.len() < width || history.len()%width != 0 { return 0 }
+    let w = 6.283185307179586*hz
+    let i: u64 = 0
+    while i < width {
+        let x = history[i]
+        let v: f64 = 0.0
+        let j = i+width
+        while j < history.len() {
+            v = (v+dt*w*w*(history[j]-x))/(1.0+2.0*dt*damping*w+dt*dt*w*w)
+            x += dt*v
+            j += width
+        }
+        out[i] = x
+        i += 1
+    }
+    width
+}
+
+// Adapted from Bloodshot src/core/color/curve.blood (MIT, see LICENSE)
+// 6df2808c2732225bf09c84bb7e4cd8610177ad45. Fixed display-independent
+// luminance knots, explicit tangents and hue-preserving RGB gain.
+priv fn hermite10(a: f32, b: f32, da: f32, db: f32, t: f32) -> f32 {
+    let u = 1.0-t
+    let y = u*u*((1.0+2.0*t)*a+t*da)+t*t*((1.0+2.0*u)*b-u*db)
+    std.num.clamp<f32>(y,a,b)
+}
+
+@export("danger_film")
+pub fn film(rgb: [f32], power: f32, mut out: [f32]) -> u64 {
+    if rgb.len()%3 != 0 || rgb.len() != out.len() { return 0 }
+    let i: u64 = 0
+    while i < rgb.len() {
+        let y = 0.2126*rgb[i]+0.7152*rgb[i+1]+0.0722*rgb[i+2]
+        let gain = 1.0
+        if y > 0.0 {
+            let l = if y < 0.18 { hermite10(0.0,0.219,0.32,0.18,y/0.18) }
+                else if y < 1.0 { hermite10(0.219,1.0,0.82,0.738,(y-0.18)/0.82) }
+                else { 1.0+(y-1.0)*0.9/(1.0+0.045*(y-1.0)) }
+            gain += (l/y-1.0)*power
+        }
+        out[i] = rgb[i]*gain
+        out[i+1] = rgb[i+1]*gain
+        out[i+2] = rgb[i+2]*gain
+        i += 3
+    }
+    i
+}
+
+// Analytic flight between floor hits. Integrate only the impacts, so random
+// access does not depend on the frame rate, playback direction or a warm-up.
+@export("danger_ballistic")
+pub fn ballistic(initial: [f64], seconds: f64, gravity: f64, bounce: f64, friction: f64, mut out: [f64]) -> u64 {
+    if initial.len()!=6 || out.len()!=3 || gravity <= 0.0 || seconds < 0.0 { return 0 }
+    let x = initial[0]
+    let y = std.f64.max(0.0,initial[1])
+    let z = initial[2]
+    let vx = initial[3]
+    let vy = initial[4]
+    let vz = initial[5]
+    let left = seconds
+    let i: u64 = 0
+    while left > 0.0 && i < 256 {
+        let hit = (vy+std.f64.sqrt(vy*vy+2.0*gravity*y))/gravity
+        let dt = std.f64.min(left,hit)
+        x += vx*dt
+        z += vz*dt
+        y = std.f64.max(0.0,y+(vy-0.5*gravity*dt)*dt)
+        if left <= hit { break }
+        left -= hit
+        y = 0.0
+        vy = (gravity*hit-vy)*bounce
+        vx = vx*(1.0-friction)
+        vz = vz*(1.0-friction)
+        if vy < 0.035 { break }
+        i += 1
+    }
+    out[0] = x
+    out[1] = y
+    out[2] = z
+    3
+}

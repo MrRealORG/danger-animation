@@ -65,6 +65,21 @@ static Mat mats[2048];static uint8_t kinds[2048];static bool lightproof[2048];
 static uint8_t brick[D/8][D/8][H/8];
 // Conservative presence flag. Deletion may cost extra work but cannot hide cells.
 static bool hasVoxels=true;
+// Upper envelope over all cells ahead for each horizontal quadrant.
+// An ascending ray above the envelope cannot encounter geometry.
+static int ceiling92[2][2][D/8][D/8];
+static void buildCeiling(){
+ int highest[D/8][D/8]{};
+ for(int i=0;i<D/8;i++)for(int k=0;k<D/8;k++)
+  for(int j=H/8-1;j>=0;j--)if(brick[i][k][j]){highest[i][k]=(j+1)*8;break;}
+ for(int a=0;a<2;a++)for(int b=0;b<2;b++){
+  auto &m=ceiling92[a][b];
+  for(int u=0;u<D/8;u++)for(int v=0;v<D/8;v++){
+   int i=a?u:D/8-1-u,k=b?v:D/8-1-v;
+   m[i][k]=max(highest[i][k],max(u?m[i+(a?-1:1)][k]:0,v?m[i][k+(b?-1:1)]:0));
+  }
+ }
+}
 extern "C" void material(int b,const float*p){
  if(b<=0||b>=2048)return;Mat&m=mats[b];m=Mat();
  kinds[b]=uint8_t(p[0]);lightproof[b]=m.light=p[1]>0;m.reflect=p[2];m.rough=p[3];m.wet=p[4];m.strength=p[5];m.lo=p[6];m.hi=p[7];
@@ -79,16 +94,17 @@ extern "C" void rebrick(){
   bool any=false;for(int x=0;x<8&&!any;x++)for(int z=0;z<8&&!any;z++)for(int y=0;y<8;y++)if(field[i*8+x][k*8+z][j*8+y]){any=true;break;}
   brick[i][k][j]=any;
  }
- hasVoxels=memchr(brick,1,sizeof brick)!=nullptr;
+ buildCeiling();hasVoxels=memchr(brick,1,sizeof brick)!=nullptr;
 }
 extern "C" void load_grid(const uint16_t*src){memcpy(field,src,sizeof field);rebrick();}
 extern "C" void read_grid(uint16_t*dst){memcpy(dst,field,sizeof field);}
 extern "C" void edit(int*e,int n){
  patch(e,n);for(int i=0;i<n;i++,e+=4)if(inside(e[0],e[1],e[2])&&e[3])hasVoxels=brick[(e[0]+S)>>3][(e[2]+S)>>3][(e[1]+16)>>3]=1;
+ buildCeiling();
 }
 
 // ------------------------------------------------------------------ ray against voxels
-struct Hit3{float t=FAR;V n{0,1,0};int x=0,y=0,z=0,b=0,slot=1;float u=0,v=0;V c{},e{};bool actor=false,leafy=false;float rim=0,gloss=0;};
+struct Hit3{float t=FAR;V n{0,1,0};int x=0,y=0,z=0,b=0,slot=1;float u=0,v=0;V c{},e{};bool actor=false,leafy=false;float rim=0,gloss=0;V geom{};float sheen=0;};
 inline void put_hit(Hit3&h,float t,V n,int x,int y,int z,int b,int sl,float u,float v){h.t=t;h.n=n;h.x=x;h.y=y;h.z=z;h.b=b;h.slot=sl;h.u=u;h.v=v;h.actor=false;h.leafy=false;h.rim=h.gloss=0;}
 bool plant(int b,int x,int y,int z,V o,V d,float near,float far,Hit3&h){
  bool hit=false;const Tile&k=tiles[b][1];if(!k.pixels)return false;
@@ -113,7 +129,7 @@ bool shapes(int b,int x,int y,int z,V o,V d,Hit3&h,bool shadow){
  return hit;
 }
 // Two level grid walk. Empty 8x8x8 bricks are skipped in one step.
-bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
+template<bool shadow> static bool walkRay(V o,V d,Hit3&h,bool dry){
  if(!hasVoxels)return false;
  const float lo[3]={-S,-16,-S},hi[3]={S,H-16,S};float t0=0,t1=h.t;int side=1;
  for(int k=0;k<3;k++){
@@ -132,6 +148,7 @@ bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
  while(t<t1){
   unsigned X=x+S,Y=y+16,Z=z+S;if(X>=unsigned(D)||Z>=unsigned(D)||Y>=unsigned(H))return false;
   if(!brick[X>>3][Z>>3][Y>>3]){
+   if(sy>0&&int(Y)>=ceiling92[sx<0][sz<0][X>>3][Z>>3])return false;
    int bx=int(X>>3)*8-S,by=int(Y>>3)*8-16,bz=int(Z>>3)*8-S;
    float ex=((sx>0?bx+8:bx)-o.x)*ix,ey=((sy>0?by+8:by)-o.y)*iy,ez=((sz>0?bz+8:bz)-o.z)*iz;
    if(ex<=ey&&ex<=ez){t=ex;side=0;}else if(ey<=ez){t=ey;side=1;}else{t=ez;side=2;}
@@ -160,9 +177,13 @@ bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
  return false;
 }
 
+inline bool walk(V o,V d,Hit3&h,bool shadow,bool dry=false){
+ return shadow?walkRay<true>(o,d,h,dry):walkRay<false>(o,d,h,dry);
+}
+
 // ------------------------------------------------------------------ actors, creatures, items
 const int ROW=36;
-struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;};
+struct Part{V pos,h,ax[3];int u,v,w,l,d,layer,face,tex,mirror,voff,skin,foot;float emit,rim,gloss;V tint;float bevel,sheen;};
 struct Group{V c,h;int a,b;};
 struct Node7{V c,h;int a,b,next;};
 #ifdef DANGER_PAIRS
@@ -318,7 +339,10 @@ bool actors(const Scene&s,V o,V d,Hit3&h,bool shadow,int root=0){
     if(b.layer&&c[3]<100)continue;if(shadow)return true;col=linear(c)*b.tint;em=col*b.emit;
     if(s.glow){const uint8_t*g=s.glow+4*(b.skin*4096+v*64+u);em=em+linear(g)*(g[3]*6.f/255);}
    }
-   best=i;h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
+   best=i;h.t=t;h.n=b.ax[a]*(front?1.f:-1.f);
+   h.geom=h.n;h.sheen=b.sheen;
+   if(b.bevel>0)h.n=edgeNormal(b,m,a,h.geom,d);
+   h.c=col;h.e=em;h.actor=true;h.leafy=false;h.b=-1;h.rim=b.rim;h.gloss=b.gloss;found=true;
   }
  }
  return found;
@@ -332,8 +356,21 @@ extern "C" void bake(int sweeps,int warm){
  const size_t N=size_t(D)*D*H;const int off[6]={1,-1,H,-H,D*H,-D*H};
  if(vol.size()!=N*4){vol.assign(N*4,0);warm=0;}
  if(!warm)fill(vol.begin(),vol.end(),0.f);
- openv.resize(N);sunv.resize(N);skyv.resize(N);vector<float>src(N*3);
  bool sunny=luma(env.sunColor)>.001f;
+ // Exact cold solution for a world with no terrain. Actor and prop
+ // intersections, point lights and all camera samples still run normally.
+ // No solid neighbours or emitters => zero RGB on every sweep. The sky
+ // channel is forced to one in the interior; boundary cells stay zero.
+ if(!hasVoxels&&!warm&&sweeps>0){
+  openv.assign(N,1);sunv.assign(N,sunny);skyv.assign(N,1);
+  #pragma omp parallel for
+  for(int x=1;x<D-1;x++)for(int z=1;z<D-1;z++)for(int y=1;y<H-1;y++)
+   vol[at(x,z,y)*4+3]=1.f;
+  halfvol.assign(size_t(HD)*HD*HH*4,0.f);
+  if(sunny)for(size_t i=3;i<halfvol.size();i+=4)halfvol[i]=1.f;
+  return;
+ }
+ openv.resize(N);sunv.resize(N);skyv.resize(N);vector<float>src(N*3);
  #pragma omp parallel for schedule(dynamic,4)
  for(int X=0;X<D;X++)for(int Z=0;Z<D;Z++){
   bool sky=true;
@@ -588,10 +625,13 @@ V radiance(const Scene&s,V o,V d,int depth,Rnd r,float*dist,bool dry=false,int r
   else{float sp=cell(int(floorf(p.x*16)),int(floorf(p.z*16)),int(env.time*2));if(sp>.9965f)out=out+E*.6f;}
   return fogged(o,d,h.t,out,r.a,false,steps);
  }
- surface3(h,p);float ao=h.actor?1:h.leafy?.95f:corner(h,p),q[4];V from=p+h.n*.5f;volume(from,q);
+ surface3(h,p);float ao=h.actor?1:h.leafy?.95f:corner(h,p),q[4];V from=p+h.n*.5f;
+ if(env.gi==0 && env.skylight.x==0 && env.skylight.y==0 && env.skylight.z==0 && env.flash==0)
+  q[0]=q[1]=q[2]=q[3]=0;
+ else volume(from,q);
  if(!h.actor&&h.n.y>.5f&&h.t<60)for(V f:s.feet){V w=f-p;float k=sat(1-(w.x*w.x+w.z*w.z)*5)*sat(1-fabsf(w.y)*1.6f);ao*=1-.55f*k*k;}
  V E=V{max(0.f,q[0]),max(0.f,q[1]),max(0.f,q[2])}*env.gi+env.ambient*(.8f+.2f*h.n.y)+env.skylight*(q[3]*(.74f+.26f*h.n.y));E=E*ao;
- V start=p+h.n*.002f;float nd=h.leafy?.65f:h.n.dot(env.sunDir);
+ V highlight{};V start=p+(h.actor?h.geom:h.n)*.002f;float nd=h.leafy?.65f:h.n.dot(env.sunDir);
  if(nd>0&&luma(env.sunColor)>.001f){
   V u,v;basis(env.sunDir,u,v);V sd=(env.sunDir+u*((r.a-.5f)*env.sunSize)+v*((r.b-.5f)*env.sunSize)).unit();Hit3 k;k.t=170;
   if(!actors(s,start,sd,k,true)&&!walk(start,sd,k,true)){float w=1;if(env.caustics>0)w=.55f+env.caustics*caustic((p.x+p.y*.4f)*.55f,(p.z+p.y*.3f)*.55f,env.time*.8f);E=E+env.sunColor*(nd*w);}
@@ -600,10 +640,20 @@ V radiance(const Scene&s,V o,V d,int depth,Rnd r,float*dist,bool dry=false,int r
   float*l=lamps+j*7;V dir=read(l)-p;float d2=dir.dot(dir),R=l[6];if(d2>=R*R)continue;float dd=sqrtf(d2);dir=dir*(1/max(dd,1e-4f));
   float nl=h.leafy?.6f:dir.dot(h.n);if(nl<=0)continue;float w=1-d2*d2/(R*R*R*R);w=w*w*nl/(d2+.55f);V L=read(l+3)*w;if(luma(L)<.004f)continue;
   Hit3 k;k.t=dd-.05f;if(depth==0&&(walk(start,dir,k,true)||actors(s,start,dir,k,true)))continue;E=E+L;
+  if(h.sheen>0){
+   float spec=sat(h.n.dot((dir-d).unit()));
+   highlight=highlight+L*(h.sheen*powf(spec,32.f));
+  }
  }
  if(h.rim>0)E=E+env.keyColor*(h.rim*max(0.f,h.n.dot(env.keyDir)))+env.rimColor*(h.rim*max(0.f,h.n.dot(env.rimDir)));
  if(env.flash>0)E=E+env.flashColor*(env.flash*.8f*q[3]*(.6f+.4f*h.n.y));
- V out=h.c*E+h.e;float rf=h.actor?h.gloss:mats[h.b].reflect;
+ V out=h.c*E+h.e;
+ if(h.sheen>0){
+  float rim=1.f-sat(-d.dot(h.n));
+  float key=sat(h.n.dot((env.keyDir-d).unit()));
+  out=out+highlight+(env.rimColor*(.28f*rim*rim*rim*rim)+env.keyColor*(.35f*powf(key,28.f)))*h.sheen;
+ }
+ float rf=h.actor?h.gloss:mats[h.b].reflect;
  if(rf>0&&depth<1&&h.t<130){
   const Mat&m=h.actor?mats[0]:mats[h.b];V n=h.n;
   if(m.wet>0&&n.y>.5f){float pud=ramp(.36f,.58f,vn({p.x*.33f,3,p.z*.33f})*.7f+vn({p.x*1.1f,5,p.z*1.1f})*.3f);rf*=.22f+.78f*pud;n=mix(n,ripple(p*2.4f,.03f),m.wet*pud).unit();}
@@ -627,7 +677,7 @@ extern "C" void render_hdr(const float*rows,int count,const uint8_t*skins,const 
  for(int i=0;i<count;i++,rows+=ROW){
   float*p=(float*)rows;Part b;b.pos=read(p);b.h=read(p+3);for(int j=0;j<3;j++)b.ax[j]=read(p+6+3*j);
   b.u=p[15];b.v=p[16];b.w=p[17];b.l=p[18];b.d=p[19];b.layer=p[20];b.face=p[21];b.tex=p[22];b.mirror=p[23];b.voff=p[24];b.emit=p[25];
-  int grp=p[26];b.tint=read(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];
+  int grp=p[26];b.tint=read(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];b.bevel=p[34];b.sheen=p[35];
   if(grp!=last){shut();s.groups.push_back({{},{},int(s.parts.size()),0});ga={1e5,1e5,1e5};gb={-1e5,-1e5,-1e5};last=grp;}
   V e{fabsf(b.ax[0].x)*b.h.x+fabsf(b.ax[1].x)*b.h.y+fabsf(b.ax[2].x)*b.h.z,fabsf(b.ax[0].y)*b.h.x+fabsf(b.ax[1].y)*b.h.y+fabsf(b.ax[2].y)*b.h.z,fabsf(b.ax[0].z)*b.h.x+fabsf(b.ax[1].z)*b.h.y+fabsf(b.ax[2].z)*b.h.z};
   e=e+V{.001f,.001f,.001f};grow(ga,gb,b.pos-e,b.pos+e);grow(mn,mx,b.pos-e,b.pos+e);
@@ -687,7 +737,7 @@ extern "C" void render_hdr_budget(const float*rows,int count,const uint8_t*skins
  for(int i=0;i<count;i++,rows+=ROW){
   float*p=(float*)rows;Part b;b.pos=read(p);b.h=read(p+3);for(int j=0;j<3;j++)b.ax[j]=read(p+6+3*j);
   b.u=p[15];b.v=p[16];b.w=p[17];b.l=p[18];b.d=p[19];b.layer=p[20];b.face=p[21];b.tex=p[22];b.mirror=p[23];b.voff=p[24];b.emit=p[25];
-  int grp=p[26];b.tint=read(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];
+  int grp=p[26];b.tint=read(p+27);b.skin=p[30];b.foot=p[31];b.rim=p[32];b.gloss=p[33];b.bevel=p[34];b.sheen=p[35];
   if(grp!=last){shut();s.groups.push_back({{},{},int(s.parts.size()),0});ga={1e5,1e5,1e5};gb={-1e5,-1e5,-1e5};last=grp;}
   V e{fabsf(b.ax[0].x)*b.h.x+fabsf(b.ax[1].x)*b.h.y+fabsf(b.ax[2].x)*b.h.z,fabsf(b.ax[0].y)*b.h.x+fabsf(b.ax[1].y)*b.h.y+fabsf(b.ax[2].y)*b.h.z,fabsf(b.ax[0].z)*b.h.x+fabsf(b.ax[1].z)*b.h.y+fabsf(b.ax[2].z)*b.h.z};
   e=e+V{.001f,.001f,.001f};grow(ga,gb,b.pos-e,b.pos+e);grow(mn,mx,b.pos-e,b.pos+e);
@@ -835,7 +885,7 @@ extern "C" int post_size(){return sizeof(Post)/sizeof(float);}
 struct Pic{int w=0,h=0;vector<float>p;};
 Pic shrink(const Pic&a,bool first,float knee){
  Pic b;b.w=max(1,a.w/2);b.h=max(1,a.h/2);b.p.resize(size_t(b.w)*b.h*3);const float W[4]={.125f,.375f,.375f,.125f};
- #pragma omp parallel for
+ #pragma omp parallel for if(b.w*b.h>=8192)
  for(int y=0;y<b.h;y++)for(int x=0;x<b.w;x++){
   V s{};float t=0;
   for(int j=0;j<4;j++)for(int i=0;i<4;i++){
@@ -862,14 +912,14 @@ extern "C" void finish(const float*hdr,const float*depth,int w,int h,const float
   vector<Pic>m;m.push_back(shrink(full,true,g.knee));while(m.size()<7&&min(m.back().w,m.back().h)>8)m.push_back(shrink(m.back(),false,0));
   if(g.streak>0&&m.size()>2){
    Pic&a=m[1];Pic b=a;
-   #pragma omp parallel for
+   #pragma omp parallel for if(a.w*a.h>=8192)
    for(int y=0;y<a.h;y++){V c{};float k=1-6.f/a.w;for(int x=0;x<a.w;x++){float*q=&a.p[3*(size_t(y)*a.w+x)],*r=&b.p[3*(size_t(y)*a.w+x)];c=c*k+V{q[0],q[1],q[2]}*(1-k);r[0]=c.x;r[1]=c.y;r[2]=c.z;}c={};for(int x=a.w-1;x>=0;x--){float*q=&a.p[3*(size_t(y)*a.w+x)],*r=&b.p[3*(size_t(y)*a.w+x)];c=c*k+V{q[0],q[1],q[2]}*(1-k);r[0]+=c.x;r[1]+=c.y;r[2]+=c.z;}}
    #pragma omp parallel for
    for(size_t i=0;i<a.p.size()/3;i++){a.p[i*3]+=g.streak*b.p[i*3]*.45f;a.p[i*3+1]+=g.streak*b.p[i*3+1]*.7f;a.p[i*3+2]+=g.streak*b.p[i*3+2]*1.3f;}
   }
   for(int i=int(m.size())-2;i>=0;i--){
    Pic&a=m[i];const Pic&b=m[i+1];
-   #pragma omp parallel for
+   #pragma omp parallel for if(a.w*a.h>=8192)
    for(int y=0;y<a.h;y++)for(int x=0;x<a.w;x++){
     float X=(x+.5f)*b.w/a.w,Y=(y+.5f)*b.h/a.h;V s=tap(b,X,Y)*.4f+(tap(b,X-.8f,Y)+tap(b,X+.8f,Y)+tap(b,X,Y-.8f)+tap(b,X,Y+.8f))*.15f;
     float*o=&a.p[3*(size_t(y)*a.w+x)];o[0]=o[0]*.45f+s.x*.75f;o[1]=o[1]*.45f+s.y*.75f;o[2]=o[2]*.45f+s.z*.75f;

@@ -5,7 +5,11 @@ import clock8
 
 def options():
     from face7 import EXPR, LAUGHS
-    return dict(version='9.1',blood_turbo=clock8.turbo,blood_cinema=clock8.cinema,backend='Blood 0.0.23' if clock8.lib else 'portable',fps=30,
+    info=dict(version="9.1")
+    if os.getenv("DANGER_STUDIO10")=="1":
+        import studio10
+        info.update(version='10.1',blood_adjacency=studio10.native_topology,blood_studio=studio10.native)
+    return dict(**info,blood_turbo=clock8.turbo,blood_cinema=clock8.cinema,backend='Blood 0.0.23' if clock8.lib else 'portable',fps=30,
         faces=sorted(set(EXPR)|set(LAUGHS)|{'laugh'}),
         skins=sorted(p.stem for p in (Path(__file__).parent/'assets/skins/danger').glob('*.png')),
         example={'skin':'Fuxion','beats':[[0,'calm',0,40],[20,'shock',-16,28],[42,'smirk',8,36]],'frames':64},

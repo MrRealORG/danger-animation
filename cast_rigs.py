@@ -85,9 +85,42 @@ def cube(c,geo,tex,mirror):
         if len(q)>4:st=np.roll(st,int(q[4]/90),axis=0)
         ids=[0,1,2,0,2,3]
         yield points[i][[1,0,3,2]][ids],st[ids]
+def _plain_obj(text):
+    """Fast path for homogeneous triangular or quad OBJ streams. Preserve fan order."""
+    import re
+    vertices=[]; uv=[]; faces=[]
+    for line in text.splitlines():
+        if line.startswith('v '):vertices.append(line[2:])
+        elif line.startswith('vt '):uv.append(line[3:])
+        elif line.startswith('f '):faces.append(line[2:])
+        elif line.lstrip().split(None,1)[:1] in (['v'],['vt'],['f']):return
+    if not faces:return
+    corners=len(faces[0].split())
+    if corners not in (3,4):return
+    pattern=re.compile(r'\d+/\d+/\d+(?: +\d+/\d+/\d+){%d} *$'%(corners-1))
+    if not all(pattern.fullmatch(line) for line in faces):return
+    if not all(len(line.split())==3 for line in vertices) or not all(len(line.split())==2 for line in uv):return
+    v=np.fromstring(' '.join(vertices),sep=' ')
+    t=np.fromstring(' '.join(uv),sep=' ')
+    idx=np.fromstring(' '.join(faces).replace('/',' '),sep=' ',dtype=np.int64)
+    if len(v)!=len(vertices)*3 or len(t)!=len(uv)*2 or len(idx)!=len(faces)*corners*3:return
+    ids=idx.reshape(-1,corners,3)
+    if corners==4:ids=ids[:,[0,1,2,0,2,3],:]
+    ids=ids.reshape(-1,3)-1
+    pts=v.reshape(-1,3)[ids[:,0]]
+    pts[:,1]-=pts[:,1].min()
+    pts*=32/max(np.ptp(pts,axis=0))
+    tex=t.reshape(-1,2)[ids[:,1]]
+    tex[:,1]=1-tex[:,1]
+    return pts,tex
+
 def mesh(path):
+    text=path.read_text(errors='replace')
+    if len(text)>1000000:
+        parsed=_plain_obj(text)
+        if parsed is not None:return parsed
     v=[];uv=[];tris=[]
-    for line in path.read_text(errors='replace').splitlines():
+    for line in text.splitlines():
         a=line.split()
         if not a:continue
         if a[0]=='v':v.append(list(map(float,a[1:4])))
@@ -226,6 +259,12 @@ def bind(e,p,f,hidden=None):
                 import ghostfilm
                 arr=np.ascontiguousarray(ghostfilm.apparition(arr,item,f),np.float32)
             if arr is not None:e.cast_add(arr.ctypes.data,len(arr),img.ctypes.data,img.shape[1],img.shape[0]*(-1 if item.get('performance') or item.get('silhouette') else 1))
+            if arr is not None and p.get("studio10") and item.get("smooth", True):
+                import studio10
+                ns=studio10.normals(arr,item.get("crease",55))
+                e.cast_normals.argtypes=[C.c_void_p,C.c_int]
+                e.cast_normals.restype=None
+                e.cast_normals(ns.ctypes.data,len(ns))
             for child,data in zip(item.get('attachments',[]),children):
                 add(child,data,sockets[child.get('bone','head')])
     for item,data in zip(p['cast'],p['_cast']):

@@ -67,6 +67,8 @@ def main(argv=None):
     ap.add_argument('--denoise',type=float,default=0.,help='Blood edge-aware filter strength 0..1')
     ap.add_argument('--contact',type=float,default=0.,help='Blood contact shadows and colour bounce 0..1')
     ap.add_argument('--frame-cache',type=int,default=0,help='Lossless PNG frame cache budget in MiB')
+    ap.add_argument('--t4',action='store_true',help='Require CUDA and use fresh GPU lens rendering')
+    ap.add_argument('--fresh',action='store_true',help='Ignore earlier render chunks and frames')
     a = ap.parse_args(argv); os.environ.setdefault("OMP_NUM_THREADS", str(a.threads or os.cpu_count() or 4)); sys.path.insert(0, str(ROOT)); c = a.command
     if c == "discover": import properties7; [print(f"{r['path']:<34}{str(r['default']):<14}{str(r['min']) + '..' + str(r['max']):<16}{r['unit']:<9}{r['about']}") for r in properties7.discover(a.file or "")]; return
     if c == "schema": s = json.dumps(schema(), indent=1); Path(a.out).write_text(s) if a.out else print(s); return
@@ -83,9 +85,15 @@ def main(argv=None):
         if f.resolve() == Path(a.file).resolve(): raise ValueError("choose another output with -o")
         import danger; danger.relocate(p, Path(a.file).resolve().parent, f.resolve().parent) if f.resolve().parent != Path(a.file).resolve().parent else None; f.write_text(patch7.dump(p)); return out(dict(wrote=str(f), **s))
     import render7
+    if a.t4:
+        if c not in ('frame','render'): ap.error('--t4 requires frame or render')
+        os.environ.update(DANGER_T4='1',DANGER_REQUIRE_GPU='1')
+        a.gpu=a.fresh=True
+    if a.fresh and a.frame_cache: ap.error('--fresh and --t4 exclude --frame-cache')
     kw = dict(size=render7.size_of(a.size) if a.size else None, fps=a.fps, quality=a.quality, samples=a.samples, spatial=a.spatial, shutter=a.shutter, fit=a.fit, scale=a.scale, look=a.look, adaptive=True if a.fast else None, cpu=not a.gpu, threads=a.threads)
     if c == "budget": return out(render7.budget(a.file, a.minutes, kw["size"] or (1080, 1080), a.fps or 30, not a.gpu))
     job = render7.setup(a.file, denoise=a.denoise, contact=a.contact, frame_cache=a.frame_cache, **kw)
+    job["fresh"]=a.fresh
     if c == "check": import patch7; return out(dict(ok=True, scene=a.file, source_frames=job["source"], output_frames=job["frames"], fps=job["fps"], size=job["out"], actors=[x["name"] for x in job["p"]["actors"]], markers=job["p"].get("v7", {}).get("markers", {})))
     dst = a.out or f"output/{Path(a.file).stem}" + {"render": ".mp4", "path": "-camera.svg"}.get(c, f"-{int(a.frame):04}.png"); Path(dst).parent.mkdir(parents=True, exist_ok=True)
     if c == "frame": render7.frame(job, int(a.frame)).save(dst); return out(dict(wrote=dst, device=job["device"]))

@@ -10,6 +10,9 @@ ALIASES = {"leftArm": "armL", "rightArm": "armR", "leftLeg": "legL", "rightLeg":
 
 # name: (type, default, lo, hi, unit, about)
 S = lambda d, lo, hi, u, a: ("scalar", d, lo, hi, u, a)
+HAND={k:S(.28,0,1,"0..1","Finger flexion. Individual digits override curl") for k in ("curl","thumb","index","middle","ring","pinky")}
+HAND["spread"]=S(.12,-1,1,"-1..1","Fan the four fingers")
+INERTIA=S(0,0,1,"0..1","Spring follow-through before locks")
 SIZE = S(1., .01, 20, "x", "Size multiplier. 125%, 1.25x or 1.25")
 FACE = {
     "jaw.open": S(0, 0, 1, "0..1", "Jaw drop. 0 is a clean closed mouth"), "jaw.rotate": S(0, -14, 14, "deg", "Sideways jaw rotation"),
@@ -79,6 +82,10 @@ def lookup(path, actors=(), objects=()):
         k = {"eyes": ("eyes.scale",), "eye": ("eyes.scale",), "brows": ("browL.scale", "browR.scale"), "mouth": ("mouth.scale",)}[rest[0]]
         return [(f"{head}.face.{n}", FACE[n], None) for n in k]
     bone = ALIASES.get(rest[0], rest[0])
+    if bone in ("hands","handR","handL") and len(rest)==2 and rest[1] in HAND:
+        return [(f"{head}.{b}.{rest[1]}",HAND[rest[1]],None) for b in GROUPS.get(bone,(bone,))]
+    if rest[1:]==["inertia"] and bone in BONES and not bone.startswith(("hand","foot")):
+        return [(f"{head}.{bone}.inertia",INERTIA,None)]
     if bone in GROUPS:
         if bone in LIMBS and len(rest) > 1 and rest[1] in LIMB: return [(f"{head}.{bone}.{rest[1]}", LIMB[rest[1]], None)]
         return [r for b in GROUPS[bone] for r in _pick(f"{head}.{b}", BONE, rest[1:])]
@@ -117,5 +124,6 @@ def number(text, spec=None, path=""):
 def discover(filter="", actor="ACTOR", obj="OBJECT"):
     rows = []
     add = lambda pre, table: rows.extend(dict(path=f"{pre}.{k}", type=v[0], default=v[1], min=v[2], max=v[3], unit=v[4], about=v[5]) for k, v in table.items())
+    add(actor+".handR",HAND); add(actor+".handL",HAND); add(actor+".head",{"inertia":INERTIA})
     add(actor, ACTOR); add(actor + ".BONE", BONE); add(actor + ".LIMB", LIMB); add(actor + ".face", FACE); add(obj, OBJECT); add("camera", CAMERA)
     return [r for r in rows if filter.lower() in (r["path"] + r["about"]).lower()]

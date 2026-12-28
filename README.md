@@ -1,3 +1,20 @@
+# Danger Animation 10.1 · Fresh CPU rendering
+
+[Run the engine and reproduce the benchmark](V101.md) · [Raw data](bench101.json)
+
+Blood mesh processing and direct-light optimizations. On six fresh CPU frames, rendering took 3.22 s versus 7.41 s with identical pixels. After the first frame the measured gain was 1.36×.
+
+# Danger Animation 10.0 · Blood Studio
+
+[Setup, new controls, benchmarks and sample scenes](V10.md) · [Last Sip 4K and Colab](LAST-SIP.md)
+
+```sh
+python danger10.py options
+python danger10.py render scenes/v10/grip.d7 --size 720x720 --quality studio -o grip.mp4
+```
+
+## Earlier releases
+
 # Danger Animation 9.1 · Blood Turbo
 
 [Quick start, optional lighting and denoising, caching and v9 comparison](V91.md)

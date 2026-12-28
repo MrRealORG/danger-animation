@@ -69,8 +69,13 @@ def gpu_library():
     flag=lambda k:os.environ.get(k,'1').strip().lower() not in ('0','false','no','off')
     e.gpu_options.argtypes=[C.c_int,C.c_int];e.gpu_options.restype=None;e.gpu_options(int(flag('DANGER_GPU_BAKE')),int(flag('DANGER_GPU_POST')))
     P,I=C.c_void_p,C.c_int;e.render_hdr_gpu.argtypes=[P,I,P,I,P,I,P,I,I,I,I,P,P,I];e.render_hdr_gpu.restype=I
+    e.resolve_t4.argtypes=[P,P,I,I,I]+[C.c_float]*4
+    e.resolve_t4.restype=I
     print(f'[gpu] rendering on {e.gpu_name().decode()}',file=sys.stderr);return e
 def library(cpu_only=False):
+    # Avoid busy-spinning during Python pose generation and small post passes.
+    # Explicit OpenMP policy supplied by the user always wins.
+    os.environ.setdefault("OMP_WAIT_POLICY","PASSIVE")
     e=gpu_library() if not cpu_only and gpu_wanted() else None
     if e is not None:return bind(e,True)
     if required() and not cpu_only:raise ValueError('CUDA unavailable. Select a GPU runtime with nvcc and check the build log.')
@@ -104,6 +109,13 @@ class Handle:
         if len(base):h.apply(base)
         if h.grid is None:
             g=np.empty((224,224,72),np.uint16);h.lib.read_grid(g.ctypes.data);h.lib.load_grid(g.ctypes.data)
+        # No contribution from the volume if the entire unchanging shot setup
+        # has zero GI, sky, sun, flash and air scattering. Keep dynamic scenes
+        # on the original bake path, including any possible lightning triggers.
+        h.direct_only = (not h.lib.gpu and not events and "v7" not in p and dim not in dimensions.REGISTRY
+            and not any(p.get(k) for k in ("particles","ambience","emitters","_emit","weather","grade","ghost","cfx","creatures"))
+            and not any(sh.get("look") or sh.get("grade") for sh in p["shots"])
+            and all(np.asarray(h.look[k]).ndim<=1 and not np.any(np.asarray(h.look[k])) for k in ("sunColor","gi","skylight","flash","rainStreak","shafts","glow")))
         h.queue=events;h.cursor=0;h.restore={pos:h.lib.query(*pos) for _,ch in events for *xyz,k in ch for pos in [tuple(xyz)]}
     def _tiles(h,tiles):
         h.tiles=tiles
@@ -120,6 +132,8 @@ class Handle:
     def light(h,env,sun):
         """Rebake the light volume after edits or when the sun has moved noticeably."""
         h.lib.set_env(env.ctypes.data,len(env));moved=h.sun is None or np.abs(sun-h.sun).max()>.012
+        if h.direct_only:
+            return
         if not h.fresh or moved:h.lib.bake(h.sweeps if h.sun is None else 8,h.sun is not None);h.fresh=True;h.sun=sun
 
 # ------------------------------------------------------------------ camera
@@ -191,6 +205,12 @@ def trace(e,rig,pixels,glow,view,W,H,spp,first,hdr,z,batch=0,adaptive=False):
         e.render_hdr_adaptive(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data,0.065)
     else:
         e.render_hdr(rig.ctypes.data,len(rig),pixels.ctypes.data,g,view.ctypes.data,W,H,spp,first,hdr.ctypes.data,z.ctypes.data)
+def device_lens(p):
+    # These three effects need host HDR and depth before the lens stage.
+    r=p['render']
+    return (required() and os.environ.get('DANGER_T4')=='1'
+            and not (r.get('denoise') or r.get('contact') or p.get('ghost')))
+
 def evaluate(p,pixels,h,frame,extra=None):
     """Render one v6.0 graded frame with collision-avoiding camera, 2-bone IK, volumetric atmosphere,
     anamorphic bokeh, CineGlow 6.0 & CelForge 6.0 shaders, and adaptive supersampling."""
@@ -207,6 +227,7 @@ def evaluate(p,pixels,h,frame,extra=None):
     if v7 is not None:data.update({k[5:]:(x if np.isscalar(x:=v7.value(k,center,value(data.get(k[5:],0),center))) else [float(q) for q in x]) for k in v7.tracks if k.startswith('look.')})
     hdr=np.zeros((H,W,3),np.float32);depth=np.empty((H,W),np.float32);order=sorted(range(N),key=lambda i:abs((i+.5)/N-.5));keep=None
     adaptive=r.get('adaptive',False)
+    defer=device_lens(p)
     for n,i in enumerate(order):
         f=center+((i+.5)/N-.5)*r['shutter']/360*ratio if v7 is None else fx7.skip_time(v7,v7.scene_time((frame+.5)*ratio+((i+.5)/N-.5)*r['shutter']/360*ratio));f=max(t0,min(t1-1e-6,f));f=camera5.retime(shot,f);h.seek(f);cam,roll=camera(p,shot,f,h=h);ctx=particles.Context(p,h,f,cam)
         env=pack(FIELDS,data|dict(time=f/p['fps'],flash=value(data['flash'],f)+ctx.flash),f);sun=pack([('sunDir',3),('sunColor',3)],data,f);h.light(env,sun)
@@ -215,13 +236,19 @@ def evaluate(p,pixels,h,frame,extra=None):
         rows,lamps=animations.stage(p,pixels,f,e,camera5.hidden(shot))
         if p.get('fractures'):rows+=cfx.debris(p,f,h=h)
         rows+=creatures.stage(p,f,len(rows));lamps=np.array(lamps+ctx.lamps,np.float32).reshape(-1,7);e.lights(len(lamps),lamps.ctypes.data)
+        # Studio material controls are appended after all rig and prop rows.
         rig=np.array(rows,np.float32).reshape(-1,36);focus=camera5.focus_distance(p,shot,cam,f)
+        if p.get("studio10"):
+            import studio10
+            studio10.materials(rig,p)
         if v7 is not None:focus=camera7.focus(v7,p,f,focus,h,cam)
         view=np.array([*cam,roll,0,focus,(i+.5)/N,((i*7+3)%N+.5)/N],np.float32);glow=p.get('_glow');z=depth if not n else np.empty((H,W),np.float32)
         batch=(4 | int(n==0) | (2 if n==N-1 else 0)) if required() else 0
+        if defer:batch |= 8
         trace(e,rig,pixels,glow,view,W,H,r['spatial'],i*r['spatial'],hdr,z,batch,adaptive=adaptive)
         if not n:keep=(f,cam,view,focus,rig,roll)
-    hdr/=N;f,cam,view,focus,rig,roll=keep;blur=value(shot.get('blur',0),f)
+    if not defer:hdr/=N
+    f,cam,view,focus,rig,roll=keep;blur=value(shot.get('blur',0),f)
     if v7 is not None:blur=v7.value('camera.aperture',f,blur)
     if r.get('denoise') or r.get('contact'):
         hdr=clock8.finish(hdr,depth,r.get('denoise',0),r.get('contact',0))
@@ -230,8 +257,11 @@ def evaluate(p,pixels,h,frame,extra=None):
         ghostfilm.edge_light(hdr,depth,f,focus)
     if p.get('studio9') and 'blur' not in shot and (v7 is None or 'camera.aperture' not in v7.tracks):
         blur=.008
-    if blur:
-        aspect=float(value(shot.get('bokehAspect',data.get('bokehAspect',1.0)),f))
+    aspect=float(value(shot.get('bokehAspect',data.get('bokehAspect',1.0)),f)) if blur else 1.
+    if defer:
+        if not e.resolve_t4(hdr.ctypes.data,depth.ctypes.data,W,H,N,focus,blur,.022,aspect):
+            raise RuntimeError('CUDA lens resolve failed')
+    elif blur:
         e.bokeh_v6(hdr.ctypes.data,depth.ctypes.data,W,H,focus,blur,.022,aspect)
     sprites=particles.collect(p,h,f,cam,shot,r['shutter']/360*ratio/p['fps'])
     if p.get('titles'):import titles
@@ -247,6 +277,9 @@ def evaluate(p,pixels,h,frame,extra=None):
     if cg:shaders6.apply_cineglow(hdr,depth,cg,f/p['fps'])
     if extra:post.update(extra)
     if p.get("studio9"):clock8.studio(hdr)
+    if p.get("studio10"):
+        import studio10
+        hdr=studio10.film(hdr,p.get("film10",.78))
     out=np.empty((H,W,3),np.uint8);q=pack(POST,post,f);e.finish(hdr.ctypes.data,depth.ctypes.data,W,H,q.ctypes.data,out.ctypes.data)
     im=Image.fromarray(out)
     # Shader 2: CelForge 6.0 (stylized depth+luma outline, cel quantization & hatch shader!)

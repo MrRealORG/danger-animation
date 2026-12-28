@@ -1,6 +1,6 @@
 Package {
     name: "dangerclock"
-    version: "0.2.0"
-    ffi: Ffi { symbols: ["danger_settle", "danger_hit", "danger_impulse", "danger_spring", "danger_recoil", "danger_beat", "danger_curves", "danger_grade", "danger_budget", "danger_tiles", "danger_chain", "danger_pose", "danger_finish"] }
+    version: "0.3.1"
+    ffi: Ffi { symbols: ["danger_settle", "danger_hit", "danger_impulse", "danger_spring", "danger_recoil", "danger_beat", "danger_curves", "danger_grade", "danger_budget", "danger_tiles", "danger_chain", "danger_pose", "danger_finish", "danger_normals", "danger_inertia", "danger_film", "danger_ballistic", "danger_adjacency"] }
     entry: "dangerclock.main"
 }

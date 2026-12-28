@@ -27,7 +27,8 @@ def pose(st, a, f):
     """12x3 pose matrix with per-bone time ramps, additive rotation tracks, channel locks and lag."""
     n = a["name"]; t = st.time(f"actor:{n}", f); m = anim.active(a, t)
     for b, i in anim.I.items():
-        if i < 2: continue
+        if i < 1: continue
+        if b=="spin": b="body"
         key = f"bone:{n}.{b}"
         if key in st.maps: m[i] = anim.active(a, st.time(key, t))[i]
         bt = st.time(key, t); path = f"{n}.{b}.rotation"
@@ -37,10 +38,14 @@ def pose(st, a, f):
 
 def settled(st, a, f):
     m, t = pose(st, a, f); n = a["name"]
+    if n in st.inertial:
+        import studio10
+        studio10.inertia(st,a,f,m,t,pose,anim.I)
     for L in st.channel_locks.get(n, ()):
+        if L["bone"] in ("handR","handL"):continue
         w = L["w"](f)
         if w > 0:
-            hold = pose(st, a, L["from"])[0]; i = anim.I[L["bone"]]
+            hold = pose(st, a, L["from"])[0]; i = anim.I["spin" if L["bone"]=="body" else L["bone"]]
             for ax in L["axes"]: m[i, ax] += (hold[i, ax] - m[i, ax]) * w
     for F in st.follow.get(n, ()):
         if not F["from"] <= f <= F["to"]: continue
@@ -164,6 +169,23 @@ def skeleton(a, f, p=None, e=None, locks=True):
                     _, end, R1, R2 = ik6.solve_two_bone(root, aim, l1, l2, pole, .9998)
                     place(q, R1, R2)
                     b.report.append(dict(lock=C["id"], limb=part + q, target=goal.tolist(), error=float(np.linalg.norm(b[part + q][0] - goal)) if w >= .999 else None, reachable=bool(ok), strength=w))
+    for q in "RL":
+        name="hand"+q
+        path=f"{n}.{name}.rotation"
+        if path in st.tracks:
+            origin,frame=b[name]
+            def wrist(at):
+                local=st.time(f"bone:{n}.{name}",st.time("actor:"+n,at))
+                return np.array(st.value(path,local,np.zeros(3)),float)
+            angles=wrist(f)
+            for lock in st.channel_locks.get(n,()):
+                if lock["bone"]!=name:continue
+                weight=lock["w"](f)
+                if weight>0:
+                    held=wrist(lock["from"])
+                    for axis in lock["axes"]:
+                        angles[axis]+=((held[axis]-angles[axis]+180)%360-180)*weight
+            b[name]=(origin,frame @ anim.turn(angles))
     if len(st.cache) > 512: st.cache.clear()
     st.cache[key] = (b, s, m); return b, s, m
 
@@ -189,10 +211,13 @@ def body(a, idx, f, p=None, e=None):
             oA, MA = b[up + q]; oB, MB = b[lo + q]; oE = b[end + q][0]; sA, sB, sE = size[up + q], size[lo + q], size[end + q]
             L = b.limb and b.limb[("limbArm" if up == "arm" else "limbLeg") + q]; shr = .01 * (q == "L" and up == "leg")
             if L and any(abs(L[k]) > 1e-4 for k in ("bend", "side", "taper", "twist")) or L and abs(L["stretch"] - 1) > 1e-4:
-                _curved(part, L, oA, MA, oB, MB, sA, sB, sE, w, uv, uv2, up, mir, c0); continue
+                _curved(part, L, oA, MA, oB, MB, sA, sB, sE, w, uv, uv2, up, mir, c0, b[end+q][1] if up=="arm" and st.has(f"{n}.hand{q}.rotation") else None); continue
             if up == "arm": part(oA, MA, [0, -1, 0], [w, 6, 4], uv, uv2, sA, 0, mirror=mir)
             else: part(oA, MA, [0, -3, 0], [w, 6, 4], uv, uv2, sA, 0, mirror=mir, shrink=shr)
-            if np.allclose(sB, sE): part(oB, MB, [0, -3, 0], [w, 6, 4], uv, uv2, sB, 6, mirror=mir, foot=up == "leg", shrink=shr)
+            if up=="arm" and st.has(f"{n}.hand{q}.rotation"):
+                part(oB,MB,[0,-2,0],[w,4,4],uv,uv2,sB,6,mirror=mir)
+                part(oE,b[end+q][1],[0,0,0],[w,2,4],uv,uv2,sE,10,mirror=mir)
+            elif np.allclose(sB, sE): part(oB, MB, [0, -3, 0], [w, 6, 4], uv, uv2, sB, 6, mirror=mir, foot=up == "leg", shrink=shr)
             else:  # independent hand or foot: split on a texel row, overlap hidden inside
                 part(oB, MB, [0, -2, 0], [w, 4, 4], uv, uv2, sB, 6, mirror=mir, shrink=shr); oC = oB + MB @ V(0, -4 * u * sB[1], 0)
                 part(oC, MB, [0, -1, 0], [w, 2, 4], uv, uv2, sE, 10, mirror=mir, foot=up == "leg", shrink=shr)
@@ -212,28 +237,86 @@ def body(a, idx, f, p=None, e=None):
     return rows
 
 
-def _curved(part, L, oA, MA, oB, MB, sA, sB, sE, w, uv, uv2, up, mir, c0):
-    """Bend the 12px chain with six overlapping two-texel slices. Endpoints stay on the joints."""
-    u = 1 / 16.; at = L["at"]; vol = L["stretch"] ** (-.5 * L["volume"]); u1 = 4. if up == "arm" else 6.; top = c0
-    bump = lambda x: max(0., 1 - ((x - at) / (at if x < at else 1 - at)) ** 2)
-    def point(y):  # y in texels from the top of the limb
-        d = y - top; seg = (oA, MA, sA, d) if d < u1 else (oB, MB, sB, d - u1); o, M, sz, q = seg
-        x = clamp(d / (12 - top)); return o + M @ V(L["side"] * bump(x) * u, -q * u * sz[1] * L["stretch"], L["bend"] * bump(x) * u), M, x
-    for i in range(6):
-        a0, M0, x0 = point(2 * i + 1e-4); a1, M1, x1 = point(2 * i + 2 - 1e-4); mid = (a0 + a1) / 2; ax = a0 - a1; ln = np.linalg.norm(ax); ax = ax / ln
-        z = (M0 + M1)[:, 2]; z = z - ax * (z @ ax); z /= np.linalg.norm(z); R = np.column_stack([np.cross(ax, z), ax, z]); xm = (x0 + x1) / 2
-        R = R @ anim.rotation(y=math.radians(L["twist"] * xm)); sz = (sA if i < (3 if up == "leg" else 3) else sB if i < 5 else sE).copy(); k = 1 - L["taper"] * xm
-        sz[0] *= k * vol; sz[2] *= k * vol; sz[1] = ln / (2 * u) * 1.16; part(mid, R, [0, 0, 0], [w, 2, 4], uv, uv2, sz, 2 * i, mirror=mir, foot=up == "leg" and i == 5, pad=.02)
+def _curved(part, L, oA, MA, oB, MB, sA, sB, sE, w, uv, uv2, up, mir, c0, wrist=None):
+    """Share the exact same knots on both sides of the joint. Preserve UV rows."""
+    u=1/16
+    stretch=L["stretch"]
+    vol=stretch**(-.5*L["volume"])
+    at=clamp(L["at"],.001,.999)
+    def knot(y):
+        x=clamp((y-c0)/(12-c0))
+        q=x/at if x<=at else (1-x)/(1-at)
+        base=(oA-MA[:,1]*((y-c0)*sA[1]*stretch*u) if y<=6 else
+              oB-MB[:,1]*((min(y,10)-6)*sB[1]+max(0,y-10)*sE[1])*stretch*u)
+        frame=ik6._blend_mat(MA,MB,x)
+        bump=frame @ V(L["side"],0,L["bend"])*smooth(q)*u
+        return base+bump,frame,x
+    points=[knot(y) for y in range(0,13,2)]
+    axes=[]
+    lengths=[]
+    for (a,A,_),(b,_,_) in zip(points,points[1:]):
+        length=np.linalg.norm(a-b)
+        axes.append((a-b)/length if length>1e-8 else A[:,1])
+        lengths.append(max(length,1e-6))
+    for i,axis in enumerate(axes):
+        a,A,x=points[i]; b,B,y=points[i+1]
+        z=(A+B)[:,2]; z-=axis*(axis@z)
+        if np.linalg.norm(z)<1e-7:
+            z=np.eye(3)[np.argmin(np.abs(axis))]
+            z-=axis*(axis@z)
+        z/=np.linalg.norm(z)
+        R=np.column_stack([np.cross(axis,z),axis,z])
+        xm=(x+y)*.5
+        R=R@anim.rotation(y=math.radians(L["twist"]*xm))
+        sz=np.array(sA if i<3 else sB if i<5 else sE,float)
+        sz[[0,2]]*=vol*(1-L["taper"]*xm)
+        def cover(j):
+            if not 0<=j<6:return 0.
+            cosine=clamp(axis@axes[j],-1.,1.)
+            return min(.46*lengths[i],.012*lengths[i]+u*max(sz[0],sz[2])*2*math.sqrt((1-cosine)/max(.001,1+cosine)))
+        top,bottom=cover(i-1),cover(i+1)
+        center=(a+b+axis*(top-bottom))*.5
+        sz[1]=(lengths[i]+top+bottom)/(2*u)
+        if i==5 and wrist is not None:
+            R=wrist
+            center=oB-MB[:,1]*(4*sB[1]+sE[1])*stretch*u
+            sz[1]=sE[1]*stretch
+        part(center,R,[0,0,0],[w,2,4],uv,uv2,sz,2*i,mirror=mir,foot=up=="leg" and i==5,pad=.02)
 
 
 def fingers(st, a, b, q, t, idx, rows, arm):
-    """Optional articulated digits: actor `fingers: true` and `curl` 0..1 per hand. Skin-colored from the hand texel."""
+    """Four three-joint chains plus an opposed two-joint thumb."""
     if not a.get("fingers"): return
-    curl = a.get("curl", {}).get(q, .35) if isinstance(a.get("curl"), dict) else a.get("curl", .35); o, M = b["fore" + q]; sz = b.size["hand" + q] / 16; col = a.get("_skin", [.6, .4, .3]); base = o + M @ V(0, -6 * b.size["fore" + q][1] / 16, 0)
-    for i in range(4):
-        r = base + M @ (V((i - 1.5) * arm / 4.2, 0, 1.1) * sz); ang = 0
-        for ln in (1.1, .9):
-            ang += 78 * curl; R = M @ anim.rotation(x=math.radians(-ang)); rows.append(solid(r + R @ (V(0, -ln / 2, 0) * sz), V(.36, ln / 2 + .12, .4) * sz, R, col, group=idx)); r = r + R @ (V(0, -ln, 0) * sz)
+    name="hand"+q
+    path=a["name"]+"."+name
+    t=st.time("bone:"+path,t)
+    control=lambda k,v: float(st.value(path+"."+k,t,v))
+    value=a.get("curl",.28)
+    curl=control("curl",value.get(q,.28) if isinstance(value,dict) else value)
+    spread=control("spread",.12)
+    origin,M=b[name]
+    sz=b.size[name].copy()/16
+    if b.limb:sz[1]*=b.limb["limbArm"+q]["stretch"]
+    side=1 if q=="R" else -1
+    col=a.get("_digitColor",{}).get(q,a.get("_skin",[.6,.4,.3]))
+    for i,digit in enumerate(("index","middle","ring","pinky","thumb")):
+        amount=clamp(control(digit,curl))
+        if i==4:
+            root=V(side*(arm*.5-.1),.05,.66)
+            R=M@anim.rotation(y=math.radians(-side*56),z=math.radians(side*(45-35*amount)))
+            segments=((.91,40),(.74,60))
+        else:
+            root=V(side*(1.5-i)*arm/4.2,-.87,.58)
+            R=M@anim.rotation(z=math.radians(side*(1.5-i)*spread*17))
+            k=(.95,1.,.91,.75)[i]
+            segments=((k*.93,62),(k*.72,74),(k*.54,44))
+        start=origin+M@(root*sz)
+        for length,angle in segments:
+            R=R@anim.rotation(x=math.radians(-angle*amount))
+            end=start-R[:,1]*(length*sz[1])
+            half=V(arm*.098,length*.5+.065,.37)*sz
+            rows.append(solid((start+end)*.5,half,R,col,group=idx))
+            start=end
 
 
 def solid(center, half, M, tint, emit=0., gloss=0., group=0, rim=.6):
